@@ -34,8 +34,8 @@ It prompts for the token with hidden input (or reads `PRISME_TOKEN` from the env
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `PRISME_CONFIG_DIR` | No | Directory for `config.json` (environments) and `credentials.json` (tokens). Defaults to `~/.prisme-ai-mcp` |
-| `PRISME_API_KEY` | No | Static API token for single-environment setups (prefer `set_token`) |
-| `PRISME_API_BASE_URL` | No | API base URL (e.g., `https://api.sandbox.prisme.ai/v2`) |
+| `PRISME_API_KEY` | No | Static API token for single-environment setups (prefer `set-token`). Only sent to `PRISME_API_BASE_URL`, so set both |
+| `PRISME_API_BASE_URL` | With `PRISME_API_KEY` | API base URL (e.g., `https://api.sandbox.prisme.ai/v2`), used when no environment is named and none is the default |
 | `PRISME_WORKSPACE_ID` | No | Default workspace ID (can be empty) |
 | `PRISME_DEFAULT_ENVIRONMENT` | No | Default environment name |
 | `PRISME_WORKSPACES` | No | Legacy workspace name mappings (JSON) |

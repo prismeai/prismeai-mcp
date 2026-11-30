@@ -11721,10 +11721,10 @@ var init_CanceledError = __esm({
 });
 
 // node_modules/axios/lib/core/settle.js
-function settle(resolve3, reject, response) {
+function settle(resolve4, reject, response) {
   const validateStatus2 = response.config.validateStatus;
   if (!response.status || !validateStatus2 || validateStatus2(response.status)) {
-    resolve3(response);
+    resolve4(response);
   } else {
     reject(new AxiosError_default(
       "Request failed with status code " + response.status,
@@ -13442,19 +13442,19 @@ var init_progressEventReducer = __esm({
       let bytesNotified = 0;
       const _speedometer = speedometer_default(50, 250);
       return throttle_default((e) => {
-        const loaded2 = e.loaded;
+        const loaded = e.loaded;
         const total = e.lengthComputable ? e.total : void 0;
-        const progressBytes = loaded2 - bytesNotified;
+        const progressBytes = loaded - bytesNotified;
         const rate = _speedometer(progressBytes);
-        const inRange = loaded2 <= total;
-        bytesNotified = loaded2;
+        const inRange = loaded <= total;
+        bytesNotified = loaded;
         const data2 = {
-          loaded: loaded2,
+          loaded,
           total,
-          progress: total ? loaded2 / total : void 0,
+          progress: total ? loaded / total : void 0,
           bytes: progressBytes,
           rate: rate ? rate : void 0,
-          estimated: rate && total && inRange ? (total - loaded2) / rate : void 0,
+          estimated: rate && total && inRange ? (total - loaded) / rate : void 0,
           event: e,
           lengthComputable: total != null,
           [isDownloadStream ? "download" : "upload"]: true
@@ -13464,10 +13464,10 @@ var init_progressEventReducer = __esm({
     };
     progressEventDecorator = (total, throttled) => {
       const lengthComputable = total != null;
-      return [(loaded2) => throttled[0]({
+      return [(loaded) => throttled[0]({
         lengthComputable,
         total,
-        loaded: loaded2
+        loaded
       }), throttled[1]];
     };
     asyncDecorator = (fn) => (...args) => utils_default.asap(() => fn(...args));
@@ -13691,7 +13691,7 @@ var init_http = __esm({
     http2Sessions = new Http2Sessions();
     isHttpAdapterSupported = typeof process !== "undefined" && utils_default.kindOf(process) === "process";
     wrapAsync = (asyncExecutor) => {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         let onDone;
         let isDone;
         const done = (value, isRejected) => {
@@ -13701,7 +13701,7 @@ var init_http = __esm({
         };
         const _resolve = (value) => {
           done(value);
-          resolve3(value);
+          resolve4(value);
         };
         const _reject = (reason) => {
           done(reason, true);
@@ -13753,7 +13753,7 @@ var init_http = __esm({
       }
     };
     http_default = isHttpAdapterSupported && function httpAdapter(config) {
-      return wrapAsync(async function dispatchHttpRequest(resolve3, reject, onDone) {
+      return wrapAsync(async function dispatchHttpRequest(resolve4, reject, onDone) {
         let { data: data2, lookup, family, httpVersion = 1, http2Options } = config;
         const { responseType, responseEncoding } = config;
         const method = config.method.toUpperCase();
@@ -13838,7 +13838,7 @@ var init_http = __esm({
           }
           let convertedData;
           if (method !== "GET") {
-            return settle(resolve3, reject, {
+            return settle(resolve4, reject, {
               status: 405,
               statusText: "method not allowed",
               headers: {},
@@ -13860,7 +13860,7 @@ var init_http = __esm({
           } else if (responseType === "stream") {
             convertedData = stream3.Readable.from(convertedData);
           }
-          return settle(resolve3, reject, {
+          return settle(resolve4, reject, {
             data: convertedData,
             status: 200,
             statusText: "OK",
@@ -14079,7 +14079,7 @@ var init_http = __esm({
           };
           if (responseType === "stream") {
             response.data = responseStream;
-            settle(resolve3, reject, response);
+            settle(resolve4, reject, response);
           } else {
             const responseBuffer = [];
             let totalResponseBytes = 0;
@@ -14127,7 +14127,7 @@ var init_http = __esm({
               } catch (err) {
                 return reject(AxiosError_default.from(err, null, config, response.request, response));
               }
-              settle(resolve3, reject, response);
+              settle(resolve4, reject, response);
             });
           }
           abortEmitter.once("abort", (err) => {
@@ -14425,7 +14425,7 @@ var init_xhr = __esm({
     init_resolveConfig();
     isXHRAdapterSupported = typeof XMLHttpRequest !== "undefined";
     xhr_default = isXHRAdapterSupported && function(config) {
-      return new Promise(function dispatchXhrRequest(resolve3, reject) {
+      return new Promise(function dispatchXhrRequest(resolve4, reject) {
         const _config = resolveConfig_default(config);
         let requestData = _config.data;
         const requestHeaders = AxiosHeaders_default.from(_config.headers).normalize();
@@ -14459,7 +14459,7 @@ var init_xhr = __esm({
             request
           };
           settle(function _resolve(value) {
-            resolve3(value);
+            resolve4(value);
             done();
           }, function _reject(err) {
             reject(err);
@@ -14857,8 +14857,8 @@ var init_fetch = __esm({
           responseType = responseType || "text";
           let responseData = await resolvers[utils_default.findKey(resolvers, responseType) || "text"](response, config);
           !isStreamResponse && unsubscribe && unsubscribe();
-          return await new Promise((resolve3, reject) => {
-            settle(resolve3, reject, {
+          return await new Promise((resolve4, reject) => {
+            settle(resolve4, reject, {
               data: responseData,
               headers: AxiosHeaders_default.from(response.headers),
               status: response.status,
@@ -15304,8 +15304,8 @@ var init_CancelToken = __esm({
           throw new TypeError("executor must be a function.");
         }
         let resolvePromise;
-        this.promise = new Promise(function promiseExecutor(resolve3) {
-          resolvePromise = resolve3;
+        this.promise = new Promise(function promiseExecutor(resolve4) {
+          resolvePromise = resolve4;
         });
         const token = this;
         this.promise.then((cancel) => {
@@ -15318,9 +15318,9 @@ var init_CancelToken = __esm({
         });
         this.promise.then = (onfulfilled) => {
           let _resolve;
-          const promise = new Promise((resolve3) => {
-            token.subscribe(resolve3);
-            _resolve = resolve3;
+          const promise = new Promise((resolve4) => {
+            token.subscribe(resolve4);
+            _resolve = resolve4;
           }).then(onfulfilled);
           promise.cancel = function reject() {
             token.unsubscribe(_resolve);
@@ -15585,10 +15585,13 @@ var init_axios2 = __esm({
 });
 
 // src/auth/persist.ts
-import { promises as fs, readFileSync } from "fs";
+import { promises as fs, existsSync, readFileSync } from "fs";
 import { homedir } from "os";
-import { join } from "path";
+import { join, resolve, sep } from "path";
 function getConfigDir() {
+  return configDirFromEnv() ?? homeConfigDir();
+}
+function configDirFromEnv() {
   const fromEnv = process.env.PRISME_CONFIG_DIR;
   if (fromEnv && !fromEnv.includes("${")) {
     return fromEnv;
@@ -15597,7 +15600,23 @@ function getConfigDir() {
   if (fromClaudeEnv && !fromClaudeEnv.includes("${")) {
     return fromClaudeEnv;
   }
+  return void 0;
+}
+function homeConfigDir() {
   return join(homedir(), ".prisme-ai-mcp");
+}
+function claudePluginDataDir(scriptPath) {
+  if (!scriptPath) return void 0;
+  const parts = resolve(scriptPath).split(sep);
+  const cache = parts.lastIndexOf("cache");
+  if (cache < 1 || parts[cache - 1] !== "plugins" || parts.length < cache + 6) {
+    return void 0;
+  }
+  const marketplace = parts[cache + 1];
+  const plugin = parts[cache + 2];
+  const id = `${plugin}@${marketplace}`.replace(/[^a-zA-Z0-9_-]/g, "-");
+  const dir = [...parts.slice(0, cache), "data", id].join(sep);
+  return existsSync(dir) ? dir : void 0;
 }
 function readJsonSync(path) {
   let raw;
@@ -15643,10 +15662,30 @@ async function persistToken(environment, token) {
   await writeJsonAtomic(path, creds);
   return path;
 }
+async function removeToken(environment) {
+  const path = join(getConfigDir(), CREDENTIALS_FILE);
+  const creds = readJsonSync(path);
+  if (!creds || !(environment in creds)) return false;
+  delete creds[environment];
+  await writeJsonAtomic(path, creds);
+  return true;
+}
 async function persistTopology(topology) {
   const path = join(getConfigDir(), CONFIG_FILE);
   await writeJsonAtomic(path, topology);
   return path;
+}
+async function persistRegistration(topology, environment, token) {
+  const previous = loadTopologySync()?.environments[environment];
+  if (previous?.apiUrl !== topology.environments[environment].apiUrl) {
+    try {
+      await removeToken(environment);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+  await persistTopology(topology);
+  return persistToken(environment, token);
 }
 function deriveTokenUrl(env) {
   if (env.studioUrl) {
@@ -15670,8 +15709,91 @@ var init_persist = __esm({
   }
 });
 
+// src/environments.ts
+import { existsSync as existsSync2, readFileSync as readFileSync2 } from "fs";
+import { dirname, join as join2 } from "path";
+import { fileURLToPath } from "url";
+function loadEnvironmentCatalog() {
+  const candidates = [
+    join2(__dirname, "..", "config", "default-environments.json"),
+    join2(__dirname, "..", "plugin", "config", "default-environments.json")
+  ];
+  for (const path of candidates) {
+    if (!existsSync2(path)) continue;
+    try {
+      const parsed = JSON.parse(readFileSync2(path, "utf-8"));
+      const catalog = {};
+      for (const [name, env] of Object.entries(parsed.environments ?? {})) {
+        if (typeof env?.apiUrl !== "string") continue;
+        const { default: _default2, workspaces: _workspaces, ...urls } = env;
+        catalog[name] = urls;
+      }
+      return catalog;
+    } catch {
+    }
+  }
+  return {};
+}
+function inheritedSettings(existing, known, apiUrl) {
+  if (!existing) return known?.apiUrl === apiUrl ? known : {};
+  if (existing.apiUrl === apiUrl) return existing;
+  const { studioUrl: _studioUrl, ...rest } = existing;
+  return rest;
+}
+function pickDefaultEnvironment(environments, ...declared) {
+  const names = Object.keys(environments);
+  const flagged = names.filter((name) => environments[name].default === true);
+  if (flagged.length > 0) return flagged[flagged.length - 1];
+  const chosen = declared.find((name) => name !== void 0 && names.includes(name));
+  if (chosen) return chosen;
+  return names.length === 1 ? names[0] : void 0;
+}
+function setTokenCommand(environment, context, apiUrl) {
+  const script = context.scriptPath ?? "<plugin>/build/index.js";
+  return `node "${script}" set-token ${environment}` + (apiUrl ? ` --api-url ${apiUrl}` : "") + (context.configDir ? ` --config-dir "${context.configDir}"` : "");
+}
+function unknownEnvironmentError(environment, available, context) {
+  const known = loadEnvironmentCatalog()[environment];
+  const knownHint = known ? `"${environment}" is also the name of a Prisme.ai SaaS environment (${known.apiUrl}): ask the user whether they mean that one or their own instance, and never assume. ` : "";
+  return new Error(
+    `Unknown environment: "${environment}". Available: ${available.length > 0 ? available.join(", ") : "none configured"}. If you meant "${environment}", configure it before retrying. ${knownHint}Create an API token in the target Prisme.ai studio and find its API URL (for example https://studio.prisme.ai uses https://api.studio.prisme.ai/v2). Then run this as one shell command (copy it exactly; do not insert line breaks inside quoted paths). You may also omit --api-url and enter the API URL when the CLI prompts:
+
+   ${setTokenCommand(environment, context, "<api-url>")}
+
+Agents should use the /prisme-ai:setup skill for the setup workflow.`
+  );
+}
+function noEnvironmentSelectedError(available, context, hasKeyWithoutUrl = false) {
+  if (hasKeyWithoutUrl) {
+    return new Error(
+      `No environment selected. PRISME_API_KEY is set without PRISME_API_BASE_URL, so there is no URL to send it to: set both, or register an environment` + (available.length > 0 ? ` (configured: ${available.join(", ")})` : "") + `:
+
+   ${setTokenCommand("<environment>", context, "<api-url>")}`
+    );
+  }
+  if (available.length === 0) {
+    return new Error(
+      `No Prisme.ai environment is configured yet. Ask the user which environment to use and its API URL, then have them create an API token in its studio and run this in their own terminal as one shell command (copy it exactly; do not insert line breaks inside quoted paths):
+
+   ${setTokenCommand("<environment>", context, "<api-url>")}
+
+Agents should use the /prisme-ai:setup skill for the setup workflow.`
+    );
+  }
+  return new Error(
+    `No environment given, and no default environment is configured. Pass \`environment\` with one of: ${available.join(", ")}. If the request does not say which one, ask the user.`
+  );
+}
+var __dirname;
+var init_environments = __esm({
+  "src/environments.ts"() {
+    "use strict";
+    __dirname = dirname(fileURLToPath(import.meta.url));
+  }
+});
+
 // src/tls.ts
-import { readFileSync as readFileSync2 } from "fs";
+import { readFileSync as readFileSync3 } from "fs";
 import { Agent } from "https";
 import { createSecureContext, rootCertificates } from "tls";
 function createExtraCaAgent(nodeExtraCaCerts) {
@@ -15680,7 +15802,7 @@ function createExtraCaAgent(nodeExtraCaCerts) {
   if (cached) return cached;
   let extraCa;
   try {
-    extraCa = readFileSync2(nodeExtraCaCerts, "utf8");
+    extraCa = readFileSync3(nodeExtraCaCerts, "utf8");
   } catch (error) {
     throw new Error(
       `Could not read NODE_EXTRA_CA_CERTS file "${nodeExtraCaCerts}": ${error instanceof Error ? error.message : String(error)}`
@@ -15717,10 +15839,8 @@ var cli_exports = {};
 __export(cli_exports, {
   runCli: () => runCli
 });
-import { existsSync, readFileSync as readFileSync3 } from "fs";
 import { homedir as homedir2 } from "os";
-import { dirname, isAbsolute, join as join2, resolve } from "path";
-import { fileURLToPath } from "url";
+import { isAbsolute, join as join3, resolve as resolve2 } from "path";
 import { createInterface } from "readline";
 function parseArgs(argv) {
   const positional = [];
@@ -15781,33 +15901,43 @@ function deriveStudioUrl(value) {
 }
 function cleanExtraCaCertsPath(value) {
   const unquoted = value.trim().replace(/^(["'])(.*)\1$/, "$2");
-  const expanded = unquoted === "~" ? homedir2() : unquoted.startsWith("~/") ? join2(homedir2(), unquoted.slice(2)) : unquoted;
-  return isAbsolute(expanded) ? expanded : resolve(expanded);
+  const expanded = unquoted === "~" ? homedir2() : unquoted.startsWith("~/") ? join3(homedir2(), unquoted.slice(2)) : unquoted;
+  return isAbsolute(expanded) ? expanded : resolve2(expanded);
 }
-function loadShippedDefaults() {
-  const candidates = [
-    join2(__dirname, "..", "config", "default-environments.json"),
-    join2(__dirname, "..", "plugin", "config", "default-environments.json")
-  ];
-  for (const path of candidates) {
-    if (existsSync(path)) {
-      try {
-        return JSON.parse(readFileSync3(path, "utf-8"));
-      } catch {
-      }
-    }
+function selectConfigDir(flags) {
+  const fromFlag = flagString(flags, "config-dir");
+  if (fromFlag) {
+    process.env.PRISME_CONFIG_DIR = fromFlag;
+    return { dir: fromFlag, origin: "--config-dir" };
   }
-  return void 0;
+  const fromEnv = configDirFromEnv();
+  if (fromEnv) {
+    return { dir: fromEnv, origin: "environment variable" };
+  }
+  const pluginData = claudePluginDataDir(process.argv[1]);
+  if (pluginData) {
+    process.env.PRISME_CONFIG_DIR = pluginData;
+    return { dir: pluginData, origin: "Claude Code plugin data dir" };
+  }
+  return { dir: homeConfigDir(), origin: "default" };
+}
+function printDefaultStatus(topology) {
+  const names = Object.keys(topology.environments);
+  if (names.length === 0) return;
+  const current2 = pickDefaultEnvironment(topology.environments, topology.defaultEnvironment);
+  console.log(
+    current2 ? `Default environment: ${current2} (configured: ${names.join(", ")}).` : `No default environment: each request must name one of ${names.join(", ")}. Run set-token <environment> --default to choose one.`
+  );
 }
 function promptHidden(question) {
-  return new Promise((resolve3) => {
+  return new Promise((resolve4) => {
     const input = process.stdin;
     const output = process.stderr;
     if (!input.isTTY) {
       let data2 = "";
       input.setEncoding("utf8");
       input.on("data", (chunk) => data2 += chunk);
-      input.on("end", () => resolve3(data2.split(/\r?\n/)[0]?.trim() ?? ""));
+      input.on("end", () => resolve4(data2.split(/\r?\n/)[0]?.trim() ?? ""));
       return;
     }
     const rl = createInterface({ input, output });
@@ -15822,22 +15952,22 @@ function promptHidden(question) {
     rl.question("", (answer) => {
       rl.close();
       output.write("\n");
-      resolve3(answer.trim());
+      resolve4(answer.trim());
     });
   });
 }
 function promptLine(question) {
-  return new Promise((resolve3) => {
+  return new Promise((resolve4) => {
     const input = process.stdin;
     const output = process.stdout;
     if (!input.isTTY) {
-      resolve3("");
+      resolve4("");
       return;
     }
     const rl = createInterface({ input, output });
     rl.question(question, (answer) => {
       rl.close();
-      resolve3(answer.trim());
+      resolve4(answer.trim());
     });
   });
 }
@@ -15864,16 +15994,24 @@ function printUsage() {
       "",
       "Usage:",
       "  node <plugin>/build/index.js set-token <environment> [options]",
+      "  node <plugin>/build/index.js remove-env <environment> [--config-dir <dir>]",
       "",
-      "Registers (or rotates) an API token for an environment WITHOUT sending it",
-      "through the chat / to the LLM provider. The token is validated against the",
-      "API before being saved to the config dir (credentials.json, mode 600).",
+      "set-token registers (or rotates) an API token for an environment WITHOUT",
+      "sending it through the chat / to the LLM provider. The token is validated",
+      "against the API before being saved to the config dir (credentials.json,",
+      "mode 600). Only this environment is added to config.json.",
+      "",
+      "remove-env deletes an environment from config.json and its token from",
+      "credentials.json.",
       "",
       "Options:",
       "  --api-url <url>                   API base URL (optional; prompts if missing)",
       "  --studio-url <url>                Studio origin (optional; prompts interactively)",
       "  --node-extra-ca-certs <pem-path>  Extra trusted CA bundle for this environment",
-      "  --config-dir <dir>                Config dir to write to (defaults to PRISME_CONFIG_DIR or ~/.prisme-ai-mcp)",
+      "  --default                         Make this environment the default one",
+      "  --config-dir <dir>                Config dir to use (defaults to PRISME_CONFIG_DIR, then the",
+      "                                    Claude Code plugin data dir when run from the installed",
+      "                                    plugin, then ~/.prisme-ai-mcp)",
       "",
       "The token is read from an interactive hidden prompt, or from the PRISME_TOKEN",
       "env var if set. Avoid passing it as a plain argument (shell history leak).",
@@ -15892,35 +16030,84 @@ async function runCli(argv) {
     printUsage();
     return command === void 0 ? 1 : 0;
   }
-  if (command !== "set-token") {
+  if (command !== "set-token" && command !== "remove-env") {
     console.error(`Unknown command "${command}". Run \`help\` for usage.`);
     return 1;
   }
   const environment = positional[1];
   if (!environment) {
-    console.error("Missing <environment>. Example: set-token sandbox");
+    console.error(`Missing <environment>. Example: ${command} sandbox`);
     return 1;
   }
-  const configDir = flagString(flags, "config-dir");
-  if (configDir) {
-    process.env.PRISME_CONFIG_DIR = configDir;
+  const { dir, origin: origin2 } = selectConfigDir(flags);
+  console.log(`Config dir: ${dir} (${origin2})`);
+  if (origin2 === "default") {
+    console.log(
+      "If the MCP server does not pick this up, re-run with the --config-dir printed in its error message."
+    );
   }
-  let storedTopology;
-  let shippedDefaults;
+  return command === "remove-env" ? removeEnvironment(environment, dir) : setToken(environment, flags);
+}
+async function removeEnvironment(environment, dir) {
   let topology;
   try {
-    storedTopology = loadTopologySync();
-    shippedDefaults = loadShippedDefaults();
-    topology = storedTopology ?? shippedDefaults ?? { environments: {} };
+    topology = loadTopologySync();
   } catch (error) {
     console.error(
-      `Could not read existing config: ${error instanceof Error ? error.message : String(error)}`
+      `Could not read config.json: ${error instanceof Error ? error.message : String(error)}. Nothing was removed.`
     );
-    topology = { environments: {} };
+    return 1;
   }
+  const inTopology = Boolean(topology?.environments[environment]);
+  try {
+    if (topology && inTopology) {
+      delete topology.environments[environment];
+      if (topology.defaultEnvironment === environment) {
+        delete topology.defaultEnvironment;
+      }
+      await persistTopology(topology);
+    }
+    const hadToken = await removeToken(environment);
+    if (!inTopology && !hadToken) {
+      const configured = Object.keys(topology?.environments ?? {});
+      console.error(
+        `No environment "${environment}" in ${dir}. Configured: ${configured.length > 0 ? configured.join(", ") : "none"}.`
+      );
+      return 1;
+    }
+    const files = [inTopology && "config.json", hadToken && "credentials.json"].filter(Boolean);
+    console.log(`Removed "${environment}" from ${files.join(" and ")}.`);
+    console.log("The MCP server stops using it on its next call \u2014 no restart needed.");
+    if (topology) printDefaultStatus(topology);
+    return 0;
+  } catch (error) {
+    console.error(
+      `Failed to write config: ${error instanceof Error ? error.message : String(error)}`
+    );
+    return 1;
+  }
+}
+async function setToken(environment, flags) {
+  const makeDefault = flags.default === true;
+  if (flags.default !== void 0 && !makeDefault) {
+    console.error(
+      `--default takes no value. Put it after the environment name, e.g. set-token ${environment} --default`
+    );
+    return 1;
+  }
+  let storedTopology;
+  try {
+    storedTopology = loadTopologySync();
+  } catch (error) {
+    console.error(
+      `Could not read config.json: ${error instanceof Error ? error.message : String(error)}. Fix or delete it, then try again. Nothing was saved.`
+    );
+    return 1;
+  }
+  const topology = storedTopology ?? { environments: {} };
   const existing = storedTopology?.environments[environment];
-  const fallbackExisting = existing ?? shippedDefaults?.environments[environment];
-  const exampleApiUrl = fallbackExisting?.apiUrl ?? "https://api.sandbox.prisme.ai/v2";
+  const known = loadEnvironmentCatalog()[environment];
+  const exampleApiUrl = existing?.apiUrl ?? known?.apiUrl ?? "https://api.sandbox.prisme.ai/v2";
   const apiUrlFlag = flagString(flags, "api-url");
   const studioUrlFlag = flagString(flags, "studio-url");
   const extraCaCertsFlag = flagString(flags, "node-extra-ca-certs");
@@ -15928,7 +16115,7 @@ async function runCli(argv) {
   let studioUrl;
   try {
     apiUrl = apiUrlFlag ? cleanApiUrl(apiUrlFlag) : existing?.apiUrl;
-    studioUrl = studioUrlFlag ? cleanStudioUrl(studioUrlFlag) : existing?.studioUrl;
+    studioUrl = studioUrlFlag ? cleanStudioUrl(studioUrlFlag) : void 0;
   } catch (error) {
     console.error(
       `Invalid URL: ${error instanceof Error ? error.message : String(error)}`
@@ -15957,7 +16144,6 @@ async function runCli(argv) {
     if (apiInput) {
       try {
         apiUrl = cleanApiUrl(apiInput);
-        studioUrl = studioUrl ?? deriveStudioUrl(apiInput);
       } catch {
         console.error(
           `Invalid API URL "${apiInput}". Use the API base URL, e.g. ${exampleApiUrl}.`
@@ -15965,7 +16151,7 @@ async function runCli(argv) {
         return 1;
       }
     }
-    const suggestedStudioUrl = studioUrl ?? (apiUrl ? deriveStudioUrl(apiUrl) : void 0);
+    const suggestedStudioUrl = studioUrl ?? (apiUrl ? inheritedSettings(existing, known, apiUrl).studioUrl ?? deriveStudioUrl(apiUrl) : void 0);
     const studioPrompt = suggestedStudioUrl ? `Studio URL [${suggestedStudioUrl}]: ` : "Studio URL (e.g. https://sandbox.prisme.ai): ";
     const studioInput = await promptLine(studioPrompt);
     try {
@@ -16018,19 +16204,25 @@ async function runCli(argv) {
     return 1;
   }
   const merged = {
-    ...fallbackExisting ?? {},
+    ...inheritedSettings(existing, known, apiUrl),
     apiUrl,
     ...studioUrl ? { studioUrl } : {},
     ...nodeExtraCaCerts ? { nodeExtraCaCerts } : {}
   };
   topology.environments[environment] = merged;
+  if (makeDefault) {
+    for (const env of Object.values(topology.environments)) {
+      delete env.default;
+    }
+    topology.defaultEnvironment = environment;
+  }
   try {
-    await persistTopology(topology);
-    const credentialsPath = await persistToken(environment, token);
+    const credentialsPath = await persistRegistration(topology, environment, token);
     const who = me?.email ?? me?.id ?? "(authenticated)";
     console.log(
       `Saved token for "${environment}" (validated as ${who}) to ${credentialsPath}.`
     );
+    printDefaultStatus(topology);
     console.log("Re-run your request in Claude Code / Codex \u2014 no restart needed.");
     return 0;
   } catch (error) {
@@ -16040,14 +16232,13 @@ async function runCli(argv) {
     return 1;
   }
 }
-var __dirname;
 var init_cli = __esm({
   "src/cli.ts"() {
     "use strict";
     init_axios2();
     init_persist();
+    init_environments();
     init_tls();
-    __dirname = dirname(fileURLToPath(import.meta.url));
   }
 });
 
@@ -21439,7 +21630,7 @@ var init_protocol = __esm({
        */
       request(request, resultSchema, options) {
         const { relatedRequestId, resumptionToken, onresumptiontoken } = options !== null && options !== void 0 ? options : {};
-        return new Promise((resolve3, reject) => {
+        return new Promise((resolve4, reject) => {
           var _a, _b, _c, _d, _e, _f;
           if (!this._transport) {
             reject(new Error("Not connected"));
@@ -21490,7 +21681,7 @@ var init_protocol = __esm({
             }
             try {
               const result = resultSchema.parse(response.result);
-              resolve3(result);
+              resolve4(result);
             } catch (error) {
               reject(error);
             }
@@ -24539,7 +24730,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref2];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref2);
+      let _sch = resolve4.call(this, root, ref2);
       if (_sch === void 0) {
         const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref2];
         const { schemaId } = this.opts;
@@ -24566,7 +24757,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref2) {
+    function resolve4(root, ref2) {
       let sch;
       while (typeof (sch = this.refs[ref2]) == "string")
         ref2 = sch;
@@ -25141,7 +25332,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
@@ -25368,7 +25559,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -28743,12 +28934,12 @@ var init_stdio2 = __esm({
         (_a = this.onclose) === null || _a === void 0 ? void 0 : _a.call(this);
       }
       send(message) {
-        return new Promise((resolve3) => {
+        return new Promise((resolve4) => {
           const json2 = serializeMessage(message);
           if (this._stdout.write(json2)) {
-            resolve3();
+            resolve4();
           } else {
-            this._stdout.once("drain", resolve3);
+            this._stdout.once("drain", resolve4);
           }
         });
       }
@@ -28778,38 +28969,39 @@ var init_api_client = __esm({
     init_axios2();
     import_form_data2 = __toESM(require_form_data(), 1);
     init_tls();
+    init_environments();
     PrismeApiClient = class _PrismeApiClient {
       constructor(config) {
         this.workspaceId = config.workspaceId;
-        this.baseUrl = config.baseUrl;
-        this.apiKey = config.apiKey;
-        this.environments = config.environments || {};
-        this.defaultEnvironment = config.defaultEnvironment;
+        this.resolveTarget = config.resolveTarget;
         this.serverScriptPath = config.serverScriptPath;
         this.configDir = config.configDir;
-        this.reloadTokens = config.reloadTokens;
-        this.client = axios_default.create({
-          baseURL: config.baseUrl,
-          ...this.tlsOptions(config.baseUrl, config.defaultEnvironment),
-          headers: {
-            "Authorization": `Bearer ${config.apiKey}`,
-            "Content-Type": "application/json"
-          }
-        });
       }
       /**
-       * Resolve the per-environment CA bundle for an API URL. The resulting
-       * httpsAgent extends Node's built-in roots with the configured PEM bundle.
+       * Where a request goes, with the only credentials it may carry. `apiUrl` is
+       * what the caller resolved earlier in the same tool call: when it no longer
+       * matches, the configuration changed in between, and the call stops.
        */
-      tlsOptions(apiUrl, environment) {
-        let envConfig = environment ? this.environments[environment] : void 0;
-        if (!envConfig && apiUrl) {
-          envConfig = Object.values(this.environments).find((env) => env.apiUrl === apiUrl);
+      target(environment, apiUrl) {
+        const target = this.resolveTarget(environment);
+        if (apiUrl && apiUrl !== target.apiUrl) {
+          throw new Error(
+            `Refusing to send this request: it was prepared for ${apiUrl}, but ${target.environment ? `environment "${target.environment}"` : "the selected target"} uses ${target.apiUrl}. Nothing was sent. Check the environment, then retry.`
+          );
         }
-        if (!envConfig && this.defaultEnvironment && (!apiUrl || apiUrl === this.baseUrl)) {
-          envConfig = this.environments[this.defaultEnvironment];
-        }
-        const httpsAgent = createExtraCaAgent(envConfig?.nodeExtraCaCerts);
+        return target;
+      }
+      /** The token of this target, never another one's; throws when it has none. */
+      tokenOf(target) {
+        if (!target.apiKey) throw this.missingTokenError(target);
+        return target.apiKey;
+      }
+      /**
+       * The target's CA bundle. The resulting httpsAgent extends Node's built-in
+       * roots with the configured PEM bundle.
+       */
+      tlsOptions(target) {
+        const httpsAgent = createExtraCaAgent(target.nodeExtraCaCerts);
         return httpsAgent ? { httpsAgent } : {};
       }
       /**
@@ -28818,17 +29010,21 @@ var init_api_client = __esm({
        * LLM provider) and mentions the `set_token` tool as a fallback with the
        * network-exposure caveat.
        */
-      missingTokenError(environment) {
-        const envName = environment || this.defaultEnvironment;
-        const envConfig = envName ? this.environments[envName] : void 0;
-        const tokenUrl = tokenCreationUrl(envConfig ?? { apiUrl: this.baseUrl });
+      missingTokenError(target) {
+        const name = target.environment;
+        if (!name) {
+          return new Error(
+            `No credentials for ${target.apiUrl} (PRISME_API_BASE_URL): set PRISME_API_KEY next to it, or register an environment with the \`set-token\` CLI.`
+          );
+        }
+        const tokenUrl = tokenCreationUrl(target);
         const createLine = tokenUrl ? `Create a token at ${tokenUrl}` : `Create a token in the Prisme.ai studio (Settings > Access Tokens)`;
-        const envArg = envName ?? "<environment>";
-        const scriptPath = this.serverScriptPath ?? "<plugin>/build/index.js";
-        const dirFlag = this.configDir ? ` --config-dir "${this.configDir}"` : "";
-        const cliCommand = `node "${scriptPath}" set-token ${envArg}${dirFlag}`;
+        const cliCommand = setTokenCommand(name, {
+          scriptPath: this.serverScriptPath,
+          configDir: this.configDir
+        });
         return new Error(
-          `No credentials for environment \`${envName ?? "default"}\`.
+          `No credentials for environment \`${name}\`.
 
 Recommended (keeps your token private \u2014 it never enters this chat or reaches the LLM provider):
 1. ${createLine}
@@ -28840,92 +29036,6 @@ Recommended (keeps your token private \u2014 it never enters this chat or reache
 
 Alternative: paste the token to me and I will call the \`set_token\` tool \u2014 but be aware the token would then be sent over the network to the LLM provider as part of this conversation.`
         );
-      }
-      unknownEnvironmentError(environment) {
-        const available = Object.keys(this.environments);
-        return new Error(
-          `Unknown environment: "${environment}". Available: ${available.length > 0 ? available.join(", ") : "none configured"}. If you meant "${environment}", configure it before retrying. Create an API token in the target Prisme.ai studio, find the environment API URL (for example https://studio.prisme.ai uses https://api.studio.prisme.ai/v2, and https://sandbox.prisme.ai uses https://api.sandbox.prisme.ai/v2). Then run this as one shell command (copy it exactly; do not insert line breaks inside quoted paths). You may also omit --api-url and enter the API URL when the CLI prompts:
-
-   node "${this.serverScriptPath ?? "<plugin>/build/index.js"}" set-token ${environment} --api-url <api-url>${this.configDir ? ` --config-dir "${this.configDir}"` : ""}
-
-Agents should use the /prisme-ai:setup skill for the setup workflow.`
-        );
-      }
-      // Get API key for a specific environment; throws an actionable error when
-      // no token is stored for it. Before failing, attempt a lazy reload from
-      // credentials.json so a token just registered via the CLI is picked up
-      // without restarting the session.
-      getApiKeyForEnvironment(environment) {
-        if (environment && !this.environments[environment]) {
-          throw this.unknownEnvironmentError(environment);
-        }
-        if (environment) {
-          let key = this.environments[environment].apiKey;
-          if (!key) {
-            const reloaded = this.reloadTokens?.(environment);
-            if (reloaded) {
-              this.environments[environment].apiKey = reloaded;
-              key = reloaded;
-            }
-          }
-          if (key) return key;
-          throw this.missingTokenError(environment);
-        }
-        if (this.apiKey) return this.apiKey;
-        if (this.defaultEnvironment) {
-          const reloaded = this.reloadTokens?.(this.defaultEnvironment);
-          if (reloaded) {
-            this.apiKey = reloaded;
-            return reloaded;
-          }
-        }
-        throw this.missingTokenError(environment);
-      }
-      /**
-       * Live-update the in-memory apiKey for one environment.
-       * Subsequent calls to getApiKeyForEnvironment() will pick up the new value.
-       * If the env matches the default baseUrl, also rebuild the default axios client
-       * so calls without an explicit `environment` param use the fresh token.
-       */
-      updateEnvironmentApiKey(environment, apiKey) {
-        if (!this.environments[environment]) {
-          throw new Error(
-            `Cannot update apiKey for unknown environment "${environment}"`
-          );
-        }
-        this.environments[environment] = {
-          ...this.environments[environment],
-          apiKey
-        };
-        if (this.environments[environment].apiUrl === this.baseUrl) {
-          this.apiKey = apiKey;
-          this.client = axios_default.create({
-            baseURL: this.baseUrl,
-            ...this.tlsOptions(this.baseUrl, environment),
-            headers: {
-              "Authorization": `Bearer ${apiKey}`,
-              "Content-Type": "application/json"
-            }
-          });
-        }
-      }
-      /**
-       * Register or update an environment at runtime (used by set_token when the
-       * environment is not yet known), then store its token in memory.
-       */
-      upsertEnvironment(environment, config) {
-        this.environments[environment] = { ...config };
-        if (config.apiKey && config.apiUrl === this.baseUrl) {
-          this.apiKey = config.apiKey;
-          this.client = axios_default.create({
-            baseURL: this.baseUrl,
-            ...this.tlsOptions(this.baseUrl, environment),
-            headers: {
-              "Authorization": `Bearer ${config.apiKey}`,
-              "Content-Type": "application/json"
-            }
-          });
-        }
       }
       /**
        * Validate a token against an environment with a cheap authenticated call
@@ -28946,17 +29056,14 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const response = await probeClient.get("/me");
         return response.data;
       }
-      // Helper to get client with potentially different base URL and environment
+      // Client for one request: URL, token and CA bundle of the same target
       getClient(apiUrl, environment) {
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
-        if ((!apiUrl || apiUrl === this.baseUrl) && effectiveApiKey === this.apiKey) {
-          return this.client;
-        }
+        const target = this.target(environment, apiUrl);
         return axios_default.create({
-          baseURL: apiUrl || this.baseUrl,
-          ...this.tlsOptions(apiUrl || this.baseUrl, environment),
+          baseURL: target.apiUrl,
+          ...this.tlsOptions(target),
           headers: {
-            "Authorization": `Bearer ${effectiveApiKey}`,
+            "Authorization": `Bearer ${this.tokenOf(target)}`,
             "Content-Type": "application/json"
           }
         });
@@ -28968,7 +29075,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
        * (which already includes /v2), e.g. "/orgs", "/me", "/workspaces/<id>".
        */
       async callApi(params) {
-        const apiUrl = params.environment && this.environments[params.environment]?.apiUrl ? this.environments[params.environment].apiUrl : void 0;
+        const target = this.target(params.environment);
         const method = (params.method || "GET").toUpperCase();
         const url2 = params.path.startsWith("/") ? params.path : `/${params.path}`;
         let response;
@@ -28978,21 +29085,21 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
             "Content-Type": "application/json"
           };
           if (params.withUserBearer) {
-            headers["Authorization"] = `Bearer ${this.getApiKeyForEnvironment(params.environment)}`;
+            headers["Authorization"] = `Bearer ${this.tokenOf(target)}`;
           }
           response = await axios_default.request({
-            baseURL: apiUrl || this.baseUrl,
+            baseURL: target.apiUrl,
             url: url2,
             method,
             params: params.query,
             data: params.body,
             headers,
-            ...this.tlsOptions(apiUrl || this.baseUrl, params.environment)
+            ...this.tlsOptions(target)
           });
         } else if (params.asSession) {
-          const effectiveApiKey = this.getApiKeyForEnvironment(params.environment);
+          const effectiveApiKey = this.tokenOf(target);
           response = await axios_default.request({
-            baseURL: apiUrl || this.baseUrl,
+            baseURL: target.apiUrl,
             url: url2,
             method,
             params: params.query,
@@ -29001,10 +29108,10 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
               Cookie: `access-token=${effectiveApiKey}`,
               "Content-Type": "application/json"
             },
-            ...this.tlsOptions(apiUrl || this.baseUrl, params.environment)
+            ...this.tlsOptions(target)
           });
         } else {
-          const client = this.getClient(apiUrl, params.environment);
+          const client = this.getClient(target.apiUrl, target.environment);
           response = await client.request({
             url: url2,
             method,
@@ -29231,7 +29338,6 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
       }
       async importWorkspace(archive, prune = true, workspaceId, apiUrl, environment) {
         const wsId = workspaceId || this.workspaceId;
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
         const client = this.getClient(apiUrl, environment);
         const formData = new import_form_data2.default();
         formData.append("archive", archive, { filename: "workspace.zip", contentType: "application/zip" });
@@ -29239,10 +29345,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
           `/workspaces/${wsId}/import?prune=${prune}`,
           formData,
           {
-            headers: {
-              ...formData.getHeaders(),
-              Authorization: `Bearer ${effectiveApiKey}`
-            },
+            headers: formData.getHeaders(),
             maxBodyLength: Infinity,
             maxContentLength: Infinity
           }
@@ -29252,7 +29355,6 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
       // File CRUD operations
       async uploadFile(fileContent, options, workspaceId, apiUrl, environment) {
         const wsId = workspaceId || this.workspaceId;
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
         const client = this.getClient(apiUrl, environment);
         const formData = new import_form_data2.default();
         formData.append("file", fileContent, {
@@ -29275,10 +29377,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
           `/workspaces/${wsId}/files`,
           formData,
           {
-            headers: {
-              ...formData.getHeaders(),
-              Authorization: `Bearer ${effectiveApiKey}`
-            },
+            headers: formData.getHeaders(),
             maxBodyLength: Infinity,
             maxContentLength: Infinity
           }
@@ -29326,37 +29425,34 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
           "prod": "wW3UZla"
         };
       }
-      // Helper to detect environment from API URL and get AI Knowledge workspace ID
+      // Helper to get the AI Knowledge workspace ID of a target from its API URL
       getAIKnowledgeWorkspaceId(apiUrl) {
-        const url2 = apiUrl || this.baseUrl;
-        if (url2.includes("sandbox.prisme.ai")) {
+        if (apiUrl.includes("sandbox.prisme.ai")) {
           return _PrismeApiClient.AIK_WORKSPACE_IDS["sandbox"];
         }
-        if (url2.includes("staging.prisme.ai")) {
+        if (apiUrl.includes("staging.prisme.ai")) {
           return _PrismeApiClient.AIK_WORKSPACE_IDS["staging"];
         }
         return _PrismeApiClient.AIK_WORKSPACE_IDS["prod"];
       }
-      // Helper to build AI Knowledge API URL
-      getAIKnowledgeBaseUrl(apiUrl) {
-        const baseApiUrl = apiUrl || this.baseUrl;
-        const wsId = this.getAIKnowledgeWorkspaceId(apiUrl);
-        return `${baseApiUrl}/workspaces/${wsId}/webhooks`;
-      }
-      // Get client for AI Knowledge API (uses api key header instead of Bearer token)
-      getAIKnowledgeClient(apiKey, apiUrl, environment) {
-        const baseUrl = this.getAIKnowledgeBaseUrl(apiUrl);
+      // Client for the AI Knowledge webhooks of one target. URL format:
+      // <apiUrl>/workspaces/{aikWorkspaceId}/webhooks
+      createAIKnowledgeClient(target, auth) {
+        const wsId = this.getAIKnowledgeWorkspaceId(target.apiUrl);
         return axios_default.create({
-          baseURL: baseUrl,
-          ...this.tlsOptions(apiUrl || this.baseUrl, environment),
-          headers: {
-            "knowledge-project-apikey": apiKey,
-            "Content-Type": "application/json"
-          }
+          baseURL: `${target.apiUrl}/workspaces/${wsId}/webhooks`,
+          ...this.tlsOptions(target),
+          headers: { ...auth, "Content-Type": "application/json" }
         });
       }
-      async aiKnowledgeQuery(params, apiKey, apiUrl) {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+      // AI Knowledge client with a project API key instead of the Bearer token
+      getAIKnowledgeClient(apiKey, environment) {
+        return this.createAIKnowledgeClient(this.target(environment), {
+          "knowledge-project-apikey": apiKey
+        });
+      }
+      async aiKnowledgeQuery(params, apiKey, environment) {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const { method = "query", ...rest } = params;
         if (method === "context") {
           const { text, ...contextRest } = rest;
@@ -29370,8 +29466,8 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
           return response.data;
         }
       }
-      async aiKnowledgeCompletion(params, apiKey, apiUrl) {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+      async aiKnowledgeCompletion(params, apiKey, environment) {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const { method, ...rest } = params;
         switch (method) {
           case "chat":
@@ -29390,8 +29486,8 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
             throw new Error(`Unknown completion method: ${method}`);
         }
       }
-      async aiKnowledgeDocument(params, apiKey, apiUrl) {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+      async aiKnowledgeDocument(params, apiKey, environment) {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const {
           method,
           projectId,
@@ -29471,7 +29567,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
             throw new Error(`Unknown document method: ${method}`);
         }
       }
-      async aiKnowledgeProject(params, auth, apiUrl, environment) {
+      async aiKnowledgeProject(params, auth, environment) {
         const {
           method,
           id,
@@ -29494,21 +29590,15 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
           if (auth.type !== "bearer") {
             throw new Error(`Method "${method}" requires Bearer token auth (use workspaceName), not apiKey`);
           }
-          client = this.getClient(apiUrl, environment);
-          const baseUrl = this.getAIKnowledgeBaseUrl(apiUrl);
-          client = axios_default.create({
-            baseURL: baseUrl,
-            ...this.tlsOptions(apiUrl || this.baseUrl, environment),
-            headers: {
-              "Authorization": `Bearer ${this.getApiKeyForEnvironment(environment)}`,
-              "Content-Type": "application/json"
-            }
+          const target = this.target(environment);
+          client = this.createAIKnowledgeClient(target, {
+            "Authorization": `Bearer ${this.tokenOf(target)}`
           });
         } else {
           if (auth.type !== "apiKey") {
             throw new Error(`Method "${method}" requires project apiKey, not Bearer token`);
           }
-          client = this.getAIKnowledgeClient(auth.apiKey, apiUrl, environment);
+          client = this.getAIKnowledgeClient(auth.apiKey, environment);
         }
         switch (method) {
           case "get":
@@ -29913,9 +30003,6 @@ var require_main = __commonJS({
 });
 
 // src/config.ts
-import { existsSync as existsSync2, readFileSync as readFileSync4 } from "fs";
-import { join as join3, dirname as dirname2 } from "path";
-import { fileURLToPath as fileURLToPath2 } from "url";
 function validateEnvironments(parsed) {
   if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
     throw new Error("Environments config must be a JSON object");
@@ -29952,187 +30039,124 @@ function validateEnvironments(parsed) {
   }
   return parsed;
 }
-function loadEnvironments() {
+function refreshEnvironments() {
+  let environments = {};
+  let declaredDefault;
   try {
     const topology = loadTopologySync();
     if (topology) {
-      return {
-        environments: validateEnvironments(topology.environments),
-        defaultName: topology.defaultEnvironment
-      };
+      environments = validateEnvironments(topology.environments);
+      declaredDefault = topology.defaultEnvironment;
     }
   } catch (error) {
     console.error(
       `Warning: invalid config.json in ${getConfigDir()}: ${error instanceof Error ? error.message : "Unknown error"}`
     );
+    return;
   }
-  const shippedDefault = [
-    join3(__dirname2, "..", "config", "default-environments.json"),
-    join3(__dirname2, "..", "plugin", "config", "default-environments.json")
-  ].find((p) => existsSync2(p)) ?? "";
-  try {
-    if (shippedDefault && existsSync2(shippedDefault)) {
-      const parsed = JSON.parse(readFileSync4(shippedDefault, "utf-8"));
-      return {
-        environments: validateEnvironments(parsed.environments),
-        defaultName: parsed.defaultEnvironment
-      };
+  const credentials = loadCredentialsSync();
+  for (const name of Object.keys(environmentsConfig)) {
+    delete environmentsConfig[name];
+  }
+  for (const [name, env] of Object.entries(environments)) {
+    const token = credentials[name]?.token;
+    environmentsConfig[name] = { ...env, ...token ? { apiKey: token } : {} };
+  }
+  defaultEnvironmentName = pickDefaultEnvironment(
+    environmentsConfig,
+    declaredDefault,
+    PRISME_DEFAULT_ENVIRONMENT
+  );
+  const names = Object.keys(environmentsConfig);
+  const summary = names.length ? `Loaded ${names.length} environments: ${names.join(", ")}` + (defaultEnvironmentName ? ` (default: ${defaultEnvironmentName})` : " (no default)") : "";
+  if (summary && summary !== lastSummary) {
+    console.error(summary);
+    const flagged = names.filter((name) => environmentsConfig[name].default === true);
+    if (flagged.length > 1) {
+      console.error(
+        `Warning: Multiple environments marked as default (${flagged.join(", ")}). Using "${defaultEnvironmentName}"`
+      );
     }
-  } catch (error) {
-    console.error(
-      `Warning: invalid default-environments.json: ${error instanceof Error ? error.message : "Unknown error"}`
-    );
   }
-  return { environments: {} };
+  lastSummary = summary;
+}
+function defaultWorkspaceId() {
+  const defaultEnv = defaultEnvironmentName ? environmentsConfig[defaultEnvironmentName] : void 0;
+  return Object.values(defaultEnv?.workspaces ?? {})[0] || STATIC_WORKSPACE_ID || void 0;
+}
+function resolveTarget(environment) {
+  refreshEnvironments();
+  const context = { scriptPath: process.argv[1], configDir: getConfigDir() };
+  const available = Object.keys(environmentsConfig);
+  const name = environment || defaultEnvironmentName;
+  if (name) {
+    if (!available.includes(name)) {
+      throw unknownEnvironmentError(name, available, context);
+    }
+    const { apiUrl, apiKey, studioUrl, nodeExtraCaCerts, workspaces } = environmentsConfig[name];
+    return { environment: name, apiUrl, apiKey, studioUrl, nodeExtraCaCerts, workspaces };
+  }
+  if (STATIC_API_URL) {
+    return { apiUrl: STATIC_API_URL, apiKey: STATIC_API_KEY };
+  }
+  throw noEnvironmentSelectedError(available, context, Boolean(STATIC_API_KEY));
 }
 function resolveWorkspaceAndEnvironment(params) {
-  const explicitEnvConfig = params.environment ? environmentsConfig[params.environment] : void 0;
-  if (params.environment && !explicitEnvConfig) {
-    const availableEnvs = Object.keys(environmentsConfig);
-    throw new Error(
-      `Unknown environment: "${params.environment}". Available: ${availableEnvs.length > 0 ? availableEnvs.join(", ") : "none configured"}. If you meant "${params.environment}", configure it before retrying.`
-    );
-  }
+  const target = resolveTarget(params.environment);
+  const { apiUrl, environment } = target;
   if (params.workspaceId) {
-    return {
-      workspaceId: params.workspaceId,
-      apiUrl: explicitEnvConfig?.apiUrl ?? PRISME_API_BASE_URL,
-      environment: params.environment,
-      source: "parameter"
-    };
-  }
-  if (params.environment && params.workspaceName) {
-    const envConfig = explicitEnvConfig;
-    if (!envConfig.workspaces) {
-      throw new Error(
-        `Environment "${params.environment}" has no workspace mappings configured. Provide workspaceId directly instead of workspaceName.`
-      );
-    }
-    const workspaceId = envConfig.workspaces[params.workspaceName];
-    if (!workspaceId) {
-      throw new Error(
-        `Unknown workspace name: "${params.workspaceName}" in environment "${params.environment}". Provide a valid workspaceName or use workspaceId directly.`
-      );
-    }
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment"
-    };
+    return { workspaceId: params.workspaceId, apiUrl, environment, source: "parameter" };
   }
   if (params.workspaceName) {
-    if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]?.workspaces) {
-      const envConfig = environmentsConfig[defaultEnvironmentName];
-      const workspaceId = envConfig.workspaces[params.workspaceName];
-      if (workspaceId) {
-        return {
-          workspaceId,
-          apiUrl: envConfig.apiUrl,
-          environment: defaultEnvironmentName,
-          source: "environment"
-        };
-      }
+    const workspaceId2 = target.workspaces?.[params.workspaceName];
+    if (workspaceId2) {
+      return { workspaceId: workspaceId2, apiUrl, environment, source: "environment" };
     }
-    const resolvedId = workspaceMappings[params.workspaceName];
-    if (!resolvedId) {
+    if (params.environment) {
+      throw new Error(
+        target.workspaces ? `Unknown workspace name: "${params.workspaceName}" in environment "${params.environment}". Provide a valid workspaceName or use workspaceId directly.` : `Environment "${params.environment}" has no workspace mappings configured. Provide workspaceId directly instead of workspaceName.`
+      );
+    }
+    const staticId = environment ? void 0 : staticWorkspaces[params.workspaceName];
+    if (!staticId) {
       throw new Error(
         `Unknown workspace name: "${params.workspaceName}". Provide a valid workspaceName or use workspaceId directly.`
       );
     }
-    return {
-      workspaceId: resolvedId,
-      apiUrl: PRISME_API_BASE_URL,
-      environment: void 0,
-      source: "named"
-    };
+    return { workspaceId: staticId, apiUrl, environment, source: "named" };
   }
   if (params.environment) {
-    const envConfig = explicitEnvConfig;
-    const envWorkspaceId = envConfig.workspaces ? Object.values(envConfig.workspaces)[0] : void 0;
-    const workspaceId = envWorkspaceId || PRISME_WORKSPACE_ID || "";
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment"
-    };
+    const workspaceId2 = Object.values(target.workspaces ?? {})[0] || defaultWorkspaceId() || "";
+    return { workspaceId: workspaceId2, apiUrl, environment, source: "environment" };
   }
-  if (!PRISME_WORKSPACE_ID) {
+  const workspaceId = defaultWorkspaceId();
+  if (!workspaceId) {
     throw new Error(
       `No default workspace configured. Please provide workspaceId, workspaceName, or environment parameter.`
     );
   }
-  return {
-    workspaceId: PRISME_WORKSPACE_ID,
-    apiUrl: PRISME_API_BASE_URL,
-    environment: defaultEnvironmentName,
-    source: "default"
-  };
+  return { workspaceId, apiUrl, environment, source: "default" };
 }
-var import_dotenv, __dirname2, PRISME_FORCE_READONLY, PRISME_DISABLE_FEEDBACK_TOOLS, PRISME_WORKSPACES, PRISME_DEFAULT_ENVIRONMENT, ENV_PRISME_API_KEY, ENV_PRISME_WORKSPACE_ID, ENV_PRISME_API_BASE_URL, PRISME_API_KEY, PRISME_WORKSPACE_ID, PRISME_API_BASE_URL, workspaceMappings, environmentsConfig, defaultEnvironmentName, loaded, storedCredentials;
+var import_dotenv, PRISME_FORCE_READONLY, PRISME_DISABLE_FEEDBACK_TOOLS, PRISME_WORKSPACES, PRISME_DEFAULT_ENVIRONMENT, STATIC_API_KEY, STATIC_API_URL, STATIC_WORKSPACE_ID, environmentsConfig, defaultEnvironmentName, lastSummary, staticWorkspaces;
 var init_config = __esm({
   "src/config.ts"() {
     "use strict";
     import_dotenv = __toESM(require_main(), 1);
     init_persist();
+    init_environments();
     import_dotenv.default.config();
-    __dirname2 = dirname2(fileURLToPath2(import.meta.url));
     PRISME_FORCE_READONLY = process.env.PRISME_FORCE_READONLY === "true";
     PRISME_DISABLE_FEEDBACK_TOOLS = process.env.PRISME_DISABLE_FEEDBACK_TOOLS === "true";
     PRISME_WORKSPACES = process.env.PRISME_WORKSPACES;
     PRISME_DEFAULT_ENVIRONMENT = process.env.PRISME_DEFAULT_ENVIRONMENT;
-    ENV_PRISME_API_KEY = process.env.PRISME_API_KEY;
-    ENV_PRISME_WORKSPACE_ID = process.env.PRISME_WORKSPACE_ID;
-    ENV_PRISME_API_BASE_URL = process.env.PRISME_API_BASE_URL;
-    PRISME_API_BASE_URL = "https://api.staging.prisme.ai/v2";
-    workspaceMappings = {};
+    STATIC_API_KEY = process.env.PRISME_API_KEY;
+    STATIC_API_URL = process.env.PRISME_API_BASE_URL;
+    STATIC_WORKSPACE_ID = process.env.PRISME_WORKSPACE_ID;
     environmentsConfig = {};
-    loaded = loadEnvironments();
-    environmentsConfig = loaded.environments;
-    storedCredentials = loadCredentialsSync();
-    for (const [envName, cred] of Object.entries(storedCredentials)) {
-      if (environmentsConfig[envName] && cred?.token) {
-        environmentsConfig[envName].apiKey = cred.token;
-      }
-    }
-    for (const [envName, env] of Object.entries(environmentsConfig)) {
-      if (env.default === true) {
-        if (defaultEnvironmentName) {
-          console.error(
-            `Warning: Multiple environments marked as default. Using "${envName}" instead of "${defaultEnvironmentName}"`
-          );
-        }
-        defaultEnvironmentName = envName;
-      }
-    }
-    if (!defaultEnvironmentName && loaded.defaultName && environmentsConfig[loaded.defaultName]) {
-      defaultEnvironmentName = loaded.defaultName;
-    }
-    if (!defaultEnvironmentName && PRISME_DEFAULT_ENVIRONMENT && environmentsConfig[PRISME_DEFAULT_ENVIRONMENT]) {
-      defaultEnvironmentName = PRISME_DEFAULT_ENVIRONMENT;
-    }
-    if (!defaultEnvironmentName && Object.keys(environmentsConfig).length > 0) {
-      defaultEnvironmentName = Object.keys(environmentsConfig)[0];
-    }
-    if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]) {
-      const defaultEnv = environmentsConfig[defaultEnvironmentName];
-      PRISME_API_KEY = defaultEnv.apiKey;
-      PRISME_API_BASE_URL = defaultEnv.apiUrl;
-      if (defaultEnv.workspaces) {
-        workspaceMappings = defaultEnv.workspaces;
-        const firstWorkspace = Object.values(defaultEnv.workspaces)[0];
-        if (firstWorkspace) {
-          PRISME_WORKSPACE_ID = firstWorkspace;
-        }
-      }
-    }
-    if (Object.keys(environmentsConfig).length > 0) {
-      console.error(
-        `Loaded ${Object.keys(environmentsConfig).length} environments: ${Object.keys(environmentsConfig).join(", ")}` + (defaultEnvironmentName ? ` (default: ${defaultEnvironmentName})` : "")
-      );
-    }
-    if (Object.keys(environmentsConfig).length === 0 && PRISME_WORKSPACES) {
+    lastSummary = "";
+    refreshEnvironments();
+    staticWorkspaces = {};
+    if (PRISME_WORKSPACES) {
       try {
         const parsed = JSON.parse(PRISME_WORKSPACES);
         if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
@@ -30143,9 +30167,9 @@ var init_config = __esm({
             throw new Error("Keys and values must be strings");
           }
         }
-        workspaceMappings = parsed;
+        staticWorkspaces = parsed;
         console.error(
-          `Loaded ${Object.keys(workspaceMappings).length} workspace mappings: ${Object.keys(workspaceMappings).join(", ")}`
+          `Loaded ${Object.keys(staticWorkspaces).length} workspace mappings: ${Object.keys(staticWorkspaces).join(", ")}`
         );
       } catch (error) {
         console.error(
@@ -30157,18 +30181,9 @@ var init_config = __esm({
         );
       }
     }
-    if (!PRISME_API_KEY && ENV_PRISME_API_KEY) {
-      PRISME_API_KEY = ENV_PRISME_API_KEY;
-    }
-    if (!PRISME_WORKSPACE_ID && ENV_PRISME_WORKSPACE_ID) {
-      PRISME_WORKSPACE_ID = ENV_PRISME_WORKSPACE_ID;
-    }
-    if (ENV_PRISME_API_BASE_URL && PRISME_API_BASE_URL === "https://api.staging.prisme.ai/v2") {
-      PRISME_API_BASE_URL = ENV_PRISME_API_BASE_URL;
-    }
-    if (Object.keys(environmentsConfig).length === 0 && !PRISME_API_KEY) {
+    if (Object.keys(environmentsConfig).length === 0 && !STATIC_API_URL) {
       console.error(
-        `Warning: no environments configured. Register one with the set_token tool (config dir: ${getConfigDir()}).`
+        `Warning: no environments configured. Register one with the set-token CLI (config dir: ${getConfigDir()}).`
       );
     }
   }
@@ -33917,8 +33932,8 @@ var require_adm_zip = __commonJS({
         return null;
       }
       function fixPath(zipPath) {
-        const { join: join5, normalize, sep } = pth.posix;
-        return join5(".", normalize(sep + zipPath.split("\\").join(sep) + sep));
+        const { join: join5, normalize, sep: sep2 } = pth.posix;
+        return join5(".", normalize(sep2 + zipPath.split("\\").join(sep2) + sep2));
       }
       function filenameFilter(filterfn) {
         if (filterfn instanceof RegExp) {
@@ -34313,10 +34328,10 @@ var require_adm_zip = __commonJS({
          * @param {function|string} [props.namefix] - optional function to help fix filename
          */
         addLocalFolderPromise: function(localPath2, props) {
-          return new Promise((resolve3, reject) => {
+          return new Promise((resolve4, reject) => {
             this.addLocalFolderAsync2(Object.assign({ localPath: localPath2 }, props), (err, done) => {
               if (err) reject(err);
-              if (done) resolve3(this);
+              if (done) resolve4(this);
             });
           });
         },
@@ -34503,12 +34518,12 @@ var require_adm_zip = __commonJS({
           keepOriginalPermission = get_Bool(false, keepOriginalPermission);
           overwrite = get_Bool(false, overwrite);
           if (!callback) {
-            return new Promise((resolve3, reject) => {
+            return new Promise((resolve4, reject) => {
               this.extractAllToAsync(targetPath, overwrite, keepOriginalPermission, function(err) {
                 if (err) {
                   reject(err);
                 } else {
-                  resolve3(this);
+                  resolve4(this);
                 }
               });
             });
@@ -34606,11 +34621,11 @@ var require_adm_zip = __commonJS({
                  */
         writeZipPromise: function(targetFileName, props) {
           const { overwrite, perm } = Object.assign({ overwrite: true }, props);
-          return new Promise((resolve3, reject) => {
+          return new Promise((resolve4, reject) => {
             if (!targetFileName && opts.filename) targetFileName = opts.filename;
             if (!targetFileName) reject("ADM-ZIP: ZIP File Name Missing");
             this.toBufferPromise().then((zipData) => {
-              const ret = (done) => done ? resolve3(done) : reject("ADM-ZIP: Wasn't able to write zip file");
+              const ret = (done) => done ? resolve4(done) : reject("ADM-ZIP: Wasn't able to write zip file");
               filetools.writeFileToAsync(targetFileName, zipData, overwrite, perm, ret);
             }, reject);
           });
@@ -34619,8 +34634,8 @@ var require_adm_zip = __commonJS({
          * @returns {Promise<Buffer>} A promise to the Buffer.
          */
         toBufferPromise: function() {
-          return new Promise((resolve3, reject) => {
-            _zip.toAsyncBuffer(resolve3, reject);
+          return new Promise((resolve4, reject) => {
+            _zip.toAsyncBuffer(resolve4, reject);
           });
         },
         /**
@@ -40296,7 +40311,7 @@ var require_compile2 = __commonJS({
       const schOrFunc = root.refs[ref2];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref2);
+      let _sch = resolve4.call(this, root, ref2);
       if (_sch === void 0) {
         const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref2];
         const { schemaId } = this.opts;
@@ -40323,7 +40338,7 @@ var require_compile2 = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref2) {
+    function resolve4(root, ref2) {
       let sch;
       while (typeof (sch = this.refs[ref2]) == "string")
         ref2 = sch;
@@ -40898,7 +40913,7 @@ var require_fast_uri2 = __commonJS({
       }
       return uri;
     }
-    function resolve3(baseURI, relativeURI, options) {
+    function resolve4(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
@@ -41125,7 +41140,7 @@ var require_fast_uri2 = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve3,
+      resolve: resolve4,
       resolveComponent,
       equal,
       serialize,
@@ -51200,9 +51215,9 @@ var init_dist = __esm({
 });
 
 // src/tools/handlers.ts
-import { readFileSync as readFileSync5, writeFileSync, existsSync as existsSync3, mkdirSync, readdirSync, statSync } from "fs";
-import { fileURLToPath as fileURLToPath3 } from "url";
-import { basename, dirname as dirname3, join as join4, resolve as resolve2, extname } from "path";
+import { readFileSync as readFileSync4, writeFileSync, existsSync as existsSync3, mkdirSync, readdirSync, statSync } from "fs";
+import { fileURLToPath as fileURLToPath2 } from "url";
+import { basename, dirname as dirname2, join as join4, resolve as resolve3, extname } from "path";
 function formatLintErrors(result) {
   const lines = [];
   if (result.valid) {
@@ -51229,7 +51244,7 @@ ${warningLines.join("\n")}`);
   return lines.join("\n");
 }
 function loadAutomationFile(filePath) {
-  const content = readFileSync5(filePath, "utf-8");
+  const content = readFileSync4(filePath, "utf-8");
   return filePath.toLowerCase().endsWith(".json") ? JSON.parse(content) : jsYaml.load(content);
 }
 function resolveAutomationInput(automation, inputPath) {
@@ -51238,7 +51253,7 @@ function resolveAutomationInput(automation, inputPath) {
     return { error: "exactly one of `automation` or `path` must be provided." };
   }
   if (!inputPath) return { automation };
-  const absPath = resolve2(inputPath);
+  const absPath = resolve3(inputPath);
   if (!existsSync3(absPath) || !statSync(absPath).isFile()) {
     return { error: `File not found: ${absPath}` };
   }
@@ -51290,7 +51305,7 @@ function getWorkspaceIndexLabels(workspaceDir) {
     };
   }
   try {
-    const parsed = jsYaml.load(readFileSync5(indexPath, "utf-8"));
+    const parsed = jsYaml.load(readFileSync4(indexPath, "utf-8"));
     const labels = parsed && typeof parsed === "object" && "labels" in parsed ? parsed.labels : void 0;
     return {
       indexPath,
@@ -51893,11 +51908,11 @@ ${formatLintErrors(lintResult)}`
           };
         }
         const docCandidates = [
-          join4(__dirname3, "..", "llmDoc", fileName),
-          join4(__dirname3, "..", "..", "plugin", "llmDoc", fileName)
+          join4(__dirname2, "..", "llmDoc", fileName),
+          join4(__dirname2, "..", "..", "plugin", "llmDoc", fileName)
         ];
         const docPath = docCandidates.find((p) => existsSync3(p)) ?? docCandidates[0];
-        const documentation = readFileSync5(docPath, "utf-8");
+        const documentation = readFileSync4(docPath, "utf-8");
         return {
           content: [
             {
@@ -51948,7 +51963,7 @@ ${formatLintErrors(lintResult)}`
         }
       };
       if (inputPath) {
-        const resolvedPath = resolve2(inputPath);
+        const resolvedPath = resolve3(inputPath);
         if (!existsSync3(resolvedPath)) {
           return {
             content: [{ type: "text", text: `Error: Path not found: ${resolvedPath}` }],
@@ -52168,7 +52183,7 @@ ${formatLintErrors(lintResult)}`
         workspaceName,
         environment
       } = args;
-      const resolvedPath = resolve2(targetPath);
+      const resolvedPath = resolve3(targetPath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
         workspaceName,
@@ -52195,7 +52210,7 @@ ${formatLintErrors(lintResult)}`
                 mkdirSync(targetFilePath, { recursive: true });
               }
             } else {
-              const fileDir = dirname3(targetFilePath);
+              const fileDir = dirname2(targetFilePath);
               if (!existsSync3(fileDir)) {
                 mkdirSync(fileDir, { recursive: true });
               }
@@ -52237,7 +52252,7 @@ ${formatLintErrors(lintResult)}`
         workspaceName,
         environment
       } = args;
-      const resolvedPath = resolve2(sourcePath);
+      const resolvedPath = resolve3(sourcePath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
         workspaceName,
@@ -52396,7 +52411,7 @@ ${formatLintErrors(lintResult)}`
       let resolvedFileName = fileName;
       let resolvedContentType = contentType;
       if (filePath) {
-        const absPath = resolve2(filePath);
+        const absPath = resolve3(filePath);
         if (!existsSync3(absPath)) {
           return {
             content: [
@@ -52405,7 +52420,7 @@ ${formatLintErrors(lintResult)}`
             isError: true
           };
         }
-        buffer = readFileSync5(absPath);
+        buffer = readFileSync4(absPath);
         if (!resolvedFileName) resolvedFileName = basename(absPath);
         if (!resolvedContentType) resolvedContentType = guessContentType(absPath);
       } else if (fileUrl) {
@@ -52538,10 +52553,6 @@ ${formatLintErrors(lintResult)}`
     // AI Knowledge tools
     case "ai_knowledge_query": {
       const { apiKey, environment, method, projectId, text, filters, numberOfSearchResults, history, tool_choice } = args;
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
-      }
       const params = {
         method,
         projectId,
@@ -52551,7 +52562,7 @@ ${formatLintErrors(lintResult)}`
         history,
         tool_choice
       };
-      const result = await apiClient.aiKnowledgeQuery(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeQuery(params, apiKey, environment);
       return {
         content: [
           {
@@ -52563,10 +52574,6 @@ ${formatLintErrors(lintResult)}`
     }
     case "ai_knowledge_completion": {
       const { apiKey, environment, method, projectId, prompt, messages, model, temperature, max_tokens, stream: stream4, input, dimensions } = args;
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
-      }
       const params = {
         method,
         projectId,
@@ -52579,7 +52586,7 @@ ${formatLintErrors(lintResult)}`
         input,
         dimensions
       };
-      const result = await apiClient.aiKnowledgeCompletion(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeCompletion(params, apiKey, environment);
       return {
         content: [
           {
@@ -52593,10 +52600,6 @@ ${formatLintErrors(lintResult)}`
       const { apiKey, environment, method, projectId, id, externalId, page, limit, filters, includeContent, includeMetadata, name: name2, content, tags, parser, status, recrawl, replace, flags } = args;
       if (["create", "update", "delete", "reindex"].includes(method)) {
         enforceReadonlyMode(`ai_knowledge_document:${method}`);
-      }
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
       }
       const params = {
         method,
@@ -52617,7 +52620,7 @@ ${formatLintErrors(lintResult)}`
         replace,
         flags
       };
-      const result = await apiClient.aiKnowledgeDocument(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeDocument(params, apiKey, environment);
       return {
         content: [
           {
@@ -52800,7 +52803,6 @@ ${formatLintErrors(lintResult)}`
       }
       const usesBearerToken = ["list", "create", "categories"].includes(method);
       let auth;
-      let apiUrl = PRISME_API_BASE_URL;
       let resolvedEnvironment = environment;
       if (usesBearerToken) {
         if (!workspaceName && !environment) {
@@ -52815,7 +52817,6 @@ ${formatLintErrors(lintResult)}`
           };
         }
         const resolved = resolveWorkspaceAndEnvironment({ workspaceName, environment });
-        apiUrl = resolved.apiUrl;
         resolvedEnvironment = resolved.environment;
         auth = { type: "bearer" };
       } else {
@@ -52829,9 +52830,6 @@ ${formatLintErrors(lintResult)}`
             ],
             isError: true
           };
-        }
-        if (environment && environmentsConfig[environment]) {
-          apiUrl = environmentsConfig[environment].apiUrl;
         }
         auth = { type: "apiKey", apiKey };
       }
@@ -52851,7 +52849,7 @@ ${formatLintErrors(lintResult)}`
         ai,
         all: all3
       };
-      const result = await apiClient.aiKnowledgeProject(params, auth, apiUrl, resolvedEnvironment);
+      const result = await apiClient.aiKnowledgeProject(params, auth, resolvedEnvironment);
       return {
         content: [
           {
@@ -52869,19 +52867,24 @@ ${formatLintErrors(lintResult)}`
       if (!token) {
         throw new Error("`token` is required");
       }
+      refreshEnvironments();
       const existing = environmentsConfig[environment];
       if (!existing && !apiUrl) {
         const available = Object.keys(environmentsConfig).join(", ") || "(none)";
+        const known = loadEnvironmentCatalog()[environment];
         throw new Error(
-          `Unknown environment "${environment}" (available: ${available}). Pass \`apiUrl\` (e.g. https://api.sandbox.prisme.ai/v2) to register it as a new environment.`
+          `Unknown environment "${environment}" (available: ${available}). Pass \`apiUrl\` to register it as a new environment.` + (known ? ` The Prisme.ai SaaS environment of that name uses ${known.apiUrl}: confirm with the user that they do not mean their own instance.` : ` Example: https://api.sandbox.prisme.ai/v2`)
         );
       }
+      const targetUrl = apiUrl ?? existing.apiUrl;
       const envCfg = {
-        ...existing ?? {},
-        apiUrl: apiUrl ?? existing.apiUrl,
+        ...inheritedSettings(existing, loadEnvironmentCatalog()[environment], targetUrl),
+        apiUrl: targetUrl,
         ...studioUrl ? { studioUrl } : {},
         ...nodeExtraCaCerts ? { nodeExtraCaCerts } : {}
       };
+      delete envCfg.apiKey;
+      const topology = loadTopologySync() ?? { environments: {} };
       let me;
       try {
         me = await apiClient.probeToken(
@@ -52896,15 +52899,8 @@ ${formatLintErrors(lintResult)}`
           `Token validation failed against ${envCfg.apiUrl}` + (status ? ` (HTTP ${status})` : "") + `. Nothing was persisted. Create a valid token at ${tokenUrl ?? "<studio>/settings/tokens"} and try again.`
         );
       }
-      environmentsConfig[environment] = { ...envCfg, apiKey: token };
-      apiClient.upsertEnvironment(environment, { ...envCfg, apiKey: token });
-      const credentialsPath = await persistToken(environment, token);
-      const topology = { environments: {} };
-      for (const [envName, env] of Object.entries(environmentsConfig)) {
-        const { apiKey: _omit, ...rest } = env;
-        topology.environments[envName] = rest;
-      }
-      await persistTopology(topology);
+      topology.environments[environment] = envCfg;
+      const credentialsPath = await persistRegistration(topology, environment, token);
       const summary = {
         environment,
         apiUrl: envCfg.apiUrl,
@@ -52926,7 +52922,7 @@ ${formatLintErrors(lintResult)}`
       throw new Error(`Unknown tool: ${name}`);
   }
 }
-var import_adm_zip, PROTECTED_WORKSPACE_LABEL, __filename, __dirname3, EXTENSION_MIME_MAP;
+var import_adm_zip, PROTECTED_WORKSPACE_LABEL, __filename, __dirname2, EXTENSION_MIME_MAP;
 var init_handlers = __esm({
   "src/tools/handlers.ts"() {
     "use strict";
@@ -52935,11 +52931,12 @@ var init_handlers = __esm({
     init_js_yaml();
     init_config();
     init_persist();
+    init_environments();
     init_utils3();
     init_dist();
     PROTECTED_WORKSPACE_LABEL = "one-product";
-    __filename = fileURLToPath3(import.meta.url);
-    __dirname3 = dirname3(__filename);
+    __filename = fileURLToPath2(import.meta.url);
+    __dirname2 = dirname2(__filename);
     EXTENSION_MIME_MAP = {
       ".pdf": "application/pdf",
       ".png": "image/png",
@@ -52978,23 +52975,10 @@ __export(server_exports, {
 });
 async function startServer() {
   const apiClient = new PrismeApiClient({
-    apiKey: PRISME_API_KEY || "",
-    workspaceId: PRISME_WORKSPACE_ID || "",
-    baseUrl: PRISME_API_BASE_URL,
-    environments: environmentsConfig,
-    defaultEnvironment: defaultEnvironmentName,
+    workspaceId: defaultWorkspaceId() ?? "",
+    resolveTarget,
     serverScriptPath: process.argv[1],
-    configDir: getConfigDir(),
-    // Lazily re-read a token registered out-of-band via the `set-token` CLI so
-    // it is picked up without restarting the session.
-    reloadTokens: (environment) => {
-      const creds = loadCredentialsSync();
-      const token = creds[environment]?.token;
-      if (token && environmentsConfig[environment]) {
-        environmentsConfig[environment].apiKey = token;
-      }
-      return token;
-    }
+    configDir: getConfigDir()
   });
   const server = new Server(
     {
@@ -53057,11 +53041,13 @@ async function startServer() {
         };
       }
       if (axiosError.response) {
+        const named = args?.environment;
+        const rejectedEnvironment = named && Object.keys(environmentsConfig).includes(named) ? named : defaultEnvironmentName;
         const expiredHint = axiosError.response.status === 401 ? `
 
 The stored token was rejected (expired or revoked). Recommended: re-register it WITHOUT exposing it in this chat \u2014 run the next line in your own terminal as one shell command (copy it exactly; do not insert line breaks inside quoted paths). The CLI prompts for the token, the Prisme API and Studio URLs, and an optional NODE_EXTRA_CA_CERTS PEM path:
 
-   node "${process.argv[1]}" set-token ${defaultEnvironmentName ?? "<environment>"} --config-dir "${getConfigDir()}"
+   node "${process.argv[1]}" set-token ${rejectedEnvironment ?? "<environment>"} --config-dir "${getConfigDir()}"
 
 Then re-run your request. (You can instead paste a fresh token for me to register with the \`set_token\` tool, but it would be sent to the LLM provider.)` : "";
         return {
@@ -53108,7 +53094,7 @@ var init_server2 = __esm({
 });
 
 // src/index.ts
-var CLI_COMMANDS = /* @__PURE__ */ new Set(["set-token", "help", "--help", "-h"]);
+var CLI_COMMANDS = /* @__PURE__ */ new Set(["set-token", "remove-env", "help", "--help", "-h"]);
 async function main() {
   const command = process.argv[2];
   if (command && CLI_COMMANDS.has(command)) {

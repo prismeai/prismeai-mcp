@@ -1,35 +1,19 @@
 import axios, { AxiosInstance } from 'axios';
 import FormData from 'form-data';
 import { createExtraCaAgent } from './tls.js';
-
-export interface EnvironmentConfig {
-    apiUrl: string;
-    apiKey?: string;
-    workspaces?: Record<string, string>;
-    default?: boolean;
-    studioUrl?: string;
-    nodeExtraCaCerts?: string;
-}
-
-export interface EnvironmentsConfig {
-    [environmentName: string]: EnvironmentConfig;
-}
+import { setTokenCommand, type EnvironmentTarget } from './environments.js';
 
 export interface PrismeConfig {
-    apiKey: string;
     workspaceId: string;
-    baseUrl: string;
-    environments?: EnvironmentsConfig;
-    defaultEnvironment?: string;
+    // Decides where a call goes: URL, token and CA bundle together. Called for
+    // every request; throws when no environment can be selected. The client
+    // holds no URL or token of its own, so it has nothing to fall back to.
+    resolveTarget: (environment?: string) => EnvironmentTarget;
     // Absolute path to the running server script (process.argv[1]); used to
     // print a copy-pasteable `set-token` CLI command in auth-failure errors.
     serverScriptPath?: string;
     // Config dir where credentials.json lives; surfaced in the CLI hint.
     configDir?: string;
-    // Lazily re-read a token from credentials.json (set by the out-of-band CLI
-    // `set-token` command) so a freshly-registered token is picked up without
-    // restarting the session. Returns the token if found.
-    reloadTokens?: (environment: string) => string | undefined;
 }
 
 export interface Automation {
@@ -248,52 +232,47 @@ function tokenCreationUrl(env?: { apiUrl?: string; studioUrl?: string }): string
 }
 
 export class PrismeApiClient {
-    private client: AxiosInstance;
     private workspaceId: string;
-    private baseUrl: string;
-    private apiKey: string;
-    private environments: EnvironmentsConfig;
-    private defaultEnvironment?: string;
+    private resolveTarget: (environment?: string) => EnvironmentTarget;
     private serverScriptPath?: string;
     private configDir?: string;
-    private reloadTokens?: (environment: string) => string | undefined;
 
     constructor(config: PrismeConfig) {
         this.workspaceId = config.workspaceId;
-        this.baseUrl = config.baseUrl;
-        this.apiKey = config.apiKey;
-        this.environments = config.environments || {};
-        this.defaultEnvironment = config.defaultEnvironment;
+        this.resolveTarget = config.resolveTarget;
         this.serverScriptPath = config.serverScriptPath;
         this.configDir = config.configDir;
-        this.reloadTokens = config.reloadTokens;
-        this.client = axios.create({
-            baseURL: config.baseUrl,
-            ...this.tlsOptions(config.baseUrl, config.defaultEnvironment),
-            headers: {
-                'Authorization': `Bearer ${config.apiKey}`,
-                'Content-Type': 'application/json',
-            },
-        });
     }
 
     /**
-     * Resolve the per-environment CA bundle for an API URL. The resulting
-     * httpsAgent extends Node's built-in roots with the configured PEM bundle.
+     * Where a request goes, with the only credentials it may carry. `apiUrl` is
+     * what the caller resolved earlier in the same tool call: when it no longer
+     * matches, the configuration changed in between, and the call stops.
      */
-    private tlsOptions(apiUrl?: string, environment?: string): { httpsAgent?: ReturnType<typeof createExtraCaAgent> } {
-        let envConfig = environment ? this.environments[environment] : undefined;
-        if (!envConfig && apiUrl) {
-            envConfig = Object.values(this.environments).find((env) => env.apiUrl === apiUrl);
+    private target(environment?: string, apiUrl?: string): EnvironmentTarget {
+        const target = this.resolveTarget(environment);
+        if (apiUrl && apiUrl !== target.apiUrl) {
+            throw new Error(
+                `Refusing to send this request: it was prepared for ${apiUrl}, but ` +
+                    `${target.environment ? `environment "${target.environment}"` : 'the selected target'} ` +
+                    `uses ${target.apiUrl}. Nothing was sent. Check the environment, then retry.`
+            );
         }
-        if (
-            !envConfig &&
-            this.defaultEnvironment &&
-            (!apiUrl || apiUrl === this.baseUrl)
-        ) {
-            envConfig = this.environments[this.defaultEnvironment];
-        }
-        const httpsAgent = createExtraCaAgent(envConfig?.nodeExtraCaCerts);
+        return target;
+    }
+
+    /** The token of this target, never another one's; throws when it has none. */
+    private tokenOf(target: EnvironmentTarget): string {
+        if (!target.apiKey) throw this.missingTokenError(target);
+        return target.apiKey;
+    }
+
+    /**
+     * The target's CA bundle. The resulting httpsAgent extends Node's built-in
+     * roots with the configured PEM bundle.
+     */
+    private tlsOptions(target: EnvironmentTarget): { httpsAgent?: ReturnType<typeof createExtraCaAgent> } {
+        const httpsAgent = createExtraCaAgent(target.nodeExtraCaCerts);
         return httpsAgent ? { httpsAgent } : {};
     }
 
@@ -303,21 +282,25 @@ export class PrismeApiClient {
      * LLM provider) and mentions the `set_token` tool as a fallback with the
      * network-exposure caveat.
      */
-    private missingTokenError(environment?: string): Error {
-        const envName = environment || this.defaultEnvironment;
-        const envConfig = envName ? this.environments[envName] : undefined;
-        const tokenUrl = tokenCreationUrl(envConfig ?? { apiUrl: this.baseUrl });
+    private missingTokenError(target: EnvironmentTarget): Error {
+        const name = target.environment;
+        if (!name) {
+            return new Error(
+                `No credentials for ${target.apiUrl} (PRISME_API_BASE_URL): set PRISME_API_KEY next to it, ` +
+                    `or register an environment with the \`set-token\` CLI.`
+            );
+        }
+        const tokenUrl = tokenCreationUrl(target);
         const createLine = tokenUrl
             ? `Create a token at ${tokenUrl}`
             : `Create a token in the Prisme.ai studio (Settings > Access Tokens)`;
-
-        const envArg = envName ?? '<environment>';
-        const scriptPath = this.serverScriptPath ?? '<plugin>/build/index.js';
-        const dirFlag = this.configDir ? ` --config-dir "${this.configDir}"` : '';
-        const cliCommand = `node "${scriptPath}" set-token ${envArg}${dirFlag}`;
+        const cliCommand = setTokenCommand(name, {
+            scriptPath: this.serverScriptPath,
+            configDir: this.configDir,
+        });
 
         return new Error(
-            `No credentials for environment \`${envName ?? 'default'}\`.\n\n` +
+            `No credentials for environment \`${name}\`.\n\n` +
                 `Recommended (keeps your token private — it never enters this chat or reaches the LLM provider):\n` +
                 `1. ${createLine}\n` +
                 `2. Run this in your OWN terminal as one shell command. Copy the next line exactly; do not insert line breaks inside quoted paths. The CLI prompts for the token with hidden input, the Prisme API and Studio URLs, and an optional NODE_EXTRA_CA_CERTS PEM path:\n\n` +
@@ -325,102 +308,6 @@ export class PrismeApiClient {
                 `3. Re-run your request.\n\n` +
                 `Alternative: paste the token to me and I will call the \`set_token\` tool — but be aware the token would then be sent over the network to the LLM provider as part of this conversation.`
         );
-    }
-
-    private unknownEnvironmentError(environment: string): Error {
-        const available = Object.keys(this.environments);
-        return new Error(
-            `Unknown environment: "${environment}". ` +
-                `Available: ${available.length > 0 ? available.join(', ') : 'none configured'}. ` +
-                `If you meant "${environment}", configure it before retrying. ` +
-                `Create an API token in the target Prisme.ai studio, find the environment API URL ` +
-                `(for example https://studio.prisme.ai uses https://api.studio.prisme.ai/v2, ` +
-                `and https://sandbox.prisme.ai uses https://api.sandbox.prisme.ai/v2). Then run this as one shell command ` +
-                `(copy it exactly; do not insert line breaks inside quoted paths). You may also omit --api-url and enter the API URL when the CLI prompts:\n\n` +
-                `   node "${this.serverScriptPath ?? '<plugin>/build/index.js'}" set-token ${environment} --api-url <api-url>` +
-                `${this.configDir ? ` --config-dir "${this.configDir}"` : ''}\n\n` +
-                `Agents should use the /prisme-ai:setup skill for the setup workflow.`
-        );
-    }
-
-    // Get API key for a specific environment; throws an actionable error when
-    // no token is stored for it. Before failing, attempt a lazy reload from
-    // credentials.json so a token just registered via the CLI is picked up
-    // without restarting the session.
-    private getApiKeyForEnvironment(environment?: string): string {
-        if (environment && !this.environments[environment]) {
-            throw this.unknownEnvironmentError(environment);
-        }
-        if (environment) {
-            let key = this.environments[environment].apiKey;
-            if (!key) {
-                const reloaded = this.reloadTokens?.(environment);
-                if (reloaded) {
-                    this.environments[environment].apiKey = reloaded;
-                    key = reloaded;
-                }
-            }
-            if (key) return key;
-            throw this.missingTokenError(environment);
-        }
-        if (this.apiKey) return this.apiKey;
-        if (this.defaultEnvironment) {
-            const reloaded = this.reloadTokens?.(this.defaultEnvironment);
-            if (reloaded) {
-                this.apiKey = reloaded;
-                return reloaded;
-            }
-        }
-        throw this.missingTokenError(environment);
-    }
-
-    /**
-     * Live-update the in-memory apiKey for one environment.
-     * Subsequent calls to getApiKeyForEnvironment() will pick up the new value.
-     * If the env matches the default baseUrl, also rebuild the default axios client
-     * so calls without an explicit `environment` param use the fresh token.
-     */
-    updateEnvironmentApiKey(environment: string, apiKey: string): void {
-        if (!this.environments[environment]) {
-            throw new Error(
-                `Cannot update apiKey for unknown environment "${environment}"`
-            );
-        }
-        this.environments[environment] = {
-            ...this.environments[environment],
-            apiKey,
-        };
-
-        if (this.environments[environment].apiUrl === this.baseUrl) {
-            this.apiKey = apiKey;
-            this.client = axios.create({
-                baseURL: this.baseUrl,
-                ...this.tlsOptions(this.baseUrl, environment),
-                headers: {
-                    'Authorization': `Bearer ${apiKey}`,
-                    'Content-Type': 'application/json',
-                },
-            });
-        }
-    }
-
-    /**
-     * Register or update an environment at runtime (used by set_token when the
-     * environment is not yet known), then store its token in memory.
-     */
-    upsertEnvironment(environment: string, config: EnvironmentConfig): void {
-        this.environments[environment] = { ...config };
-        if (config.apiKey && config.apiUrl === this.baseUrl) {
-            this.apiKey = config.apiKey;
-            this.client = axios.create({
-                baseURL: this.baseUrl,
-                ...this.tlsOptions(this.baseUrl, environment),
-                headers: {
-                    'Authorization': `Bearer ${config.apiKey}`,
-                    'Content-Type': 'application/json',
-                },
-            });
-        }
     }
 
     /**
@@ -443,20 +330,14 @@ export class PrismeApiClient {
         return response.data;
     }
 
-    // Helper to get client with potentially different base URL and environment
+    // Client for one request: URL, token and CA bundle of the same target
     private getClient(apiUrl?: string, environment?: string): AxiosInstance {
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
-
-        if ((!apiUrl || apiUrl === this.baseUrl) && effectiveApiKey === this.apiKey) {
-            return this.client;
-        }
-
-        // Create a new client instance for this specific request
+        const target = this.target(environment, apiUrl);
         return axios.create({
-            baseURL: apiUrl || this.baseUrl,
-            ...this.tlsOptions(apiUrl || this.baseUrl, environment),
+            baseURL: target.apiUrl,
+            ...this.tlsOptions(target),
             headers: {
-                'Authorization': `Bearer ${effectiveApiKey}`,
+                'Authorization': `Bearer ${this.tokenOf(target)}`,
                 'Content-Type': 'application/json',
             },
         });
@@ -479,11 +360,9 @@ export class PrismeApiClient {
         apiKey?: string;
         withUserBearer?: boolean;
     }): Promise<{ status: number; data: any }> {
-        // Resolve the environment's base URL so the token and URL stay consistent.
-        const apiUrl =
-            params.environment && this.environments[params.environment]?.apiUrl
-                ? this.environments[params.environment].apiUrl
-                : undefined;
+        // One target for the three modes below, including the key-only one: a
+        // caller-provided key must not go to a host nobody selected either.
+        const target = this.target(params.environment);
         const method = (params.method || 'GET').toUpperCase();
         const url = params.path.startsWith('/') ? params.path : `/${params.path}`;
         let response;
@@ -499,16 +378,16 @@ export class PrismeApiClient {
                 'Content-Type': 'application/json',
             };
             if (params.withUserBearer) {
-                headers['Authorization'] = `Bearer ${this.getApiKeyForEnvironment(params.environment)}`;
+                headers['Authorization'] = `Bearer ${this.tokenOf(target)}`;
             }
             response = await axios.request({
-                baseURL: apiUrl || this.baseUrl,
+                baseURL: target.apiUrl,
                 url,
                 method: method as any,
                 params: params.query,
                 data: params.body,
                 headers,
-                ...this.tlsOptions(apiUrl || this.baseUrl, params.environment),
+                ...this.tlsOptions(target),
             });
         } else if (params.asSession) {
             // Session mode: send the token as the `access-token` cookie (NOT as a
@@ -516,9 +395,9 @@ export class PrismeApiClient {
             // session-only and reject access tokens; cookie auth makes the call be
             // treated as a browser session, and the session (incl. active org) is
             // preserved across calls that reuse the same token.
-            const effectiveApiKey = this.getApiKeyForEnvironment(params.environment);
+            const effectiveApiKey = this.tokenOf(target);
             response = await axios.request({
-                baseURL: apiUrl || this.baseUrl,
+                baseURL: target.apiUrl,
                 url,
                 method: method as any,
                 params: params.query,
@@ -527,10 +406,10 @@ export class PrismeApiClient {
                     Cookie: `access-token=${effectiveApiKey}`,
                     'Content-Type': 'application/json',
                 },
-                ...this.tlsOptions(apiUrl || this.baseUrl, params.environment),
+                ...this.tlsOptions(target),
             });
         } else {
-            const client = this.getClient(apiUrl, params.environment);
+            const client = this.getClient(target.apiUrl, target.environment);
             response = await client.request({
                 url,
                 method: method as any,
@@ -807,7 +686,6 @@ export class PrismeApiClient {
 
     async importWorkspace(archive: Buffer, prune: boolean = true, workspaceId?: string, apiUrl?: string, environment?: string): Promise<any> {
         const wsId = workspaceId || this.workspaceId;
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
         const client = this.getClient(apiUrl, environment);
         const formData = new FormData();
         formData.append('archive', archive, { filename: 'workspace.zip', contentType: 'application/zip' });
@@ -816,10 +694,7 @@ export class PrismeApiClient {
             `/workspaces/${wsId}/import?prune=${prune}`,
             formData,
             {
-                headers: {
-                    ...formData.getHeaders(),
-                    Authorization: `Bearer ${effectiveApiKey}`,
-                },
+                headers: formData.getHeaders(),
                 maxBodyLength: Infinity,
                 maxContentLength: Infinity,
             }
@@ -836,7 +711,6 @@ export class PrismeApiClient {
         environment?: string
     ): Promise<PrismeFile[]> {
         const wsId = workspaceId || this.workspaceId;
-        const effectiveApiKey = this.getApiKeyForEnvironment(environment);
         const client = this.getClient(apiUrl, environment);
         const formData = new FormData();
         formData.append('file', fileContent, {
@@ -860,10 +734,7 @@ export class PrismeApiClient {
             `/workspaces/${wsId}/files`,
             formData,
             {
-                headers: {
-                    ...formData.getHeaders(),
-                    Authorization: `Bearer ${effectiveApiKey}`,
-                },
+                headers: formData.getHeaders(),
                 maxBodyLength: Infinity,
                 maxContentLength: Infinity,
             }
@@ -929,42 +800,38 @@ export class PrismeApiClient {
         'prod': 'wW3UZla',
     };
 
-    // Helper to detect environment from API URL and get AI Knowledge workspace ID
-    private getAIKnowledgeWorkspaceId(apiUrl?: string): string {
-        const url = apiUrl || this.baseUrl;
-        if (url.includes('sandbox.prisme.ai')) {
+    // Helper to get the AI Knowledge workspace ID of a target from its API URL
+    private getAIKnowledgeWorkspaceId(apiUrl: string): string {
+        if (apiUrl.includes('sandbox.prisme.ai')) {
             return PrismeApiClient.AIK_WORKSPACE_IDS['sandbox'];
         }
-        if (url.includes('staging.prisme.ai')) {
+        if (apiUrl.includes('staging.prisme.ai')) {
             return PrismeApiClient.AIK_WORKSPACE_IDS['staging'];
         }
         // Default to prod for studio.prisme.ai or any other
         return PrismeApiClient.AIK_WORKSPACE_IDS['prod'];
     }
 
-    // Helper to build AI Knowledge API URL
-    private getAIKnowledgeBaseUrl(apiUrl?: string): string {
-        // URL format: https://api.studio.prisme.ai/v2/workspaces/{aikWorkspaceId}/webhooks
-        const baseApiUrl = apiUrl || this.baseUrl;
-        const wsId = this.getAIKnowledgeWorkspaceId(apiUrl);
-        return `${baseApiUrl}/workspaces/${wsId}/webhooks`;
-    }
-
-    // Get client for AI Knowledge API (uses api key header instead of Bearer token)
-    private getAIKnowledgeClient(apiKey: string, apiUrl?: string, environment?: string): AxiosInstance {
-        const baseUrl = this.getAIKnowledgeBaseUrl(apiUrl);
+    // Client for the AI Knowledge webhooks of one target. URL format:
+    // <apiUrl>/workspaces/{aikWorkspaceId}/webhooks
+    private createAIKnowledgeClient(target: EnvironmentTarget, auth: Record<string, string>): AxiosInstance {
+        const wsId = this.getAIKnowledgeWorkspaceId(target.apiUrl);
         return axios.create({
-            baseURL: baseUrl,
-            ...this.tlsOptions(apiUrl || this.baseUrl, environment),
-            headers: {
-                'knowledge-project-apikey': apiKey,
-                'Content-Type': 'application/json',
-            },
+            baseURL: `${target.apiUrl}/workspaces/${wsId}/webhooks`,
+            ...this.tlsOptions(target),
+            headers: { ...auth, 'Content-Type': 'application/json' },
         });
     }
 
-    async aiKnowledgeQuery(params: AIKnowledgeQueryParams, apiKey: string, apiUrl?: string): Promise<any> {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+    // AI Knowledge client with a project API key instead of the Bearer token
+    private getAIKnowledgeClient(apiKey: string, environment?: string): AxiosInstance {
+        return this.createAIKnowledgeClient(this.target(environment), {
+            'knowledge-project-apikey': apiKey,
+        });
+    }
+
+    async aiKnowledgeQuery(params: AIKnowledgeQueryParams, apiKey: string, environment?: string): Promise<any> {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const { method = 'query', ...rest } = params;
 
         if (method === 'context') {
@@ -981,8 +848,8 @@ export class PrismeApiClient {
         }
     }
 
-    async aiKnowledgeCompletion(params: AIKnowledgeCompletionParams, apiKey: string, apiUrl?: string): Promise<any> {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+    async aiKnowledgeCompletion(params: AIKnowledgeCompletionParams, apiKey: string, environment?: string): Promise<any> {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const { method, ...rest } = params;
 
         switch (method) {
@@ -1003,8 +870,8 @@ export class PrismeApiClient {
         }
     }
 
-    async aiKnowledgeDocument(params: AIKnowledgeDocumentParams, apiKey: string, apiUrl?: string): Promise<any> {
-        const client = this.getAIKnowledgeClient(apiKey, apiUrl);
+    async aiKnowledgeDocument(params: AIKnowledgeDocumentParams, apiKey: string, environment?: string): Promise<any> {
+        const client = this.getAIKnowledgeClient(apiKey, environment);
         const { method, projectId, id, externalId, page, limit, filters, includeContent, includeMetadata,
                 name, content, tags, parser, status, recrawl, replace, flags } = params;
 
@@ -1052,7 +919,7 @@ export class PrismeApiClient {
         }
     }
 
-    async aiKnowledgeProject(params: AIKnowledgeProjectParams, auth: AIKnowledgeAuth, apiUrl?: string, environment?: string): Promise<any> {
+    async aiKnowledgeProject(params: AIKnowledgeProjectParams, auth: AIKnowledgeAuth, environment?: string): Promise<any> {
         const { method, id, page, perPage, search, category, owned, public: isPublic,
                 withTools, withDatasources, name, description, ai, all } = params;
 
@@ -1064,23 +931,15 @@ export class PrismeApiClient {
             if (auth.type !== 'bearer') {
                 throw new Error(`Method "${method}" requires Bearer token auth (use workspaceName), not apiKey`);
             }
-            // Use the regular client with Bearer token for these endpoints
-            client = this.getClient(apiUrl, environment);
-            // But we need to hit the ai-knowledge webhooks URL
-            const baseUrl = this.getAIKnowledgeBaseUrl(apiUrl);
-            client = axios.create({
-                baseURL: baseUrl,
-                ...this.tlsOptions(apiUrl || this.baseUrl, environment),
-                headers: {
-                    'Authorization': `Bearer ${this.getApiKeyForEnvironment(environment)}`,
-                    'Content-Type': 'application/json',
-                },
+            const target = this.target(environment);
+            client = this.createAIKnowledgeClient(target, {
+                'Authorization': `Bearer ${this.tokenOf(target)}`,
             });
         } else {
             if (auth.type !== 'apiKey') {
                 throw new Error(`Method "${method}" requires project apiKey, not Bearer token`);
             }
-            client = this.getAIKnowledgeClient(auth.apiKey, apiUrl, environment);
+            client = this.getAIKnowledgeClient(auth.apiKey, environment);
         }
 
         switch (method) {

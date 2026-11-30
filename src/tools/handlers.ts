@@ -5,13 +5,20 @@ import AdmZip from "adm-zip";
 import axios from "axios";
 import yaml from "js-yaml";
 import { PrismeApiClient, AIKnowledgeQueryParams, AIKnowledgeCompletionParams, AIKnowledgeDocumentParams, AIKnowledgeProjectParams, AIKnowledgeAuth, AppInstance } from "../api-client.js";
-import { resolveWorkspaceAndEnvironment, environmentsConfig, PRISME_API_BASE_URL, PRISME_FORCE_READONLY } from "../config.js";
 import {
-  persistToken,
-  persistTopology,
+  resolveWorkspaceAndEnvironment,
+  environmentsConfig,
+  refreshEnvironments,
+  PRISME_FORCE_READONLY,
+  type EnvironmentConfig,
+} from "../config.js";
+import {
+  loadTopologySync,
+  persistRegistration,
   deriveTokenUrl,
   type StoredTopology,
 } from "../auth/persist.js";
+import { inheritedSettings, loadEnvironmentCatalog } from "../environments.js";
 import { enforceReadonlyMode, truncateJsonOutput } from "../utils.js";
 import { lintAutomation, type AutomationLintResult } from "../../linter/dist/index.js";
 
@@ -1777,12 +1784,6 @@ export async function handleToolCall(
         tool_choice?: string[];
       };
 
-      // Get API URL from environment if provided
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
-      }
-
       const params: AIKnowledgeQueryParams = {
         method,
         projectId,
@@ -1793,7 +1794,7 @@ export async function handleToolCall(
         tool_choice,
       };
 
-      const result = await apiClient.aiKnowledgeQuery(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeQuery(params, apiKey, environment);
       return {
         content: [
           {
@@ -1820,11 +1821,6 @@ export async function handleToolCall(
         dimensions?: number;
       };
 
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
-      }
-
       const params: AIKnowledgeCompletionParams = {
         method,
         projectId,
@@ -1838,7 +1834,7 @@ export async function handleToolCall(
         dimensions,
       };
 
-      const result = await apiClient.aiKnowledgeCompletion(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeCompletion(params, apiKey, environment);
       return {
         content: [
           {
@@ -1877,11 +1873,6 @@ export async function handleToolCall(
         enforceReadonlyMode(`ai_knowledge_document:${method}`);
       }
 
-      let apiUrl = PRISME_API_BASE_URL;
-      if (environment && environmentsConfig[environment]) {
-        apiUrl = environmentsConfig[environment].apiUrl;
-      }
-
       const params: AIKnowledgeDocumentParams = {
         method,
         projectId,
@@ -1902,7 +1893,7 @@ export async function handleToolCall(
         flags,
       };
 
-      const result = await apiClient.aiKnowledgeDocument(params, apiKey, apiUrl);
+      const result = await apiClient.aiKnowledgeDocument(params, apiKey, environment);
       return {
         content: [
           {
@@ -2153,7 +2144,6 @@ export async function handleToolCall(
       const usesBearerToken = ['list', 'create', 'categories'].includes(method);
 
       let auth: AIKnowledgeAuth;
-      let apiUrl = PRISME_API_BASE_URL;
       let resolvedEnvironment: string | undefined = environment;
 
       if (usesBearerToken) {
@@ -2170,7 +2160,6 @@ export async function handleToolCall(
           };
         }
         const resolved = resolveWorkspaceAndEnvironment({ workspaceName, environment });
-        apiUrl = resolved.apiUrl;
         resolvedEnvironment = resolved.environment;
         auth = { type: 'bearer' };
       } else {
@@ -2185,9 +2174,6 @@ export async function handleToolCall(
             ],
             isError: true,
           };
-        }
-        if (environment && environmentsConfig[environment]) {
-          apiUrl = environmentsConfig[environment].apiUrl;
         }
         auth = { type: 'apiKey', apiKey };
       }
@@ -2209,7 +2195,7 @@ export async function handleToolCall(
         all,
       };
 
-      const result = await apiClient.aiKnowledgeProject(params, auth, apiUrl, resolvedEnvironment);
+      const result = await apiClient.aiKnowledgeProject(params, auth, resolvedEnvironment);
       return {
         content: [
           {
@@ -2236,21 +2222,35 @@ export async function handleToolCall(
         throw new Error("`token` is required");
       }
 
-      const existing = environmentsConfig[environment];
+      refreshEnvironments();
+      const existing: EnvironmentConfig | undefined = environmentsConfig[environment];
       if (!existing && !apiUrl) {
+        // The token is sent to apiUrl below, so the URL is never guessed from
+        // the name: "prod" may be the customer's own instance.
         const available = Object.keys(environmentsConfig).join(", ") || "(none)";
+        const known = loadEnvironmentCatalog()[environment];
         throw new Error(
           `Unknown environment "${environment}" (available: ${available}). ` +
-            `Pass \`apiUrl\` (e.g. https://api.sandbox.prisme.ai/v2) to register it as a new environment.`
+            `Pass \`apiUrl\` to register it as a new environment.` +
+            (known
+              ? ` The Prisme.ai SaaS environment of that name uses ${known.apiUrl}: ` +
+                `confirm with the user that they do not mean their own instance.`
+              : ` Example: https://api.sandbox.prisme.ai/v2`)
         );
       }
 
-      const envCfg = {
-        ...(existing ?? {}),
-        apiUrl: apiUrl ?? existing!.apiUrl,
+      const targetUrl = apiUrl ?? existing!.apiUrl;
+      const envCfg: EnvironmentConfig = {
+        ...inheritedSettings(existing, loadEnvironmentCatalog()[environment], targetUrl),
+        apiUrl: targetUrl,
         ...(studioUrl ? { studioUrl } : {}),
         ...(nodeExtraCaCerts ? { nodeExtraCaCerts } : {}),
       };
+      delete envCfg.apiKey;
+
+      // Read config.json before anything is written, so that an unreadable file
+      // fails this call instead of being overwritten.
+      const topology: StoredTopology = loadTopologySync() ?? { environments: {} };
 
       // Probe-validate the token before persisting anything: an invalid token
       // must fail here and persist nothing.
@@ -2271,18 +2271,12 @@ export async function handleToolCall(
         );
       }
 
-      // Update in-memory state
-      environmentsConfig[environment] = { ...envCfg, apiKey: token };
-      apiClient.upsertEnvironment(environment, { ...envCfg, apiKey: token });
-
-      // Persist: token to credentials.json (600), topology (no tokens) to config.json
-      const credentialsPath = await persistToken(environment, token);
-      const topology: StoredTopology = { environments: {} };
-      for (const [envName, env] of Object.entries(environmentsConfig)) {
-        const { apiKey: _omit, ...rest } = env;
-        topology.environments[envName] = rest;
-      }
-      await persistTopology(topology);
+      // This environment alone goes to config.json (no token), its token to
+      // credentials.json (600). The file keeps its other entries and fields
+      // (defaultEnvironment) and never receives an environment nobody
+      // registered. The next call reads both files again.
+      topology.environments[environment] = envCfg;
+      const credentialsPath = await persistRegistration(topology, environment, token);
 
       const summary = {
         environment,
