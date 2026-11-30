@@ -40,6 +40,14 @@ The connector workflow: scaffold a new SaaS connector, verify it through a durab
 
 ---
 
+## Customer context
+
+| Skill | When to use |
+|---|---|
+| `/prisme-ai:customer-portal` | Read what the Customer Portal knows about a customer organization: environments (URL, SaaS or self-hosted, cloud, stack, running version), deployments, support tickets and statistics, roadmap, credits and releases. Read-only, with the rights of the user's portal account. |
+
+---
+
 ## Investigation and validation
 
 | Skill | When to use |
@@ -62,6 +70,7 @@ The connector workflow: scaffold a new SaaS connector, verify it through a durab
 | Provision, sync, evaluate and operate an Agent Factory agent (incl. operator console) | `/prisme-ai:agent-workspace` |
 | Render interactive UI from agent tool calls | `/prisme-ai:agent-implement-a2ui` |
 | Edit the React frontend of a workspace | `/prisme-ai:workspace-page-implement` |
+| Get a customer's environments, versions, deployments or tickets | `/prisme-ai:customer-portal` |
 | Debug events / trace an execution | `/prisme-ai:prisme-assistant` |
 | Configure an MCP environment or token | `/prisme-ai:prisme-mcp-setup` |
 | Check DSUL rules before editing automations | `/prisme-ai:dsul-rules` |
