@@ -160,6 +160,30 @@ export async function persistTopology(topology: StoredTopology): Promise<string>
 }
 
 /**
+ * Save an environment and its token. A running server may read both files
+ * between two writes, so no intermediate state may pair a token with a URL it
+ * was not issued for: the old token goes first when the URL changes, then the
+ * topology is written, then the new token.
+ */
+export async function persistRegistration(
+  topology: StoredTopology,
+  environment: string,
+  token: string
+): Promise<string> {
+  const previous = loadTopologySync()?.environments[environment];
+  if (previous?.apiUrl !== topology.environments[environment].apiUrl) {
+    try {
+      await removeToken(environment);
+    } catch (error) {
+      // An unparsable file holds no usable token; persistToken rewrites it.
+      if (!(error instanceof SyntaxError)) throw error;
+    }
+  }
+  await persistTopology(topology);
+  return persistToken(environment, token);
+}
+
+/**
  * Derive the studio page where the user creates API tokens for an environment:
  * <studio-origin>/settings/tokens.
  *

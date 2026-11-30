@@ -6,40 +6,22 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { PrismeApiClient } from "./api-client.js";
 import {
-  PRISME_API_KEY,
-  PRISME_WORKSPACE_ID,
-  PRISME_API_BASE_URL,
   PRISME_DISABLE_FEEDBACK_TOOLS,
   environmentsConfig,
   defaultEnvironmentName,
-  loadEnvironmentFromDisk,
+  defaultWorkspaceId,
+  resolveTarget,
 } from "./config.js";
-import { getConfigDir, loadCredentialsSync } from "./auth/persist.js";
+import { getConfigDir } from "./auth/persist.js";
 import { tools } from "./tools/definitions.js";
 import { handleToolCall } from "./tools/handlers.js";
 
 export async function startServer(): Promise<void> {
-  // Initialize API client (API key and workspace ID may be undefined if using per-environment config)
   const apiClient = new PrismeApiClient({
-    apiKey: PRISME_API_KEY || "",
-    workspaceId: PRISME_WORKSPACE_ID || "",
-    baseUrl: PRISME_API_BASE_URL,
-    environments: environmentsConfig,
-    defaultEnvironment: defaultEnvironmentName,
+    workspaceId: defaultWorkspaceId() ?? "",
+    resolveTarget,
     serverScriptPath: process.argv[1],
     configDir: getConfigDir(),
-    // Lazily re-read a token registered out-of-band via the `set-token` CLI so
-    // it is picked up without restarting the session.
-    reloadTokens: (environment: string) => {
-      const creds = loadCredentialsSync();
-      const token = creds[environment]?.token;
-      if (token && environmentsConfig[environment]) {
-        environmentsConfig[environment].apiKey = token;
-      }
-      return token;
-    },
-    // Same for an environment the CLI added to config.json after startup.
-    reloadEnvironment: loadEnvironmentFromDisk,
   });
 
   // Create MCP server
@@ -126,9 +108,16 @@ export async function startServer(): Promise<void> {
 
       // Include API error details if available
       if (axiosError.response) {
+        // Name the environment this call used, not the default one: a token
+        // re-registered under another name would be sent to that other host.
+        const named = (args as { environment?: string } | undefined)?.environment;
+        const rejectedEnvironment =
+          named && Object.keys(environmentsConfig).includes(named)
+            ? named
+            : defaultEnvironmentName;
         const expiredHint =
           axiosError.response.status === 401
-            ? `\n\nThe stored token was rejected (expired or revoked). Recommended: re-register it WITHOUT exposing it in this chat — run the next line in your own terminal as one shell command (copy it exactly; do not insert line breaks inside quoted paths). The CLI prompts for the token, the Prisme API and Studio URLs, and an optional NODE_EXTRA_CA_CERTS PEM path:\n\n   node "${process.argv[1]}" set-token ${defaultEnvironmentName ?? "<environment>"} --config-dir "${getConfigDir()}"\n\nThen re-run your request. (You can instead paste a fresh token for me to register with the \`set_token\` tool, but it would be sent to the LLM provider.)`
+            ? `\n\nThe stored token was rejected (expired or revoked). Recommended: re-register it WITHOUT exposing it in this chat — run the next line in your own terminal as one shell command (copy it exactly; do not insert line breaks inside quoted paths). The CLI prompts for the token, the Prisme API and Studio URLs, and an optional NODE_EXTRA_CA_CERTS PEM path:\n\n   node "${process.argv[1]}" set-token ${rejectedEnvironment ?? "<environment>"} --config-dir "${getConfigDir()}"\n\nThen re-run your request. (You can instead paste a fresh token for me to register with the \`set_token\` tool, but it would be sent to the LLM provider.)`
             : "";
         return {
           content: [

@@ -4,7 +4,12 @@ import {
   loadTopologySync,
   loadCredentialsSync,
 } from "./auth/persist.js";
-import { unknownEnvironmentError } from "./environments.js";
+import {
+  noEnvironmentSelectedError,
+  pickDefaultEnvironment,
+  unknownEnvironmentError,
+  type EnvironmentTarget,
+} from "./environments.js";
 
 // Load environment variables
 dotenv.config();
@@ -16,15 +21,11 @@ export const PRISME_DISABLE_FEEDBACK_TOOLS = process.env.PRISME_DISABLE_FEEDBACK
 const PRISME_WORKSPACES = process.env.PRISME_WORKSPACES;
 const PRISME_DEFAULT_ENVIRONMENT = process.env.PRISME_DEFAULT_ENVIRONMENT;
 
-// Static environment variables for direct, single-environment runs.
-const ENV_PRISME_API_KEY = process.env.PRISME_API_KEY;
-const ENV_PRISME_WORKSPACE_ID = process.env.PRISME_WORKSPACE_ID;
-const ENV_PRISME_API_BASE_URL = process.env.PRISME_API_BASE_URL;
-
-// Default values derived from environments config (set during parsing)
-export let PRISME_API_KEY: string | undefined;
-export let PRISME_WORKSPACE_ID: string | undefined;
-export let PRISME_API_BASE_URL: string = "https://api.staging.prisme.ai/v2";
+// Static single-environment mode (no config dir). PRISME_API_KEY only ever goes
+// to the URL set next to it: there is no built-in URL to fall back to.
+const STATIC_API_KEY = process.env.PRISME_API_KEY;
+const STATIC_API_URL = process.env.PRISME_API_BASE_URL;
+const STATIC_WORKSPACE_ID = process.env.PRISME_WORKSPACE_ID;
 
 // Type definitions
 export interface WorkspaceMapping {
@@ -59,11 +60,10 @@ export interface WorkspaceResolutionResult {
   source: "parameter" | "environment" | "named" | "default";
 }
 
-// Parse and validate workspace mappings and environments
-let workspaceMappings: WorkspaceMapping = {};
-export let environmentsConfig: EnvironmentsConfig = {};
+/** Last valid read of config.json and credentials.json (see refreshEnvironments). */
+export const environmentsConfig: EnvironmentsConfig = {};
 
-// Track the resolved default environment name
+// Default environment of that same read.
 let defaultEnvironmentName: string | undefined;
 
 function validateEnvironments(parsed: any): EnvironmentsConfig {
@@ -120,20 +120,26 @@ function validateEnvironments(parsed: any): EnvironmentsConfig {
   return parsed as EnvironmentsConfig;
 }
 
+let lastSummary = "";
+
 /**
- * Load the environment topology from <PRISME_CONFIG_DIR>/config.json (the
- * plugin data dir). Only registered environments are loaded: the URLs shipped
- * in config/default-environments.json are a catalog for `set-token`, never
- * environments of their own (see environments.ts).
+ * Align the in-memory environments with config.json and credentials.json.
+ * URLs, tokens and the default are replaced together, so a change made by the
+ * `set-token` / `remove-env` CLI applies to the next call without a restart,
+ * and a token is never paired with the URL of an earlier configuration.
+ *
+ * Only registered environments are loaded: the URLs shipped in
+ * config/default-environments.json are a catalog (see environments.ts). When
+ * config.json cannot be read, the last valid state is kept as a whole.
  */
-function loadEnvironments(): { environments: EnvironmentsConfig; defaultName?: string } {
+export function refreshEnvironments(): void {
+  let environments: EnvironmentsConfig = {};
+  let declaredDefault: string | undefined;
   try {
     const topology = loadTopologySync();
     if (topology) {
-      return {
-        environments: validateEnvironments(topology.environments),
-        defaultName: topology.defaultEnvironment,
-      };
+      environments = validateEnvironments(topology.environments);
+      declaredDefault = topology.defaultEnvironment;
     }
   } catch (error) {
     console.error(
@@ -141,75 +147,46 @@ function loadEnvironments(): { environments: EnvironmentsConfig; defaultName?: s
         error instanceof Error ? error.message : "Unknown error"
       }`
     );
+    return;
   }
 
-  return { environments: {} };
-}
-
-const loaded = loadEnvironments();
-environmentsConfig = loaded.environments;
-
-// Merge stored tokens (credentials.json) into the in-memory environments
-const storedCredentials = loadCredentialsSync();
-for (const [envName, cred] of Object.entries(storedCredentials)) {
-  if (environmentsConfig[envName] && cred?.token) {
-    environmentsConfig[envName].apiKey = cred.token;
+  const credentials = loadCredentialsSync();
+  for (const name of Object.keys(environmentsConfig)) {
+    delete environmentsConfig[name];
   }
-}
+  for (const [name, env] of Object.entries(environments)) {
+    const token = credentials[name]?.token;
+    environmentsConfig[name] = { ...env, ...(token ? { apiKey: token } : {}) };
+  }
+  defaultEnvironmentName = pickDefaultEnvironment(
+    environmentsConfig,
+    declaredDefault,
+    PRISME_DEFAULT_ENVIRONMENT
+  );
 
-// Determine default environment:
-// explicit default field > config.json defaultEnvironment > PRISME_DEFAULT_ENVIRONMENT
-// > the only configured environment. With several environments and none marked,
-// there is no default: a call must name its environment rather than reach
-// whichever one happens to be listed first.
-for (const [envName, env] of Object.entries(environmentsConfig)) {
-  if (env.default === true) {
-    if (defaultEnvironmentName) {
+  const names = Object.keys(environmentsConfig);
+  const summary = names.length
+    ? `Loaded ${names.length} environments: ${names.join(", ")}` +
+      (defaultEnvironmentName ? ` (default: ${defaultEnvironmentName})` : " (no default)")
+    : "";
+  if (summary && summary !== lastSummary) {
+    console.error(summary);
+    const flagged = names.filter((name) => environmentsConfig[name].default === true);
+    if (flagged.length > 1) {
       console.error(
-        `Warning: Multiple environments marked as default. Using "${envName}" instead of "${defaultEnvironmentName}"`
+        `Warning: Multiple environments marked as default (${flagged.join(", ")}). Using "${defaultEnvironmentName}"`
       );
     }
-    defaultEnvironmentName = envName;
   }
-}
-if (!defaultEnvironmentName && loaded.defaultName && environmentsConfig[loaded.defaultName]) {
-  defaultEnvironmentName = loaded.defaultName;
-}
-if (
-  !defaultEnvironmentName &&
-  PRISME_DEFAULT_ENVIRONMENT &&
-  environmentsConfig[PRISME_DEFAULT_ENVIRONMENT]
-) {
-  defaultEnvironmentName = PRISME_DEFAULT_ENVIRONMENT;
-}
-if (!defaultEnvironmentName && Object.keys(environmentsConfig).length === 1) {
-  defaultEnvironmentName = Object.keys(environmentsConfig)[0];
+  lastSummary = summary;
 }
 
-// Set exports from default environment
-if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]) {
-  const defaultEnv = environmentsConfig[defaultEnvironmentName];
-  PRISME_API_KEY = defaultEnv.apiKey;
-  PRISME_API_BASE_URL = defaultEnv.apiUrl;
-  if (defaultEnv.workspaces) {
-    workspaceMappings = defaultEnv.workspaces;
-    // Use first workspace as default if available
-    const firstWorkspace = Object.values(defaultEnv.workspaces)[0];
-    if (firstWorkspace) {
-      PRISME_WORKSPACE_ID = firstWorkspace;
-    }
-  }
-}
-
-if (Object.keys(environmentsConfig).length > 0) {
-  console.error(
-    `Loaded ${Object.keys(environmentsConfig).length} environments: ${Object.keys(environmentsConfig).join(", ")}` +
-      (defaultEnvironmentName ? ` (default: ${defaultEnvironmentName})` : "")
-  );
-}
+refreshEnvironments();
 
 // Parse PRISME_WORKSPACES flat workspace-name mappings.
-if (Object.keys(environmentsConfig).length === 0 && PRISME_WORKSPACES) {
+// They belong to the static mode: an environment has its own `workspaces`.
+let staticWorkspaces: WorkspaceMapping = {};
+if (PRISME_WORKSPACES) {
   try {
     const parsed = JSON.parse(PRISME_WORKSPACES);
 
@@ -224,11 +201,11 @@ if (Object.keys(environmentsConfig).length === 0 && PRISME_WORKSPACES) {
       }
     }
 
-    workspaceMappings = parsed;
+    staticWorkspaces = parsed;
     console.error(
       `Loaded ${
-        Object.keys(workspaceMappings).length
-      } workspace mappings: ${Object.keys(workspaceMappings).join(", ")}`
+        Object.keys(staticWorkspaces).length
+      } workspace mappings: ${Object.keys(staticWorkspaces).join(", ")}`
     );
   } catch (error) {
     console.error(
@@ -241,176 +218,108 @@ if (Object.keys(environmentsConfig).length === 0 && PRISME_WORKSPACES) {
   }
 }
 
-// Fallback to static environment variables if not set from environments config.
-if (!PRISME_API_KEY && ENV_PRISME_API_KEY) {
-  PRISME_API_KEY = ENV_PRISME_API_KEY;
-}
-if (!PRISME_WORKSPACE_ID && ENV_PRISME_WORKSPACE_ID) {
-  PRISME_WORKSPACE_ID = ENV_PRISME_WORKSPACE_ID;
-}
-if (ENV_PRISME_API_BASE_URL && PRISME_API_BASE_URL === "https://api.staging.prisme.ai/v2") {
-  PRISME_API_BASE_URL = ENV_PRISME_API_BASE_URL;
-}
-
 // The server intentionally starts even with no environments/tokens configured:
-// the `set_token` tool is the supported way to register credentials at runtime.
-if (Object.keys(environmentsConfig).length === 0 && !PRISME_API_KEY) {
+// `set-token` / `set_token` register credentials while it runs.
+if (Object.keys(environmentsConfig).length === 0 && !STATIC_API_URL) {
   console.error(
-    `Warning: no environments configured. Register one with the set_token tool ` +
+    `Warning: no environments configured. Register one with the set-token CLI ` +
       `(config dir: ${getConfigDir()}).`
   );
 }
 
-// Export the resolved default environment name
+// Name of the current default environment (live binding)
 export { defaultEnvironmentName };
 
+/** Workspace used when a call gives none: the default environment's first one, else PRISME_WORKSPACE_ID. */
+export function defaultWorkspaceId(): string | undefined {
+  const defaultEnv = defaultEnvironmentName
+    ? environmentsConfig[defaultEnvironmentName]
+    : undefined;
+  return Object.values(defaultEnv?.workspaces ?? {})[0] || STATIC_WORKSPACE_ID || undefined;
+}
+
 /**
- * Load one environment registered after startup — typically by the `set-token`
- * CLI, which writes config.json from the user's own terminal — so it can be
- * used without restarting the server. Returns false when config.json does not
- * declare it. The server and the API client share `environmentsConfig`, so
- * both see the new entry.
+ * Decide where a call goes. This is the only place that does: every request
+ * takes its URL, token and CA bundle from the returned target. It reads the
+ * configuration again on each call and throws, before anything is sent, when
+ * the named environment is unknown or when none is named and there is neither
+ * a default environment nor PRISME_API_BASE_URL.
  */
-export function loadEnvironmentFromDisk(environment: string): boolean {
-  let stored;
-  try {
-    stored = loadTopologySync()?.environments[environment];
-    if (!stored) return false;
-    validateEnvironments({ [environment]: stored });
-  } catch (error) {
-    console.error(
-      `Warning: could not load environment "${environment}" from config.json: ${
-        error instanceof Error ? error.message : "Unknown error"
-      }`
-    );
-    return false;
+export function resolveTarget(environment?: string): EnvironmentTarget {
+  refreshEnvironments();
+  const context = { scriptPath: process.argv[1], configDir: getConfigDir() };
+  const available = Object.keys(environmentsConfig);
+
+  const name = environment || defaultEnvironmentName;
+  if (name) {
+    if (!available.includes(name)) {
+      throw unknownEnvironmentError(name, available, context);
+    }
+    const { apiUrl, apiKey, studioUrl, nodeExtraCaCerts, workspaces } = environmentsConfig[name];
+    return { environment: name, apiUrl, apiKey, studioUrl, nodeExtraCaCerts, workspaces };
   }
-  const token = loadCredentialsSync()[environment]?.token;
-  environmentsConfig[environment] = { ...stored, ...(token ? { apiKey: token } : {}) };
-  console.error(`Loaded environment "${environment}" registered after startup`);
-  return true;
+  if (STATIC_API_URL) {
+    return { apiUrl: STATIC_API_URL, apiKey: STATIC_API_KEY };
+  }
+  throw noEnvironmentSelectedError(available, context, Boolean(STATIC_API_KEY));
 }
 
 // Workspace and environment resolution helper
 export function resolveWorkspaceAndEnvironment(
   params: WorkspaceResolutionParams
 ): WorkspaceResolutionResult {
-  // Priority: workspaceId parameter > environment+workspaceName > workspaceName > default
-  if (
-    params.environment &&
-    !environmentsConfig[params.environment] &&
-    !loadEnvironmentFromDisk(params.environment)
-  ) {
-    throw unknownEnvironmentError(params.environment, Object.keys(environmentsConfig), {
-      scriptPath: process.argv[1],
-      configDir: getConfigDir(),
-    });
-  }
-  const explicitEnvConfig = params.environment
-    ? environmentsConfig[params.environment]
-    : undefined;
+  // The environment first (named, default or static), then a workspace in it:
+  // workspaceId parameter > workspaceName > default workspace.
+  const target = resolveTarget(params.environment);
+  const { apiUrl, environment } = target;
 
-  // 1. Direct workspaceId parameter (use environment's API URL if available, else default)
+  // 1. Direct workspaceId parameter
   if (params.workspaceId) {
-    return {
-      workspaceId: params.workspaceId,
-      apiUrl: explicitEnvConfig?.apiUrl ?? PRISME_API_BASE_URL,
-      environment: params.environment,
-      source: "parameter",
-    };
+    return { workspaceId: params.workspaceId, apiUrl, environment, source: "parameter" };
   }
 
-  // 2. Environment + workspaceName (from environments config)
-  if (params.environment && params.workspaceName) {
-    const envConfig = explicitEnvConfig!;
-
-    if (!envConfig.workspaces) {
-      throw new Error(
-        `Environment "${params.environment}" has no workspace mappings configured. ` +
-          `Provide workspaceId directly instead of workspaceName.`
-      );
-    }
-
-    const workspaceId = envConfig.workspaces[params.workspaceName];
-    if (!workspaceId) {
-      throw new Error(
-        `Unknown workspace name: "${params.workspaceName}" in environment "${params.environment}". ` +
-          `Provide a valid workspaceName or use workspaceId directly.`
-      );
-    }
-
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment",
-    };
-  }
-
-  // 3. Just workspaceName (use default environment or flat workspace mappings)
+  // 2. workspaceName, from the environment's own mappings
   if (params.workspaceName) {
-    // Try default environment first if it exists and has workspaces
-    if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]?.workspaces) {
-      const envConfig = environmentsConfig[defaultEnvironmentName];
-      const workspaceId = envConfig.workspaces![params.workspaceName];
-      if (workspaceId) {
-        return {
-          workspaceId,
-          apiUrl: envConfig.apiUrl,
-          environment: defaultEnvironmentName,
-          source: "environment",
-        };
-      }
+    const workspaceId = target.workspaces?.[params.workspaceName];
+    if (workspaceId) {
+      return { workspaceId, apiUrl, environment, source: "environment" };
     }
-
-    // Fall back to flat workspace mappings.
-    const resolvedId = workspaceMappings[params.workspaceName];
-    if (!resolvedId) {
+    if (params.environment) {
+      throw new Error(
+        target.workspaces
+          ? `Unknown workspace name: "${params.workspaceName}" in environment "${params.environment}". ` +
+            `Provide a valid workspaceName or use workspaceId directly.`
+          : `Environment "${params.environment}" has no workspace mappings configured. ` +
+            `Provide workspaceId directly instead of workspaceName.`
+      );
+    }
+    // Flat PRISME_WORKSPACES mappings only describe the static target.
+    const staticId = environment ? undefined : staticWorkspaces[params.workspaceName];
+    if (!staticId) {
       throw new Error(
         `Unknown workspace name: "${params.workspaceName}". ` +
           `Provide a valid workspaceName or use workspaceId directly.`
       );
     }
-    return {
-      workspaceId: resolvedId,
-      apiUrl: PRISME_API_BASE_URL,
-      environment: undefined,
-      source: "named",
-    };
+    return { workspaceId: staticId, apiUrl, environment, source: "named" };
   }
 
-  // 4. Just environment (use environment's API URL, but workspaceId must be provided or available)
+  // 3. Just environment. It's OK if no workspace is configured: some tools
+  // (get_app, search_workspaces, create_workspace, list_apps without
+  // workspaceName) only need the API URL.
   if (params.environment) {
-    const envConfig = explicitEnvConfig!;
-
-    // Try to get a default workspace from this environment.
-    // It's OK if none is configured — some tools (get_app, searchWorkspaces,
-    // createWorkspace, list_apps without workspaceName) only need the apiUrl.
-    const envWorkspaceId = envConfig.workspaces
-      ? Object.values(envConfig.workspaces)[0]
-      : undefined;
-    const workspaceId = envWorkspaceId || PRISME_WORKSPACE_ID || "";
-
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment",
-    };
+    const workspaceId =
+      Object.values(target.workspaces ?? {})[0] || defaultWorkspaceId() || "";
+    return { workspaceId, apiUrl, environment, source: "environment" };
   }
 
-  // 5. Default: use configured defaults from default environment
-  if (!PRISME_WORKSPACE_ID) {
+  // 4. Neither: the default workspace
+  const workspaceId = defaultWorkspaceId();
+  if (!workspaceId) {
     throw new Error(
       `No default workspace configured. ` +
         `Please provide workspaceId, workspaceName, or environment parameter.`
     );
   }
-
-  return {
-    workspaceId: PRISME_WORKSPACE_ID,
-    apiUrl: PRISME_API_BASE_URL,
-    environment: defaultEnvironmentName,
-    source: "default",
-  };
+  return { workspaceId, apiUrl, environment, source: "default" };
 }

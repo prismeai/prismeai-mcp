@@ -7,14 +7,18 @@ import {
   configDirFromEnv,
   homeConfigDir,
   loadTopologySync,
-  persistToken,
+  persistRegistration,
   persistTopology,
   removeToken,
   deriveTokenUrl,
   type StoredTopology,
   type StoredEnvironment,
 } from "./auth/persist.js";
-import { loadEnvironmentCatalog } from "./environments.js";
+import {
+  inheritedSettings,
+  loadEnvironmentCatalog,
+  pickDefaultEnvironment,
+} from "./environments.js";
 import { createExtraCaAgent } from "./tls.js";
 
 interface ParsedArgs {
@@ -122,25 +126,13 @@ function selectConfigDir(flags: Record<string, string | true>): { dir: string; o
 }
 
 /**
- * The environment a call without `environment` reaches, by the server's
- * rules: a `default: true` entry, else `defaultEnvironment`, else the only
- * configured environment. PRISME_DEFAULT_ENVIRONMENT is the server's own
- * variable and cannot be seen from here.
+ * Report the environment a call without `environment` reaches. The server's
+ * own PRISME_DEFAULT_ENVIRONMENT cannot be seen from here.
  */
-function effectiveDefault(topology: StoredTopology): string | undefined {
-  const names = Object.keys(topology.environments);
-  const flagged = names.filter((name) => topology.environments[name].default === true);
-  if (flagged.length > 0) return flagged[flagged.length - 1];
-  if (topology.defaultEnvironment && topology.environments[topology.defaultEnvironment]) {
-    return topology.defaultEnvironment;
-  }
-  return names.length === 1 ? names[0] : undefined;
-}
-
 function printDefaultStatus(topology: StoredTopology): void {
   const names = Object.keys(topology.environments);
   if (names.length === 0) return;
-  const current = effectiveDefault(topology);
+  const current = pickDefaultEnvironment(topology.environments, topology.defaultEnvironment);
   console.log(
     current
       ? `Default environment: ${current} (configured: ${names.join(", ")}).`
@@ -323,7 +315,7 @@ async function removeEnvironment(environment: string, dir: string): Promise<numb
 
     const files = [inTopology && "config.json", hadToken && "credentials.json"].filter(Boolean);
     console.log(`Removed "${environment}" from ${files.join(" and ")}.`);
-    console.log("Reconnect the MCP server (/mcp in Claude Code) so the running session forgets it.");
+    console.log("The MCP server stops using it on its next call — no restart needed.");
     if (topology) printDefaultStatus(topology);
     return 0;
   } catch (error) {
@@ -347,9 +339,8 @@ async function setToken(
   }
 
   // Only registered environments go to config.json. The shipped catalog
-  // (sandbox, staging, prod) lends its URLs as examples and defaults for an
-  // environment of the same name; fresh interactive setup still asks for the
-  // API URL.
+  // (sandbox, staging, prod) only gives an example URL for an environment of
+  // the same name: the token goes to the URL the user chooses.
   let storedTopology: StoredTopology | undefined;
   try {
     storedTopology = loadTopologySync();
@@ -363,9 +354,9 @@ async function setToken(
   const topology: StoredTopology = storedTopology ?? { environments: {} };
 
   const existing = storedTopology?.environments[environment];
-  const fallbackExisting = existing ?? loadEnvironmentCatalog()[environment];
+  const known = loadEnvironmentCatalog()[environment];
   const exampleApiUrl =
-    fallbackExisting?.apiUrl ?? "https://api.sandbox.prisme.ai/v2";
+    existing?.apiUrl ?? known?.apiUrl ?? "https://api.sandbox.prisme.ai/v2";
   const apiUrlFlag = flagString(flags, "api-url");
   const studioUrlFlag = flagString(flags, "studio-url");
   const extraCaCertsFlag = flagString(flags, "node-extra-ca-certs");
@@ -373,9 +364,7 @@ async function setToken(
   let studioUrl: string | undefined;
   try {
     apiUrl = apiUrlFlag ? cleanApiUrl(apiUrlFlag) : existing?.apiUrl;
-    studioUrl = studioUrlFlag
-      ? cleanStudioUrl(studioUrlFlag)
-      : existing?.studioUrl;
+    studioUrl = studioUrlFlag ? cleanStudioUrl(studioUrlFlag) : undefined;
   } catch (error) {
     console.error(
       `Invalid URL: ${error instanceof Error ? error.message : String(error)}`
@@ -413,7 +402,6 @@ async function setToken(
     if (apiInput) {
       try {
         apiUrl = cleanApiUrl(apiInput);
-        studioUrl = studioUrl ?? deriveStudioUrl(apiInput);
       } catch {
         console.error(
           `Invalid API URL "${apiInput}". Use the API base URL, e.g. ${exampleApiUrl}.`
@@ -422,7 +410,11 @@ async function setToken(
       }
     }
 
-    const suggestedStudioUrl = studioUrl ?? (apiUrl ? deriveStudioUrl(apiUrl) : undefined);
+    const suggestedStudioUrl =
+      studioUrl ??
+      (apiUrl
+        ? (inheritedSettings(existing, known, apiUrl).studioUrl ?? deriveStudioUrl(apiUrl))
+        : undefined);
     const studioPrompt = suggestedStudioUrl
       ? `Studio URL [${suggestedStudioUrl}]: `
       : "Studio URL (e.g. https://sandbox.prisme.ai): ";
@@ -489,7 +481,7 @@ async function setToken(
 
   // Persist topology (ensure the env exists) + token.
   const merged: StoredEnvironment = {
-    ...(fallbackExisting ?? {}),
+    ...inheritedSettings(existing, known, apiUrl),
     apiUrl,
     ...(studioUrl ? { studioUrl } : {}),
     ...(nodeExtraCaCerts ? { nodeExtraCaCerts } : {}),
@@ -503,8 +495,7 @@ async function setToken(
   }
 
   try {
-    await persistTopology(topology);
-    const credentialsPath = await persistToken(environment, token);
+    const credentialsPath = await persistRegistration(topology, environment, token);
     const who = me?.email ?? me?.id ?? "(authenticated)";
     console.log(
       `Saved token for "${environment}" (validated as ${who}) to ${credentialsPath}.`

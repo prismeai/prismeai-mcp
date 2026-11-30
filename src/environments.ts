@@ -37,6 +37,56 @@ export function loadEnvironmentCatalog(): Record<string, StoredEnvironment> {
   return {};
 }
 
+/**
+ * Settings kept when an environment is registered again, or taken from the
+ * catalog for a new one. A Studio URL belongs to one API URL: carried over to
+ * another instance, it would send users to the wrong place to create the token
+ * they then register here.
+ */
+export function inheritedSettings<T extends StoredEnvironment>(
+  existing: T | undefined,
+  known: StoredEnvironment | undefined,
+  apiUrl: string
+): Partial<T> | Partial<StoredEnvironment> {
+  if (!existing) return known?.apiUrl === apiUrl ? known : {};
+  if (existing.apiUrl === apiUrl) return existing;
+  const { studioUrl: _studioUrl, ...rest } = existing;
+  return rest as Partial<T>;
+}
+
+/**
+ * Where a call goes, and the only credentials it may carry there. The URL, the
+ * token and the CA bundle come from one read of the configuration and travel
+ * together: picking them separately is how a token reaches the wrong host.
+ */
+export interface EnvironmentTarget {
+  /** Configured environment name; undefined for the static PRISME_API_BASE_URL target. */
+  environment?: string;
+  apiUrl: string;
+  apiKey?: string;
+  studioUrl?: string;
+  nodeExtraCaCerts?: string;
+  workspaces?: Record<string, string>;
+}
+
+/**
+ * The environment reached by a call that names none: a `default: true` entry,
+ * else the declared defaults in order (config.json's defaultEnvironment, then
+ * the server's PRISME_DEFAULT_ENVIRONMENT), else the only configured
+ * environment. With several and none chosen there is no default.
+ */
+export function pickDefaultEnvironment(
+  environments: Record<string, { default?: boolean }>,
+  ...declared: Array<string | undefined>
+): string | undefined {
+  const names = Object.keys(environments);
+  const flagged = names.filter((name) => environments[name].default === true);
+  if (flagged.length > 0) return flagged[flagged.length - 1];
+  const chosen = declared.find((name) => name !== undefined && names.includes(name));
+  if (chosen) return chosen;
+  return names.length === 1 ? names[0] : undefined;
+}
+
 export interface SetupCommandContext {
   /** Absolute path of the server script, to print a runnable command. */
   scriptPath?: string;
@@ -67,22 +117,24 @@ export function unknownEnvironmentError(
   available: string[],
   context: SetupCommandContext
 ): Error {
+  // Never put the catalog URL in the command: an environment called "prod" on a
+  // customer workstation is usually the customer's, and the CLI sends the token
+  // to the URL it is given.
   const known = loadEnvironmentCatalog()[environment];
-  const guidance = known
-    ? `"${environment}" is a known Prisme.ai environment (${known.apiUrl}) but it is not configured here. ` +
-      `Create an API token in its studio, then run this as one shell command ` +
-      `(copy it exactly; do not insert line breaks inside quoted paths):`
-    : `If you meant "${environment}", configure it before retrying. ` +
-      `Create an API token in the target Prisme.ai studio, find the environment API URL ` +
-      `(for example https://studio.prisme.ai uses https://api.studio.prisme.ai/v2, ` +
-      `and https://sandbox.prisme.ai uses https://api.sandbox.prisme.ai/v2). Then run this as one shell command ` +
-      `(copy it exactly; do not insert line breaks inside quoted paths). ` +
-      `You may also omit --api-url and enter the API URL when the CLI prompts:`;
+  const knownHint = known
+    ? `"${environment}" is also the name of a Prisme.ai SaaS environment (${known.apiUrl}): ` +
+      `ask the user whether they mean that one or their own instance, and never assume. `
+    : "";
   return new Error(
     `Unknown environment: "${environment}". ` +
       `Available: ${available.length > 0 ? available.join(", ") : "none configured"}. ` +
-      `${guidance}\n\n` +
-      `   ${setTokenCommand(environment, context, known?.apiUrl ?? "<api-url>")}\n\n` +
+      `If you meant "${environment}", configure it before retrying. ${knownHint}` +
+      `Create an API token in the target Prisme.ai studio and find its API URL ` +
+      `(for example https://studio.prisme.ai uses https://api.studio.prisme.ai/v2). ` +
+      `Then run this as one shell command ` +
+      `(copy it exactly; do not insert line breaks inside quoted paths). ` +
+      `You may also omit --api-url and enter the API URL when the CLI prompts:\n\n` +
+      `   ${setTokenCommand(environment, context, "<api-url>")}\n\n` +
       `Agents should use the /prisme-ai:setup skill for the setup workflow.`
   );
 }
@@ -94,8 +146,17 @@ export function unknownEnvironmentError(
  */
 export function noEnvironmentSelectedError(
   available: string[],
-  context: SetupCommandContext
+  context: SetupCommandContext,
+  hasKeyWithoutUrl = false
 ): Error {
+  if (hasKeyWithoutUrl) {
+    return new Error(
+      `No environment selected. PRISME_API_KEY is set without PRISME_API_BASE_URL, so there is no URL to send it to: ` +
+        `set both, or register an environment` +
+        (available.length > 0 ? ` (configured: ${available.join(", ")})` : "") +
+        `:\n\n   ${setTokenCommand("<environment>", context, "<api-url>")}`
+    );
+  }
   if (available.length === 0) {
     return new Error(
       `No Prisme.ai environment is configured yet. Ask the user which environment to use and its API URL, ` +
