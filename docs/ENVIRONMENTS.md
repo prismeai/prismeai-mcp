@@ -13,9 +13,11 @@ The `set-token` CLI usually runs from your own terminal, where that variable doe
 | `config.json` | Environment topology: `{ "environments": { name: { apiUrl, studioUrl?, nodeExtraCaCerts?, workspaces? } }, "defaultEnvironment"? }` — no secrets |
 | `credentials.json` | Per-environment API tokens (`{ name: { token, updatedAt } }`), file mode 600 |
 
-Only the environments you register exist. `config/default-environments.json` lists the Prisme.ai SaaS environments (`sandbox`, `staging`, `prod`) as a catalog: when you register one of these names, `set-token` offers its API URL as the example and reuses its Studio URL. They are never configured on their own, so a customer install contains only its own instances.
+Only the environments you register exist. `config/default-environments.json` lists the Prisme.ai SaaS environments (`sandbox`, `staging`, `prod`) as a catalog: when you register one of these names, `set-token` shows its API URL as the example. The token only goes to the API URL you give, and the Studio URL is reused only with that same API URL: a customer instance may well be called `prod` too. They are never configured on their own, so a customer install contains only its own instances.
 
-If a tool call explicitly names an environment that is not configured, the MCP stops before any API call. It does not fall back to the default environment. An environment registered with the CLI while a session is running is picked up on the next call, without a restart.
+If a tool call explicitly names an environment that is not configured, the MCP stops before any API call. It does not fall back to the default environment.
+
+Each call reads `config.json` and `credentials.json` again and takes its API URL, token and CA bundle together, from the same environment. Changes made by `set-token` and `remove-env` therefore apply to the next call, without a restart, and a token is never sent to another environment's URL. There is no built-in API URL to fall back to.
 
 ### Default environment
 
@@ -26,7 +28,9 @@ A tool call without `environment` uses the default environment, chosen in this o
 3. the `PRISME_DEFAULT_ENVIRONMENT` variable of the server;
 4. the only configured environment, when there is just one.
 
-With several environments and none chosen, there is no default: a call without `environment` is refused with the list of configured names, rather than sent to whichever comes first. Choose one when registering its token:
+With several environments and none chosen, there is no default: a call without `environment` is refused with the list of configured names, rather than sent to whichever comes first. This includes calls that bring their own key (`call_api` with `apiKey`, the AI Knowledge tools).
+
+Only when there is no default environment, a call without `environment` uses `PRISME_API_BASE_URL` when it is set, with `PRISME_API_KEY`. That key is never sent anywhere else. Choose one when registering its token:
 
 ```bash
 node "<plugin>/build/index.js" set-token acme-hprd --default --config-dir "<config-dir>"
@@ -38,7 +42,7 @@ node "<plugin>/build/index.js" set-token acme-hprd --default --config-dir "<conf
 node "<plugin>/build/index.js" remove-env sandbox --config-dir "<config-dir>"
 ```
 
-This deletes the environment from `config.json` and its token from `credentials.json`. Reconnect the MCP server afterwards (`/mcp` in Claude Code) so the running session forgets it. Up to 2.0.2, the first `set-token` copied `sandbox`, `staging` and `prod` into `config.json`, with `sandbox` as the default: remove the ones that do not belong on a customer workstation.
+This deletes the environment from `config.json` and its token from `credentials.json`. It applies to the next call, without a restart. Up to 2.0.2, the first `set-token` copied `sandbox`, `staging` and `prod` into `config.json`, with `sandbox` as the default: remove the ones that do not belong on a customer workstation.
 
 ## Dynamic Environments
 
@@ -136,7 +140,7 @@ When resolving workspace and API URL:
 2. `environment` + `workspaceName` combination
 3. `workspaceName` alone (uses default environment)
 4. `environment` alone (uses default workspace ID)
-5. Fall back to default workspace and API URL
+5. Neither: the default environment and its default workspace, or an error when there is none
 
 When `environment` is present, that environment must exist in `config.json`. Unknown explicit environments return a setup error instead of using another environment.
 

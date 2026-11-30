@@ -56,6 +56,8 @@ npm run build:bundle
 
 This updates `plugin/build/index.js`, which is what the Claude Code and Codex plugins run after marketplace installation.
 
+`npm test` runs the linter tests, then `tests/environments.test.mjs` on that bundle, so rebuild it first. These tests start mock instances, block every external host, and check where each tool sends its requests. A new tool must be added to their list, otherwise they fail.
+
 ## Minimal Release Flow
 
 1. Bump the same version in `package.json`, `package-lock.json`, both plugin manifests, and `.agents/plugins/marketplace.json`.
@@ -94,9 +96,9 @@ mcp-prisme.ai/
 | Variable | Required | Description |
 |----------|----------|-------------|
 | `PRISME_CONFIG_DIR` | No | Directory for `config.json` and `credentials.json`; recommended for local MCP testing |
-| `PRISME_API_KEY` | No | Static bearer token for single-environment debugging |
+| `PRISME_API_KEY` | No | Static bearer token for single-environment debugging, only sent to `PRISME_API_BASE_URL` |
 | `PRISME_WORKSPACE_ID` | No | Default workspace ID |
-| `PRISME_API_BASE_URL` | No | API base URL |
+| `PRISME_API_BASE_URL` | With `PRISME_API_KEY` | API base URL; there is no built-in one |
 | `PRISME_DEFAULT_ENVIRONMENT` | No | Default environment name |
 | `PRISME_WORKSPACES` | No | Legacy workspace mappings |
 | `PRISME_FORCE_READONLY` | No | Block write operations |
