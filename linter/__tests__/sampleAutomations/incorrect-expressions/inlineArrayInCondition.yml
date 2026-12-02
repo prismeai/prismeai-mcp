@@ -1,0 +1,11 @@
+# EXPRESSION ERROR: array literal in a condition key
+# Condition keys are parsed by the expression grammar, which has no array literals.
+slug: inlineArrayInCondition
+name: Test/Inline array in condition
+do:
+  - conditions:
+      '{{status}} in ["open", "pending"]':  # INVALID
+        - set:
+            name: active
+            value: true
+      default: []

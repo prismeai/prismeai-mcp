@@ -1,3 +1,5 @@
+import { isDsulKeyword } from './knownFunctions.js';
+
 /**
  * Represents a parsed expression block from a string value
  */
@@ -37,58 +39,55 @@ export type DelimiterCheckResult = {
 };
 
 /**
- * Extract all expression tokens from a string value.
- * Finds both {{variable}} and {% expression %} blocks.
- * Note: {{}} inside {% %} blocks are NOT returned as separate tokens.
+ * Extract the outermost {{variable}} and {% expression %} tokens of a string value,
+ * the way the runtime scans them (services/runtime/src/utils/interpolate/findExpressions.ts):
+ * a nested {% %} stays inside its outer expression, {{a[{{b}}]}} is one variable,
+ * and {{}} inside {% %} blocks are NOT returned as separate tokens.
  *
  * @param value - The string value to parse
- * @returns Array of expression tokens found
+ * @returns Array of expression tokens found, in order
  */
 export function extractExpressions(value: string): ExpressionToken[] {
   const tokens: ExpressionToken[] = [];
-
-  // First, find all {% %} expression blocks and their ranges
-  const expressionRanges: Array<{ start: number; end: number }> = [];
-  const expressionRegex = /\{%([^%]*(?:%(?!\})[^%]*)*)%\}/g;
-  let match;
-
-  while ((match = expressionRegex.exec(value)) !== null) {
-    const start = match.index;
-    const end = match.index + match[0].length;
-    expressionRanges.push({ start, end });
+  const push = (type: ExpressionToken['type'], start: number, end: number) =>
     tokens.push({
-      type: 'expression',
-      content: match[0],
-      innerContent: match[1],
+      type,
+      content: value.slice(start, end),
+      innerContent: value.slice(start + 2, end - 2),
       start,
       end,
     });
-  }
 
-  // Match {{...}} variable references that are NOT inside {% %} blocks
-  const variableRegex = /\{\{([^}]*)\}\}/g;
-  while ((match = variableRegex.exec(value)) !== null) {
-    const start = match.index;
-    const end = match.index + match[0].length;
+  let expressionStart = -1;
+  let expressionDepth = 0;
+  let variableStart = -1;
+  let variableDepth = 0;
+  const delimiterRegex = /\{%|%\}|\{\{|\}\}/g;
+  let match;
 
-    // Check if this variable is inside an expression block
-    const isInsideExpression = expressionRanges.some(
-      range => start >= range.start && end <= range.end
-    );
+  while ((match = delimiterRegex.exec(value)) !== null) {
+    const delimiter = match[0];
+    const end = match.index + delimiter.length;
 
-    if (!isInsideExpression) {
-      tokens.push({
-        type: 'variable',
-        content: match[0],
-        innerContent: match[1],
-        start,
-        end,
-      });
+    if (delimiter === '{{' || delimiter === '}}') {
+      if (expressionDepth > 0) continue;
+      if (delimiter === '{{') {
+        if (variableDepth++ === 0) variableStart = match.index;
+      } else if (variableDepth > 0 && --variableDepth === 0) {
+        push('variable', variableStart, end);
+      }
+      continue;
+    }
+
+    // {% and %} are literal text inside a {{ }} variable name
+    if (variableDepth > 0) continue;
+
+    if (delimiter === '{%') {
+      if (expressionDepth++ === 0) expressionStart = match.index;
+    } else if (expressionDepth > 0 && --expressionDepth === 0) {
+      push('expression', expressionStart, end);
     }
   }
-
-  // Sort by position
-  tokens.sort((a, b) => a.start - b.start);
 
   return tokens;
 }
@@ -114,18 +113,40 @@ export function validateDelimiters(value: string): DelimiterCheckResult {
 }
 
 /**
+ * Blank out {{variables}} (nested ones included), regex literals and string literals,
+ * keeping positions, so that only the expression's own words remain.
+ */
+function blankLiterals(exprContent: string): string {
+  const blank = (match: string) => ' '.repeat(match.length);
+  let blanked = exprContent;
+  let previous;
+  do {
+    previous = blanked;
+    blanked = blanked.replace(/\{\{[^{}]*\}\}/g, blank);
+  } while (blanked !== previous);
+
+  // A regex literal is only recognised at the start or after `(`, like the runtime lexer
+  return blanked
+    .replace(/(?<=^\s*|\()\/(?:\\\/|[^/\n])+\/[dgimsuy]*/g, blank)
+    .replace(/"[^"]*"/g, blank)
+    .replace(/'[^']*'/g, blank);
+}
+
+/**
  * Extract function calls from expression content.
- * Looks for identifier followed by opening parenthesis.
+ * The grammar only reads a word directly followed by `(` as a call, and keywords are never calls.
  *
- * @param exprContent - The inner content of a {% %} block
+ * @param exprContent - The inner content of a {% %} block, or a condition key
  * @returns Array of function calls found
  */
 export function extractFunctionCalls(exprContent: string): FunctionCall[] {
   const calls: FunctionCall[] = [];
-  const functionRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
+  const functionRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\(/g;
+  const blanked = blankLiterals(exprContent);
   let match;
 
-  while ((match = functionRegex.exec(exprContent)) !== null) {
+  while ((match = functionRegex.exec(blanked)) !== null) {
+    if (isDsulKeyword(match[1])) continue;
     calls.push({
       name: match[1],
       start: match.index,
@@ -140,43 +161,34 @@ export function extractFunctionCalls(exprContent: string): FunctionCall[] {
  * Extract bare identifiers from expression content.
  * Used to detect potential raw variables missing {{}}.
  *
- * @param exprContent - The inner content of a {% %} block
+ * @param exprContent - The inner content of a {% %} block, or a condition key
  * @returns Array of identifiers found
  */
 export function extractIdentifiers(exprContent: string): Identifier[] {
   const identifiers: Identifier[] = [];
-
-  // Replace {{...}} with placeholder to avoid matching variable contents
-  const withoutVars = exprContent.replace(/\{\{[^}]*\}\}/g, match =>
-    ' '.repeat(match.length)
-  );
-
-  // Replace string literals to avoid matching identifiers in strings
-  const withoutStrings = withoutVars
-    .replace(/"[^"]*"/g, match => ' '.repeat(match.length))
-    .replace(/'[^']*'/g, match => ' '.repeat(match.length));
+  const withoutLiterals = blankLiterals(exprContent);
 
   // Find all identifiers
   const identifierRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
   let match;
 
-  while ((match = identifierRegex.exec(withoutStrings)) !== null) {
+  while ((match = identifierRegex.exec(withoutLiterals)) !== null) {
     // Check if it's followed by ( (function call) - skip those
-    const afterMatch = withoutStrings.slice(match.index + match[0].length);
-    if (/^\s*\(/.test(afterMatch)) {
+    const afterMatch = withoutLiterals.slice(match.index + match[0].length);
+    if (/^\(/.test(afterMatch)) {
       continue;
     }
 
     // Check if it's preceded by ). (property access on function result) - skip those
     // e.g., date({{now}}).ts - the .ts is valid property access on function result
-    if (match.index > 1 && withoutStrings[match.index - 1] === '.') {
+    if (match.index > 1 && withoutLiterals[match.index - 1] === '.') {
       // Find the non-whitespace character before the dot
       let i = match.index - 2;
-      while (i >= 0 && /\s/.test(withoutStrings[i])) {
+      while (i >= 0 && /\s/.test(withoutLiterals[i])) {
         i--;
       }
       // Only skip if it's a closing paren (function call result)
-      if (i >= 0 && withoutStrings[i] === ')') {
+      if (i >= 0 && withoutLiterals[i] === ')') {
         continue;
       }
     }
@@ -189,28 +201,6 @@ export function extractIdentifiers(exprContent: string): Identifier[] {
   }
 
   return identifiers;
-}
-
-/**
- * Convert expression content to valid JavaScript for syntax checking.
- * Replaces {{var}} with valid JS identifiers and converts Nunjucks operators.
- *
- * @param exprContent - The inner content of a {% %} block
- * @returns JavaScript code that can be parsed
- */
-export function toJavaScript(exprContent: string): string {
-  let js = exprContent;
-
-  // Replace {{...}} with a valid JS identifier
-  js = js.replace(/\{\{[^}]+\}\}/g, '__var__');
-
-  // Convert Nunjucks-style logical operators to JavaScript
-  // Use word boundaries to avoid replacing inside identifiers
-  js = js.replace(/\band\b/g, '&&');
-  js = js.replace(/\bor\b/g, '||');
-  js = js.replace(/\bnot\b/g, '!');
-
-  return js;
 }
 
 /**

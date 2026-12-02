@@ -270,10 +270,10 @@ var init_utils = __esm({
       }
     };
     matchAll = (regExp, str2) => {
-      let matches;
+      let matches2;
       const arr = [];
-      while ((matches = regExp.exec(str2)) !== null) {
-        arr.push(matches);
+      while ((matches2 = regExp.exec(str2)) !== null) {
+        arr.push(matches2);
       }
       return arr;
     };
@@ -286,7 +286,7 @@ var init_utils = __esm({
         }
       );
     };
-    hasOwnProperty = (({ hasOwnProperty: hasOwnProperty3 }) => (obj, prop) => hasOwnProperty3.call(obj, prop))(Object.prototype);
+    hasOwnProperty = (({ hasOwnProperty: hasOwnProperty2 }) => (obj, prop) => hasOwnProperty2.call(obj, prop))(Object.prototype);
     isRegExp = kindOfTest("RegExp");
     reduceDescriptors = (obj, reducer) => {
       const descriptors2 = Object.getOwnPropertyDescriptors(obj);
@@ -320,12 +320,12 @@ var init_utils = __esm({
     };
     toObjectSet = (arrayOrString, delimiter) => {
       const obj = {};
-      const define = (arr) => {
+      const define2 = (arr) => {
         arr.forEach((value) => {
           obj[value] = true;
         });
       };
-      isArray(arrayOrString) ? define(arrayOrString) : define(String(arrayOrString).split(delimiter));
+      isArray(arrayOrString) ? define2(arrayOrString) : define2(String(arrayOrString).split(delimiter));
       return obj;
     };
     noop = () => {
@@ -365,8 +365,8 @@ var init_utils = __esm({
         return setImmediate;
       }
       return postMessageSupported ? ((token, callbacks) => {
-        _global.addEventListener("message", ({ source, data: data2 }) => {
-          if (source === _global && data2 === token) {
+        _global.addEventListener("message", ({ source, data }) => {
+          if (source === _global && data === token) {
             callbacks.length && callbacks.shift()();
           }
         }, false);
@@ -730,8 +730,8 @@ var require_combined_stream = __commonJS({
         self2._emitError(err);
       });
     };
-    CombinedStream.prototype.write = function(data2) {
-      this.emit("data", data2);
+    CombinedStream.prototype.write = function(data) {
+      this.emit("data", data);
     };
     CombinedStream.prototype.pause = function() {
       if (!this.pauseStreams) {
@@ -9387,7 +9387,7 @@ var require_mime_types = __commonJS({
       }
       return exports.types[extension2] || false;
     }
-    function populateMaps(extensions, types3) {
+    function populateMaps(extensions, types2) {
       var preference = ["nginx", "apache", void 0, "iana"];
       Object.keys(db).forEach(function forEachMimeType(type2) {
         var mime = db[type2];
@@ -9398,14 +9398,14 @@ var require_mime_types = __commonJS({
         extensions[type2] = exts;
         for (var i = 0; i < exts.length; i++) {
           var extension2 = exts[i];
-          if (types3[extension2]) {
-            var from = preference.indexOf(db[types3[extension2]].source);
+          if (types2[extension2]) {
+            var from = preference.indexOf(db[types2[extension2]].source);
             var to = preference.indexOf(mime.source);
-            if (types3[extension2] !== "application/octet-stream" && (from > to || from === to && types3[extension2].substr(0, 12) === "application/")) {
+            if (types2[extension2] !== "application/octet-stream" && (from > to || from === to && types2[extension2].substr(0, 12) === "application/")) {
               continue;
             }
           }
-          types3[extension2] = type2;
+          types2[extension2] = type2;
         }
       });
     }
@@ -9748,11 +9748,11 @@ var require_sign = __commonJS({
   "node_modules/math-intrinsics/sign.js"(exports, module) {
     "use strict";
     var $isNaN = require_isNaN();
-    module.exports = function sign(number) {
-      if ($isNaN(number) || number === 0) {
-        return number;
+    module.exports = function sign(number2) {
+      if ($isNaN(number2) || number2 === 0) {
+        return number2;
       }
-      return number < 0 ? -1 : 1;
+      return number2 < 0 ? -1 : 1;
     };
   }
 });
@@ -9911,9 +9911,9 @@ var require_implementation = __commonJS({
       }
       return arr;
     };
-    var slicy = function slicy2(arrLike, offset2) {
+    var slicy = function slicy2(arrLike, offset) {
       var arr = [];
-      for (var i = offset2 || 0, j = 0; i < arrLike.length; i += 1, j += 1) {
+      for (var i = offset || 0, j = 0; i < arrLike.length; i += 1, j += 1) {
         arr[j] = arrLike[i];
       }
       return arr;
@@ -10315,7 +10315,7 @@ var require_get_intrinsic = __commonJS({
       "%WeakSetPrototype%": ["WeakSet", "prototype"]
     };
     var bind2 = require_function_bind();
-    var hasOwn2 = require_hasown();
+    var hasOwn = require_hasown();
     var $concat = bind2.call($call, Array.prototype.concat);
     var $spliceApply = bind2.call($apply, Array.prototype.splice);
     var $replace = bind2.call($call, String.prototype.replace);
@@ -10332,19 +10332,19 @@ var require_get_intrinsic = __commonJS({
         throw new $SyntaxError("invalid intrinsic syntax, expected opening `%`");
       }
       var result = [];
-      $replace(string, rePropName, function(match, number, quote, subString) {
-        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number || match;
+      $replace(string, rePropName, function(match, number2, quote, subString) {
+        result[result.length] = quote ? $replace(subString, reEscapeChar, "$1") : number2 || match;
       });
       return result;
     };
     var getBaseIntrinsic = function getBaseIntrinsic2(name, allowMissing) {
       var intrinsicName = name;
       var alias;
-      if (hasOwn2(LEGACY_ALIASES, intrinsicName)) {
+      if (hasOwn(LEGACY_ALIASES, intrinsicName)) {
         alias = LEGACY_ALIASES[intrinsicName];
         intrinsicName = "%" + alias[0] + "%";
       }
-      if (hasOwn2(INTRINSICS, intrinsicName)) {
+      if (hasOwn(INTRINSICS, intrinsicName)) {
         var value = INTRINSICS[intrinsicName];
         if (value === needsEval) {
           value = doEval(intrinsicName);
@@ -10393,7 +10393,7 @@ var require_get_intrinsic = __commonJS({
         }
         intrinsicBaseName += "." + part;
         intrinsicRealName = "%" + intrinsicBaseName + "%";
-        if (hasOwn2(INTRINSICS, intrinsicRealName)) {
+        if (hasOwn(INTRINSICS, intrinsicRealName)) {
           value = INTRINSICS[intrinsicRealName];
         } else if (value != null) {
           if (!(part in value)) {
@@ -10411,7 +10411,7 @@ var require_get_intrinsic = __commonJS({
               value = value[part];
             }
           } else {
-            isOwn = hasOwn2(value, part);
+            isOwn = hasOwn(value, part);
             value = value[part];
           }
           if (isOwn && !skipFurtherCaching) {
@@ -10442,7 +10442,7 @@ var require_es_set_tostringtag = __commonJS({
     var GetIntrinsic = require_get_intrinsic();
     var $defineProperty = GetIntrinsic("%Object.defineProperty%", true);
     var hasToStringTag = require_shams2()();
-    var hasOwn2 = require_hasown();
+    var hasOwn = require_hasown();
     var $TypeError = require_type();
     var toStringTag2 = hasToStringTag ? Symbol.toStringTag : null;
     module.exports = function setToStringTag(object, value) {
@@ -10451,7 +10451,7 @@ var require_es_set_tostringtag = __commonJS({
       if (typeof overrideIfSet !== "undefined" && typeof overrideIfSet !== "boolean" || typeof nonConfigurable !== "undefined" && typeof nonConfigurable !== "boolean") {
         throw new $TypeError("if provided, the `overrideIfSet` and `nonConfigurable` options must be booleans");
       }
-      if (toStringTag2 && (overrideIfSet || !hasOwn2(object, toStringTag2))) {
+      if (toStringTag2 && (overrideIfSet || !hasOwn(object, toStringTag2))) {
         if ($defineProperty) {
           $defineProperty(object, toStringTag2, {
             configurable: !nonConfigurable,
@@ -10496,7 +10496,7 @@ var require_form_data = __commonJS({
     var mime = require_mime_types();
     var asynckit = require_asynckit();
     var setToStringTag = require_es_set_tostringtag();
-    var hasOwn2 = require_hasown();
+    var hasOwn = require_hasown();
     var populate = require_populate();
     function FormData4(options) {
       if (!(this instanceof FormData4)) {
@@ -10545,7 +10545,7 @@ var require_form_data = __commonJS({
       }
       this._valueLength += valueLength;
       this._overheadLength += Buffer.byteLength(header) + FormData4.LINE_BREAK.length;
-      if (!value || !value.path && !(value.readable && hasOwn2(value, "httpVersion")) && !(value instanceof Stream)) {
+      if (!value || !value.path && !(value.readable && hasOwn(value, "httpVersion")) && !(value instanceof Stream)) {
         return;
       }
       if (!options.knownLength) {
@@ -10553,7 +10553,7 @@ var require_form_data = __commonJS({
       }
     };
     FormData4.prototype._lengthRetriever = function(value, callback) {
-      if (hasOwn2(value, "fd")) {
+      if (hasOwn(value, "fd")) {
         if (value.end != void 0 && value.end != Infinity && value.start != void 0) {
           callback(null, value.end + 1 - (value.start ? value.start : 0));
         } else {
@@ -10566,9 +10566,9 @@ var require_form_data = __commonJS({
             callback(null, fileSize);
           });
         }
-      } else if (hasOwn2(value, "httpVersion")) {
+      } else if (hasOwn(value, "httpVersion")) {
         callback(null, Number(value.headers["content-length"]));
-      } else if (hasOwn2(value, "httpModule")) {
+      } else if (hasOwn(value, "httpModule")) {
         value.on("response", function(response) {
           value.pause();
           callback(null, Number(response.headers["content-length"]));
@@ -10596,7 +10596,7 @@ var require_form_data = __commonJS({
       }
       var header;
       for (var prop in headers) {
-        if (hasOwn2(headers, prop)) {
+        if (hasOwn(headers, prop)) {
           header = headers[prop];
           if (header == null) {
             continue;
@@ -10617,7 +10617,7 @@ var require_form_data = __commonJS({
         filename = path.normalize(options.filepath).replace(/\\/g, "/");
       } else if (options.filename || value && (value.name || value.path)) {
         filename = path.basename(options.filename || value && (value.name || value.path));
-      } else if (value && value.readable && hasOwn2(value, "httpVersion")) {
+      } else if (value && value.readable && hasOwn(value, "httpVersion")) {
         filename = path.basename(value.client._httpMessage.path || "");
       }
       if (filename) {
@@ -10632,7 +10632,7 @@ var require_form_data = __commonJS({
       if (!contentType && value && value.path) {
         contentType = mime.lookup(value.path);
       }
-      if (!contentType && value && value.readable && hasOwn2(value, "httpVersion")) {
+      if (!contentType && value && value.readable && hasOwn(value, "httpVersion")) {
         contentType = value.headers["content-type"];
       }
       if (!contentType && (options.filepath || options.filename)) {
@@ -10662,7 +10662,7 @@ var require_form_data = __commonJS({
         "content-type": "multipart/form-data; boundary=" + this.getBoundary()
       };
       for (header in userHeaders) {
-        if (hasOwn2(userHeaders, header)) {
+        if (hasOwn(userHeaders, header)) {
           formHeaders[header.toLowerCase()] = userHeaders[header];
         }
       }
@@ -11179,8 +11179,8 @@ var init_platform = __esm({
 });
 
 // node_modules/axios/lib/helpers/toURLEncodedForm.js
-function toURLEncodedForm(data2, options) {
-  return toFormData_default(data2, new platform_default.classes.URLSearchParams(), {
+function toURLEncodedForm(data, options) {
+  return toFormData_default(data, new platform_default.classes.URLSearchParams(), {
     visitor: function(value, key, path, helpers) {
       if (platform_default.isNode && utils_default.isBuffer(value)) {
         this.append(key, value.toString("base64"));
@@ -11288,36 +11288,36 @@ var init_defaults = __esm({
     defaults = {
       transitional: transitional_default,
       adapter: ["xhr", "http", "fetch"],
-      transformRequest: [function transformRequest(data2, headers) {
+      transformRequest: [function transformRequest(data, headers) {
         const contentType = headers.getContentType() || "";
         const hasJSONContentType = contentType.indexOf("application/json") > -1;
-        const isObjectPayload = utils_default.isObject(data2);
-        if (isObjectPayload && utils_default.isHTMLForm(data2)) {
-          data2 = new FormData(data2);
+        const isObjectPayload = utils_default.isObject(data);
+        if (isObjectPayload && utils_default.isHTMLForm(data)) {
+          data = new FormData(data);
         }
-        const isFormData2 = utils_default.isFormData(data2);
+        const isFormData2 = utils_default.isFormData(data);
         if (isFormData2) {
-          return hasJSONContentType ? JSON.stringify(formDataToJSON_default(data2)) : data2;
+          return hasJSONContentType ? JSON.stringify(formDataToJSON_default(data)) : data;
         }
-        if (utils_default.isArrayBuffer(data2) || utils_default.isBuffer(data2) || utils_default.isStream(data2) || utils_default.isFile(data2) || utils_default.isBlob(data2) || utils_default.isReadableStream(data2)) {
-          return data2;
+        if (utils_default.isArrayBuffer(data) || utils_default.isBuffer(data) || utils_default.isStream(data) || utils_default.isFile(data) || utils_default.isBlob(data) || utils_default.isReadableStream(data)) {
+          return data;
         }
-        if (utils_default.isArrayBufferView(data2)) {
-          return data2.buffer;
+        if (utils_default.isArrayBufferView(data)) {
+          return data.buffer;
         }
-        if (utils_default.isURLSearchParams(data2)) {
+        if (utils_default.isURLSearchParams(data)) {
           headers.setContentType("application/x-www-form-urlencoded;charset=utf-8", false);
-          return data2.toString();
+          return data.toString();
         }
         let isFileList2;
         if (isObjectPayload) {
           if (contentType.indexOf("application/x-www-form-urlencoded") > -1) {
-            return toURLEncodedForm(data2, this.formSerializer).toString();
+            return toURLEncodedForm(data, this.formSerializer).toString();
           }
-          if ((isFileList2 = utils_default.isFileList(data2)) || contentType.indexOf("multipart/form-data") > -1) {
+          if ((isFileList2 = utils_default.isFileList(data)) || contentType.indexOf("multipart/form-data") > -1) {
             const _FormData = this.env && this.env.FormData;
             return toFormData_default(
-              isFileList2 ? { "files[]": data2 } : data2,
+              isFileList2 ? { "files[]": data } : data,
               _FormData && new _FormData(),
               this.formSerializer
             );
@@ -11325,22 +11325,22 @@ var init_defaults = __esm({
         }
         if (isObjectPayload || hasJSONContentType) {
           headers.setContentType("application/json", false);
-          return stringifySafely(data2);
+          return stringifySafely(data);
         }
-        return data2;
+        return data;
       }],
-      transformResponse: [function transformResponse(data2) {
+      transformResponse: [function transformResponse(data) {
         const transitional2 = this.transitional || defaults.transitional;
         const forcedJSONParsing = transitional2 && transitional2.forcedJSONParsing;
         const JSONRequested = this.responseType === "json";
-        if (utils_default.isResponse(data2) || utils_default.isReadableStream(data2)) {
-          return data2;
+        if (utils_default.isResponse(data) || utils_default.isReadableStream(data)) {
+          return data;
         }
-        if (data2 && utils_default.isString(data2) && (forcedJSONParsing && !this.responseType || JSONRequested)) {
+        if (data && utils_default.isString(data) && (forcedJSONParsing && !this.responseType || JSONRequested)) {
           const silentJSONParsing = transitional2 && transitional2.silentJSONParsing;
           const strictJSONParsing = !silentJSONParsing && JSONRequested;
           try {
-            return JSON.parse(data2, this.parseReviver);
+            return JSON.parse(data, this.parseReviver);
           } catch (e) {
             if (strictJSONParsing) {
               if (e.name === "SyntaxError") {
@@ -11350,7 +11350,7 @@ var init_defaults = __esm({
             }
           }
         }
-        return data2;
+        return data;
       }],
       /**
        * A timeout in milliseconds to abort a request. If set to 0 (default) a
@@ -11676,12 +11676,12 @@ function transformData(fns, response) {
   const config = this || defaults_default;
   const context = response || config;
   const headers = AxiosHeaders_default.from(context.headers);
-  let data2 = context.data;
+  let data = context.data;
   utils_default.forEach(fns, function transform(fn) {
-    data2 = fn.call(config, data2, headers.normalize(), response ? response.status : void 0);
+    data = fn.call(config, data, headers.normalize(), response ? response.status : void 0);
   });
   headers.normalize();
-  return data2;
+  return data;
 }
 var init_transformData = __esm({
   "node_modules/axios/lib/core/transformData.js"() {
@@ -11861,7 +11861,7 @@ var require_ms = __commonJS({
       options = options || {};
       var type2 = typeof val;
       if (type2 === "string" && val.length > 0) {
-        return parse4(val);
+        return parse(val);
       } else if (type2 === "number" && isFinite(val)) {
         return options.long ? fmtLong(val) : fmtShort(val);
       }
@@ -11869,7 +11869,7 @@ var require_ms = __commonJS({
         "val is not a non-empty string or a valid number. val=" + JSON.stringify(val)
       );
     };
-    function parse4(str2) {
+    function parse(str2) {
       str2 = String(str2);
       if (str2.length > 100) {
         return;
@@ -12033,7 +12033,7 @@ var require_common = __commonJS({
         debug.namespace = namespace;
         debug.useColors = createDebug.useColors();
         debug.color = createDebug.selectColor(namespace);
-        debug.extend = extend5;
+        debug.extend = extend4;
         debug.destroy = createDebug.destroy;
         Object.defineProperty(debug, "enabled", {
           enumerable: true,
@@ -12057,7 +12057,7 @@ var require_common = __commonJS({
         }
         return debug;
       }
-      function extend5(namespace, delimiter) {
+      function extend4(namespace, delimiter) {
         const newDebug = createDebug(this.namespace + (typeof delimiter === "undefined" ? ":" : delimiter) + namespace);
         newDebug.log = this.log;
         return newDebug;
@@ -12617,47 +12617,47 @@ var require_follow_redirects = __commonJS({
       destroy.call(this, error);
       return this;
     };
-    RedirectableRequest.prototype.write = function(data2, encoding, callback) {
+    RedirectableRequest.prototype.write = function(data, encoding, callback) {
       if (this._ending) {
         throw new WriteAfterEndError();
       }
-      if (!isString2(data2) && !isBuffer2(data2)) {
+      if (!isString2(data) && !isBuffer2(data)) {
         throw new TypeError("data should be a string, Buffer or Uint8Array");
       }
       if (isFunction3(encoding)) {
         callback = encoding;
         encoding = null;
       }
-      if (data2.length === 0) {
+      if (data.length === 0) {
         if (callback) {
           callback();
         }
         return;
       }
-      if (this._requestBodyLength + data2.length <= this._options.maxBodyLength) {
-        this._requestBodyLength += data2.length;
-        this._requestBodyBuffers.push({ data: data2, encoding });
-        this._currentRequest.write(data2, encoding, callback);
+      if (this._requestBodyLength + data.length <= this._options.maxBodyLength) {
+        this._requestBodyLength += data.length;
+        this._requestBodyBuffers.push({ data, encoding });
+        this._currentRequest.write(data, encoding, callback);
       } else {
         this.emit("error", new MaxBodyLengthExceededError());
         this.abort();
       }
     };
-    RedirectableRequest.prototype.end = function(data2, encoding, callback) {
-      if (isFunction3(data2)) {
-        callback = data2;
-        data2 = encoding = null;
+    RedirectableRequest.prototype.end = function(data, encoding, callback) {
+      if (isFunction3(data)) {
+        callback = data;
+        data = encoding = null;
       } else if (isFunction3(encoding)) {
         callback = encoding;
         encoding = null;
       }
-      if (!data2) {
+      if (!data) {
         this._ended = this._ending = true;
         this._currentRequest.end(null, null, callback);
       } else {
         var self2 = this;
         var currentRequest = this._currentRequest;
-        this.write(data2, encoding, function() {
+        this.write(data, encoding, function() {
           self2._ended = true;
           currentRequest.end(null, null, callback);
         });
@@ -12951,10 +12951,10 @@ var require_follow_redirects = __commonJS({
       spread3.path = spread3.search ? spread3.pathname + spread3.search : spread3.pathname;
       return spread3;
     }
-    function removeMatchingHeaders(regex, headers) {
+    function removeMatchingHeaders(regex2, headers) {
       var lastValue;
       for (var header in headers) {
-        if (regex.test(header)) {
+        if (regex2.test(header)) {
           lastValue = headers[header];
           delete headers[header];
         }
@@ -12992,8 +12992,8 @@ var require_follow_redirects = __commonJS({
     }
     function isSubdomain(subdomain, domain) {
       assert(isString2(subdomain) && isString2(domain));
-      var dot = subdomain.length - domain.length - 1;
-      return dot > 0 && subdomain[dot] === "." && subdomain.endsWith(domain);
+      var dot2 = subdomain.length - domain.length - 1;
+      return dot2 > 0 && subdomain[dot2] === "." && subdomain.endsWith(domain);
     }
     function isString2(value) {
       return typeof value === "string" || value instanceof String;
@@ -13448,7 +13448,7 @@ var init_progressEventReducer = __esm({
         const rate = _speedometer(progressBytes);
         const inRange = loaded2 <= total;
         bytesNotified = loaded2;
-        const data2 = {
+        const data = {
           loaded: loaded2,
           total,
           progress: total ? loaded2 / total : void 0,
@@ -13459,7 +13459,7 @@ var init_progressEventReducer = __esm({
           lengthComputable: total != null,
           [isDownloadStream ? "download" : "upload"]: true
         };
-        listener(data2);
+        listener(data);
       }, freq);
     };
     progressEventDecorator = (total, throttled) => {
@@ -13478,10 +13478,10 @@ var init_progressEventReducer = __esm({
 function estimateDataURLDecodedBytes(url2) {
   if (!url2 || typeof url2 !== "string") return 0;
   if (!url2.startsWith("data:")) return 0;
-  const comma = url2.indexOf(",");
-  if (comma < 0) return 0;
-  const meta = url2.slice(5, comma);
-  const body = url2.slice(comma + 1);
+  const comma2 = url2.indexOf(",");
+  if (comma2 < 0) return 0;
+  const meta = url2.slice(5, comma2);
+  const body = url2.slice(comma2 + 1);
   const isBase64 = /;base64/i.test(meta);
   if (isBase64) {
     let effectiveLen = body.length;
@@ -13754,7 +13754,7 @@ var init_http = __esm({
     };
     http_default = isHttpAdapterSupported && function httpAdapter(config) {
       return wrapAsync(async function dispatchHttpRequest(resolve3, reject, onDone) {
-        let { data: data2, lookup, family, httpVersion = 1, http2Options } = config;
+        let { data, lookup, family, httpVersion = 1, http2Options } = config;
         const { responseType, responseEncoding } = config;
         const method = config.method.toUpperCase();
         let isDone;
@@ -13811,9 +13811,9 @@ var init_http = __esm({
             onFinished();
             return;
           }
-          const { data: data3 } = response;
-          if (data3 instanceof stream3.Readable || data3 instanceof stream3.Duplex) {
-            const offListeners = stream3.finished(data3, () => {
+          const { data: data2 } = response;
+          if (data2 instanceof stream3.Readable || data2 instanceof stream3.Duplex) {
+            const offListeners = stream3.finished(data2, () => {
               offListeners();
               onFinished();
             });
@@ -13881,33 +13881,33 @@ var init_http = __esm({
         const maxRate = config.maxRate;
         let maxUploadRate = void 0;
         let maxDownloadRate = void 0;
-        if (utils_default.isSpecCompliantForm(data2)) {
+        if (utils_default.isSpecCompliantForm(data)) {
           const userBoundary = headers.getContentType(/boundary=([-_\w\d]{10,70})/i);
-          data2 = formDataToStream_default(data2, (formHeaders) => {
+          data = formDataToStream_default(data, (formHeaders) => {
             headers.set(formHeaders);
           }, {
             tag: `axios-${VERSION}-boundary`,
             boundary: userBoundary && userBoundary[1] || void 0
           });
-        } else if (utils_default.isFormData(data2) && utils_default.isFunction(data2.getHeaders)) {
-          headers.set(data2.getHeaders());
+        } else if (utils_default.isFormData(data) && utils_default.isFunction(data.getHeaders)) {
+          headers.set(data.getHeaders());
           if (!headers.hasContentLength()) {
             try {
-              const knownLength = await util2.promisify(data2.getLength).call(data2);
+              const knownLength = await util2.promisify(data.getLength).call(data);
               Number.isFinite(knownLength) && knownLength >= 0 && headers.setContentLength(knownLength);
             } catch (e) {
             }
           }
-        } else if (utils_default.isBlob(data2) || utils_default.isFile(data2)) {
-          data2.size && headers.setContentType(data2.type || "application/octet-stream");
-          headers.setContentLength(data2.size || 0);
-          data2 = stream3.Readable.from(readBlob_default(data2));
-        } else if (data2 && !utils_default.isStream(data2)) {
-          if (Buffer.isBuffer(data2)) {
-          } else if (utils_default.isArrayBuffer(data2)) {
-            data2 = Buffer.from(new Uint8Array(data2));
-          } else if (utils_default.isString(data2)) {
-            data2 = Buffer.from(data2, "utf-8");
+        } else if (utils_default.isBlob(data) || utils_default.isFile(data)) {
+          data.size && headers.setContentType(data.type || "application/octet-stream");
+          headers.setContentLength(data.size || 0);
+          data = stream3.Readable.from(readBlob_default(data));
+        } else if (data && !utils_default.isStream(data)) {
+          if (Buffer.isBuffer(data)) {
+          } else if (utils_default.isArrayBuffer(data)) {
+            data = Buffer.from(new Uint8Array(data));
+          } else if (utils_default.isString(data)) {
+            data = Buffer.from(data, "utf-8");
           } else {
             return reject(new AxiosError_default(
               "Data after transformation must be a string, an ArrayBuffer, a Buffer, or a Stream",
@@ -13915,8 +13915,8 @@ var init_http = __esm({
               config
             ));
           }
-          headers.setContentLength(data2.length, false);
-          if (config.maxBodyLength > -1 && data2.length > config.maxBodyLength) {
+          headers.setContentLength(data.length, false);
+          if (config.maxBodyLength > -1 && data.length > config.maxBodyLength) {
             return reject(new AxiosError_default(
               "Request body larger than maxBodyLength limit",
               AxiosError_default.ERR_BAD_REQUEST,
@@ -13931,15 +13931,15 @@ var init_http = __esm({
         } else {
           maxUploadRate = maxDownloadRate = maxRate;
         }
-        if (data2 && (onUploadProgress || maxUploadRate)) {
-          if (!utils_default.isStream(data2)) {
-            data2 = stream3.Readable.from(data2, { objectMode: false });
+        if (data && (onUploadProgress || maxUploadRate)) {
+          if (!utils_default.isStream(data)) {
+            data = stream3.Readable.from(data, { objectMode: false });
           }
-          data2 = stream3.pipeline([data2, new AxiosTransformStream_default({
+          data = stream3.pipeline([data, new AxiosTransformStream_default({
             maxRate: utils_default.toFiniteNumber(maxUploadRate)
           })], utils_default.noop);
-          onUploadProgress && data2.on("progress", flushOnFinish(
-            data2,
+          onUploadProgress && data.on("progress", flushOnFinish(
+            data,
             progressEventDecorator(
               contentLength,
               progressEventReducer(asyncDecorator(onUploadProgress), false, 3)
@@ -14178,24 +14178,24 @@ var init_http = __esm({
         } else {
           req.setTimeout(0);
         }
-        if (utils_default.isStream(data2)) {
+        if (utils_default.isStream(data)) {
           let ended = false;
           let errored = false;
-          data2.on("end", () => {
+          data.on("end", () => {
             ended = true;
           });
-          data2.once("error", (err) => {
+          data.once("error", (err) => {
             errored = true;
             req.destroy(err);
           });
-          data2.on("close", () => {
+          data.on("close", () => {
             if (!ended && !errored) {
               abort(new CanceledError_default("Request stream has been aborted", config, req));
             }
           });
-          data2.pipe(req);
+          data.pipe(req);
         } else {
-          data2 && req.write(data2);
+          data && req.write(data);
           req.end();
         }
       });
@@ -14373,7 +14373,7 @@ var init_resolveConfig = __esm({
     init_buildURL();
     resolveConfig_default = (config) => {
       const newConfig = mergeConfig({}, config);
-      let { data: data2, withXSRFToken, xsrfHeaderName, xsrfCookieName, headers, auth } = newConfig;
+      let { data, withXSRFToken, xsrfHeaderName, xsrfCookieName, headers, auth } = newConfig;
       newConfig.headers = headers = AxiosHeaders_default.from(headers);
       newConfig.url = buildURL(buildFullPath(newConfig.baseURL, newConfig.url, newConfig.allowAbsoluteUrls), config.params, config.paramsSerializer);
       if (auth) {
@@ -14382,11 +14382,11 @@ var init_resolveConfig = __esm({
           "Basic " + btoa((auth.username || "") + ":" + (auth.password ? unescape(encodeURIComponent(auth.password)) : ""))
         );
       }
-      if (utils_default.isFormData(data2)) {
+      if (utils_default.isFormData(data)) {
         if (platform_default.hasStandardBrowserEnv || platform_default.hasStandardBrowserWebWorkerEnv) {
           headers.setContentType(void 0);
-        } else if (utils_default.isFunction(data2.getHeaders)) {
-          const formHeaders = data2.getHeaders();
+        } else if (utils_default.isFunction(data.getHeaders)) {
+          const formHeaders = data.getHeaders();
           const allowedHeaders = ["content-type", "content-length"];
           Object.entries(formHeaders).forEach(([key, val]) => {
             if (allowedHeaders.includes(key.toLowerCase())) {
@@ -14782,7 +14782,7 @@ var init_fetch = __esm({
         let {
           url: url2,
           method,
-          data: data2,
+          data,
           signal,
           cancelToken,
           timeout,
@@ -14802,14 +14802,14 @@ var init_fetch = __esm({
         });
         let requestContentLength;
         try {
-          if (onUploadProgress && supportsRequestStream && method !== "get" && method !== "head" && (requestContentLength = await resolveBodyLength(headers, data2)) !== 0) {
+          if (onUploadProgress && supportsRequestStream && method !== "get" && method !== "head" && (requestContentLength = await resolveBodyLength(headers, data)) !== 0) {
             let _request = new Request(url2, {
               method: "POST",
-              body: data2,
+              body: data,
               duplex: "half"
             });
             let contentTypeHeader;
-            if (utils_default.isFormData(data2) && (contentTypeHeader = _request.headers.get("content-type"))) {
+            if (utils_default.isFormData(data) && (contentTypeHeader = _request.headers.get("content-type"))) {
               headers.setContentType(contentTypeHeader);
             }
             if (_request.body) {
@@ -14817,7 +14817,7 @@ var init_fetch = __esm({
                 requestContentLength,
                 progressEventReducer(asyncDecorator(onUploadProgress))
               );
-              data2 = trackStream(_request.body, DEFAULT_CHUNK_SIZE, onProgress, flush);
+              data = trackStream(_request.body, DEFAULT_CHUNK_SIZE, onProgress, flush);
             }
           }
           if (!utils_default.isString(withCredentials)) {
@@ -14829,7 +14829,7 @@ var init_fetch = __esm({
             signal: composedSignal,
             method: method.toUpperCase(),
             headers: headers.normalize().toJSON(),
-            body: data2,
+            body: data,
             duplex: "half",
             credentials: isCredentialsSupported ? withCredentials : void 0
           };
@@ -15070,23 +15070,23 @@ var init_validator = __esm({
       };
     });
     deprecatedWarnings = {};
-    validators.transitional = function transitional(validator, version2, message) {
+    validators.transitional = function transitional(validator, version, message) {
       function formatMessage(opt, desc) {
         return "[Axios v" + VERSION + "] Transitional option '" + opt + "'" + desc + (message ? ". " + message : "");
       }
       return (value, opt, opts) => {
         if (validator === false) {
           throw new AxiosError_default(
-            formatMessage(opt, " has been removed" + (version2 ? " in " + version2 : "")),
+            formatMessage(opt, " has been removed" + (version ? " in " + version : "")),
             AxiosError_default.ERR_DEPRECATED
           );
         }
-        if (version2 && !deprecatedWarnings[opt]) {
+        if (version && !deprecatedWarnings[opt]) {
           deprecatedWarnings[opt] = true;
           console.warn(
             formatMessage(
               opt,
-              " has been deprecated since v" + version2 + " and will be removed in the near future"
+              " has been deprecated since v" + version + " and will be removed in the near future"
             )
           );
         }
@@ -15274,14 +15274,14 @@ var init_Axios = __esm({
     });
     utils_default.forEach(["post", "put", "patch"], function forEachMethodWithData(method) {
       function generateHTTPMethod(isForm) {
-        return function httpMethod(url2, data2, config) {
+        return function httpMethod(url2, data, config) {
           return this.request(mergeConfig(config || {}, {
             method,
             headers: isForm ? {
               "Content-Type": "multipart/form-data"
             } : {},
             url: url2,
-            data: data2
+            data
           }));
         };
       }
@@ -15626,10 +15626,10 @@ function loadCredentialsSync() {
     return {};
   }
 }
-async function writeJsonAtomic(path, data2) {
+async function writeJsonAtomic(path, data) {
   await fs.mkdir(getConfigDir(), { recursive: true });
   const tmpPath = `${path}.tmp-${process.pid}-${Date.now()}`;
-  await fs.writeFile(tmpPath, JSON.stringify(data2, null, 2) + "\n", { mode: 384 });
+  await fs.writeFile(tmpPath, JSON.stringify(data, null, 2) + "\n", { mode: 384 });
   await fs.rename(tmpPath, path);
 }
 async function persistToken(environment, token) {
@@ -15804,10 +15804,10 @@ function promptHidden(question) {
     const input = process.stdin;
     const output = process.stderr;
     if (!input.isTTY) {
-      let data2 = "";
+      let data = "";
       input.setEncoding("utf8");
-      input.on("data", (chunk) => data2 += chunk);
-      input.on("end", () => resolve3(data2.split(/\r?\n/)[0]?.trim() ?? ""));
+      input.on("data", (chunk) => data += chunk);
+      input.on("end", () => resolve3(data.split(/\r?\n/)[0]?.trim() ?? ""));
       return;
     }
     const rl = createInterface({ input, output });
@@ -16144,15 +16144,15 @@ var init_util = __esm({
       "map",
       "set"
     ]);
-    getParsedType = (data2) => {
-      const t = typeof data2;
+    getParsedType = (data) => {
+      const t = typeof data;
       switch (t) {
         case "undefined":
           return ZodParsedType.undefined;
         case "string":
           return ZodParsedType.string;
         case "number":
-          return Number.isNaN(data2) ? ZodParsedType.nan : ZodParsedType.number;
+          return Number.isNaN(data) ? ZodParsedType.nan : ZodParsedType.number;
         case "boolean":
           return ZodParsedType.boolean;
         case "function":
@@ -16162,22 +16162,22 @@ var init_util = __esm({
         case "symbol":
           return ZodParsedType.symbol;
         case "object":
-          if (Array.isArray(data2)) {
+          if (Array.isArray(data)) {
             return ZodParsedType.array;
           }
-          if (data2 === null) {
+          if (data === null) {
             return ZodParsedType.null;
           }
-          if (data2.then && typeof data2.then === "function" && data2.catch && typeof data2.catch === "function") {
+          if (data.then && typeof data.then === "function" && data.catch && typeof data.catch === "function") {
             return ZodParsedType.promise;
           }
-          if (typeof Map !== "undefined" && data2 instanceof Map) {
+          if (typeof Map !== "undefined" && data instanceof Map) {
             return ZodParsedType.map;
           }
-          if (typeof Set !== "undefined" && data2 instanceof Set) {
+          if (typeof Set !== "undefined" && data instanceof Set) {
             return ZodParsedType.set;
           }
-          if (typeof Date !== "undefined" && data2 instanceof Date) {
+          if (typeof Date !== "undefined" && data instanceof Date) {
             return ZodParsedType.date;
           }
           return ZodParsedType.object;
@@ -16463,7 +16463,7 @@ var init_parseUtil = __esm({
     init_errors();
     init_en();
     makeIssue = (params) => {
-      const { data: data2, path, errorMaps, issueData } = params;
+      const { data, path, errorMaps, issueData } = params;
       const fullPath = [...path, ...issueData.path || []];
       const fullIssue = {
         ...issueData,
@@ -16479,7 +16479,7 @@ var init_parseUtil = __esm({
       let errorMessage = "";
       const maps = errorMaps.filter((m) => !!m).slice().reverse();
       for (const map2 of maps) {
-        errorMessage = map2(fullIssue, { data: data2, defaultError: errorMessage }).message;
+        errorMessage = map2(fullIssue, { data, defaultError: errorMessage }).message;
       }
       return {
         ...issueData,
@@ -16609,19 +16609,19 @@ function timeRegex(args) {
   return new RegExp(`^${timeRegexSource(args)}$`);
 }
 function datetimeRegex(args) {
-  let regex = `${dateRegexSource}T${timeRegexSource(args)}`;
+  let regex2 = `${dateRegexSource}T${timeRegexSource(args)}`;
   const opts = [];
   opts.push(args.local ? `Z?` : `Z`);
   if (args.offset)
     opts.push(`([+-]\\d{2}:?\\d{2})`);
-  regex = `${regex}(${opts.join("|")})`;
-  return new RegExp(`^${regex}$`);
+  regex2 = `${regex2}(${opts.join("|")})`;
+  return new RegExp(`^${regex2}$`);
 }
-function isValidIP(ip, version2) {
-  if ((version2 === "v4" || !version2) && ipv4Regex.test(ip)) {
+function isValidIP(ip, version) {
+  if ((version === "v4" || !version) && ipv4Regex.test(ip)) {
     return true;
   }
-  if ((version2 === "v6" || !version2) && ipv6Regex.test(ip)) {
+  if ((version === "v6" || !version) && ipv6Regex.test(ip)) {
     return true;
   }
   return false;
@@ -16648,11 +16648,11 @@ function isValidJWT(jwt, alg) {
     return false;
   }
 }
-function isValidCidr(ip, version2) {
-  if ((version2 === "v4" || !version2) && ipv4CidrRegex.test(ip)) {
+function isValidCidr(ip, version) {
+  if ((version === "v4" || !version) && ipv4CidrRegex.test(ip)) {
     return true;
   }
-  if ((version2 === "v6" || !version2) && ipv6CidrRegex.test(ip)) {
+  if ((version === "v6" || !version) && ipv6CidrRegex.test(ip)) {
     return true;
   }
   return false;
@@ -16736,26 +16736,26 @@ function createZodEnum(values, params) {
     ...processCreateParams(params)
   });
 }
-function cleanParams(params, data2) {
-  const p = typeof params === "function" ? params(data2) : typeof params === "string" ? { message: params } : params;
+function cleanParams(params, data) {
+  const p = typeof params === "function" ? params(data) : typeof params === "string" ? { message: params } : params;
   const p2 = typeof p === "string" ? { message: p } : p;
   return p2;
 }
 function custom(check, _params = {}, fatal) {
   if (check)
-    return ZodAny.create().superRefine((data2, ctx) => {
-      const r = check(data2);
+    return ZodAny.create().superRefine((data, ctx) => {
+      const r = check(data);
       if (r instanceof Promise) {
         return r.then((r2) => {
           if (!r2) {
-            const params = cleanParams(_params, data2);
+            const params = cleanParams(_params, data);
             const _fatal = params.fatal ?? fatal ?? true;
             ctx.addIssue({ code: "custom", ...params, fatal: _fatal });
           }
         });
       }
       if (!r) {
-        const params = cleanParams(_params, data2);
+        const params = cleanParams(_params, data);
         const _fatal = params.fatal ?? fatal ?? true;
         ctx.addIssue({ code: "custom", ...params, fatal: _fatal });
       }
@@ -16850,13 +16850,13 @@ var init_types = __esm({
         const result = this._parse(input);
         return Promise.resolve(result);
       }
-      parse(data2, params) {
-        const result = this.safeParse(data2, params);
+      parse(data, params) {
+        const result = this.safeParse(data, params);
         if (result.success)
           return result.data;
         throw result.error;
       }
-      safeParse(data2, params) {
+      safeParse(data, params) {
         const ctx = {
           common: {
             issues: [],
@@ -16866,13 +16866,13 @@ var init_types = __esm({
           path: params?.path || [],
           schemaErrorMap: this._def.errorMap,
           parent: null,
-          data: data2,
-          parsedType: getParsedType(data2)
+          data,
+          parsedType: getParsedType(data)
         };
-        const result = this._parseSync({ data: data2, path: ctx.path, parent: ctx });
+        const result = this._parseSync({ data, path: ctx.path, parent: ctx });
         return handleResult(ctx, result);
       }
-      "~validate"(data2) {
+      "~validate"(data) {
         const ctx = {
           common: {
             issues: [],
@@ -16881,12 +16881,12 @@ var init_types = __esm({
           path: [],
           schemaErrorMap: this._def.errorMap,
           parent: null,
-          data: data2,
-          parsedType: getParsedType(data2)
+          data,
+          parsedType: getParsedType(data)
         };
         if (!this["~standard"].async) {
           try {
-            const result = this._parseSync({ data: data2, path: [], parent: ctx });
+            const result = this._parseSync({ data, path: [], parent: ctx });
             return isValid(result) ? {
               value: result.value
             } : {
@@ -16902,19 +16902,19 @@ var init_types = __esm({
             };
           }
         }
-        return this._parseAsync({ data: data2, path: [], parent: ctx }).then((result) => isValid(result) ? {
+        return this._parseAsync({ data, path: [], parent: ctx }).then((result) => isValid(result) ? {
           value: result.value
         } : {
           issues: ctx.common.issues
         });
       }
-      async parseAsync(data2, params) {
-        const result = await this.safeParseAsync(data2, params);
+      async parseAsync(data, params) {
+        const result = await this.safeParseAsync(data, params);
         if (result.success)
           return result.data;
         throw result.error;
       }
-      async safeParseAsync(data2, params) {
+      async safeParseAsync(data, params) {
         const ctx = {
           common: {
             issues: [],
@@ -16924,10 +16924,10 @@ var init_types = __esm({
           path: params?.path || [],
           schemaErrorMap: this._def.errorMap,
           parent: null,
-          data: data2,
-          parsedType: getParsedType(data2)
+          data,
+          parsedType: getParsedType(data)
         };
-        const maybeAsyncResult = this._parse({ data: data2, path: ctx.path, parent: ctx });
+        const maybeAsyncResult = this._parse({ data, path: ctx.path, parent: ctx });
         const result = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
         return handleResult(ctx, result);
       }
@@ -16948,8 +16948,8 @@ var init_types = __esm({
             ...getIssueProperties(val)
           });
           if (typeof Promise !== "undefined" && result instanceof Promise) {
-            return result.then((data2) => {
-              if (!data2) {
+            return result.then((data) => {
+              if (!data) {
                 setError();
                 return false;
               } else {
@@ -17015,7 +17015,7 @@ var init_types = __esm({
         this["~standard"] = {
           version: 1,
           vendor: "zod",
-          validate: (data2) => this["~validate"](data2)
+          validate: (data) => this["~validate"](data)
         };
       }
       optional() {
@@ -17313,8 +17313,8 @@ var init_types = __esm({
               status.dirty();
             }
           } else if (check.kind === "datetime") {
-            const regex = datetimeRegex(check);
-            if (!regex.test(input.data)) {
+            const regex2 = datetimeRegex(check);
+            if (!regex2.test(input.data)) {
               ctx = this._getOrReturnCtx(input, ctx);
               addIssueToContext(ctx, {
                 code: ZodIssueCode.invalid_string,
@@ -17324,8 +17324,8 @@ var init_types = __esm({
               status.dirty();
             }
           } else if (check.kind === "date") {
-            const regex = dateRegex;
-            if (!regex.test(input.data)) {
+            const regex2 = dateRegex;
+            if (!regex2.test(input.data)) {
               ctx = this._getOrReturnCtx(input, ctx);
               addIssueToContext(ctx, {
                 code: ZodIssueCode.invalid_string,
@@ -17335,8 +17335,8 @@ var init_types = __esm({
               status.dirty();
             }
           } else if (check.kind === "time") {
-            const regex = timeRegex(check);
-            if (!regex.test(input.data)) {
+            const regex2 = timeRegex(check);
+            if (!regex2.test(input.data)) {
               ctx = this._getOrReturnCtx(input, ctx);
               addIssueToContext(ctx, {
                 code: ZodIssueCode.invalid_string,
@@ -17411,8 +17411,8 @@ var init_types = __esm({
         }
         return { status: status.value, value: input.data };
       }
-      _regex(regex, validation, message) {
-        return this.refinement((data2) => regex.test(data2), {
+      _regex(regex2, validation, message) {
+        return this.refinement((data) => regex2.test(data), {
           validation,
           code: ZodIssueCode.invalid_string,
           ...errorUtil.errToObj(message)
@@ -17504,10 +17504,10 @@ var init_types = __esm({
       duration(message) {
         return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message) });
       }
-      regex(regex, message) {
+      regex(regex2, message) {
         return this._addCheck({
           kind: "regex",
-          regex,
+          regex: regex2,
           ...errorUtil.errToObj(message)
         });
       }
@@ -18847,9 +18847,9 @@ var init_types = __esm({
         return this._def.options;
       }
     };
-    ZodUnion.create = (types3, params) => {
+    ZodUnion.create = (types2, params) => {
       return new ZodUnion({
-        options: types3,
+        options: types2,
         typeName: ZodFirstPartyTypeKind.ZodUnion,
         ...processCreateParams(params)
       });
@@ -19549,8 +19549,8 @@ var init_types = __esm({
           return INVALID;
         }
         const promisified = ctx.parsedType === ZodParsedType.promise ? ctx.data : Promise.resolve(ctx.data);
-        return OK(promisified.then((data2) => {
-          return this._def.type.parseAsync(data2, {
+        return OK(promisified.then((data) => {
+          return this._def.type.parseAsync(data, {
             path: ctx.path,
             errorMap: ctx.common.contextualErrorMap
           });
@@ -19744,12 +19744,12 @@ var init_types = __esm({
     ZodDefault = class extends ZodType {
       _parse(input) {
         const { ctx } = this._processInputParams(input);
-        let data2 = ctx.data;
+        let data = ctx.data;
         if (ctx.parsedType === ZodParsedType.undefined) {
-          data2 = this._def.defaultValue();
+          data = this._def.defaultValue();
         }
         return this._def.innerType._parse({
-          data: data2,
+          data,
           path: ctx.path,
           parent: ctx
         });
@@ -19844,9 +19844,9 @@ var init_types = __esm({
     ZodBranded = class extends ZodType {
       _parse(input) {
         const { ctx } = this._processInputParams(input);
-        const data2 = ctx.data;
+        const data = ctx.data;
         return this._def.type._parse({
-          data: data2,
+          data,
           path: ctx.path,
           parent: ctx
         });
@@ -19913,13 +19913,13 @@ var init_types = __esm({
     ZodReadonly = class extends ZodType {
       _parse(input) {
         const result = this._def.innerType._parse(input);
-        const freeze = (data2) => {
-          if (isValid(data2)) {
-            data2.value = Object.freeze(data2.value);
+        const freeze = (data) => {
+          if (isValid(data)) {
+            data.value = Object.freeze(data.value);
           }
-          return data2;
+          return data;
         };
-        return isAsync(result) ? result.then((data2) => freeze(data2)) : freeze(result);
+        return isAsync(result) ? result.then((data) => freeze(data)) : freeze(result);
       }
       unwrap() {
         return this._def.innerType;
@@ -19975,7 +19975,7 @@ var init_types = __esm({
     })(ZodFirstPartyTypeKind || (ZodFirstPartyTypeKind = {}));
     instanceOfType = (cls, params = {
       message: `Input not instance of ${cls.name}`
-    }) => custom((data2) => data2 instanceof cls, params);
+    }) => custom((data) => data instanceof cls, params);
     stringType = ZodString.create;
     numberType = ZodNumber.create;
     nanType = ZodNaN.create;
@@ -21182,10 +21182,10 @@ var init_types2 = __esm({
       ListToolsResultSchema
     ]);
     McpError = class extends Error {
-      constructor(code, message, data2) {
+      constructor(code, message, data) {
         super(`MCP error ${code}: ${message}`);
         this.code = code;
-        this.data = data2;
+        this.data = data;
         this.name = "McpError";
       }
     };
@@ -21655,14 +21655,14 @@ var require_code = __commonJS({
       return new _Code(code);
     }
     exports._ = _;
-    var plus = new _Code("+");
+    var plus2 = new _Code("+");
     function str2(strs, ...args) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
       while (i < args.length) {
-        expr.push(plus);
+        expr.push(plus2);
         addCodeArg(expr, args[i]);
-        expr.push(plus, safeStringify(strs[++i]));
+        expr.push(plus2, safeStringify(strs[++i]));
       }
       optimize(expr);
       return new _Code(expr);
@@ -21680,7 +21680,7 @@ var require_code = __commonJS({
     function optimize(expr) {
       let i = 1;
       while (i < expr.length - 1) {
-        if (expr[i] === plus) {
+        if (expr[i] === plus2) {
           const res = mergeExprItems(expr[i - 1], expr[i + 1]);
           if (res !== void 0) {
             expr.splice(i - 1, 3, res);
@@ -21765,7 +21765,7 @@ var require_scope = __commonJS({
       let: new code_1.Name("let"),
       var: new code_1.Name("var")
     };
-    var Scope3 = class {
+    var Scope = class {
       constructor({ prefixes, parent } = {}) {
         this._names = {};
         this._prefixes = prefixes;
@@ -21789,7 +21789,7 @@ var require_scope = __commonJS({
         return this._names[prefix] = { prefix, index: 0 };
       }
     };
-    exports.Scope = Scope3;
+    exports.Scope = Scope;
     var ValueScopeName = class extends code_1.Name {
       constructor(prefix, nameStr) {
         super(nameStr);
@@ -21802,7 +21802,7 @@ var require_scope = __commonJS({
     };
     exports.ValueScopeName = ValueScopeName;
     var line = (0, code_1._)`\n`;
-    var ValueScope = class extends Scope3 {
+    var ValueScope = class extends Scope {
       constructor(opts) {
         super(opts);
         this._values = {};
@@ -21945,7 +21945,7 @@ var require_codegen = __commonJS({
       AND: new code_1._Code("&&"),
       ADD: new code_1._Code("+")
     };
-    var Node3 = class {
+    var Node = class {
       optimizeNodes() {
         return this;
       }
@@ -21953,7 +21953,7 @@ var require_codegen = __commonJS({
         return this;
       }
     };
-    var Def = class extends Node3 {
+    var Def = class extends Node {
       constructor(varKind, name, rhs) {
         super();
         this.varKind = varKind;
@@ -21976,7 +21976,7 @@ var require_codegen = __commonJS({
         return this.rhs instanceof code_1._CodeOrName ? this.rhs.names : {};
       }
     };
-    var Assign = class extends Node3 {
+    var Assign = class extends Node {
       constructor(lhs, rhs, sideEffects) {
         super();
         this.lhs = lhs;
@@ -22006,7 +22006,7 @@ var require_codegen = __commonJS({
         return `${this.lhs} ${this.op}= ${this.rhs};` + _n;
       }
     };
-    var Label = class extends Node3 {
+    var Label = class extends Node {
       constructor(label) {
         super();
         this.label = label;
@@ -22016,7 +22016,7 @@ var require_codegen = __commonJS({
         return `${this.label}:` + _n;
       }
     };
-    var Break = class extends Node3 {
+    var Break = class extends Node {
       constructor(label) {
         super();
         this.label = label;
@@ -22027,7 +22027,7 @@ var require_codegen = __commonJS({
         return `break${label};` + _n;
       }
     };
-    var Throw = class extends Node3 {
+    var Throw = class extends Node {
       constructor(error) {
         super();
         this.error = error;
@@ -22039,7 +22039,7 @@ var require_codegen = __commonJS({
         return this.error.names;
       }
     };
-    var AnyCode = class extends Node3 {
+    var AnyCode = class extends Node {
       constructor(code) {
         super();
         this.code = code;
@@ -22058,7 +22058,7 @@ var require_codegen = __commonJS({
         return this.code instanceof code_1._CodeOrName ? this.code.names : {};
       }
     };
-    var ParentNode = class extends Node3 {
+    var ParentNode = class extends Node {
       constructor(nodes = []) {
         super();
         this.nodes = nodes;
@@ -22589,15 +22589,15 @@ var require_codegen = __commonJS({
     }
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
-    function and(...args) {
+    function and2(...args) {
       return args.reduce(andCode);
     }
-    exports.and = and;
+    exports.and = and2;
     var orCode = mappend(exports.operators.OR);
-    function or(...args) {
+    function or2(...args) {
       return args.reduce(orCode);
     }
-    exports.or = or;
+    exports.or = or2;
     function mappend(op) {
       return (x, y) => x === code_1.nil ? y : y === code_1.nil ? x : (0, code_1._)`${par(x)} ${op} ${par(y)}`;
     }
@@ -22854,7 +22854,7 @@ var require_errors = __commonJS({
       gen.if((0, codegen_1._)`${names_1.default.vErrors} !== null`, () => gen.if(errsCount, () => gen.assign((0, codegen_1._)`${names_1.default.vErrors}.length`, errsCount), () => gen.assign(names_1.default.vErrors, null)));
     }
     exports.resetErrorsCount = resetErrorsCount;
-    function extendErrors({ gen, keyword, schemaValue, data: data2, errsCount, it }) {
+    function extendErrors({ gen, keyword, schemaValue, data, errsCount, it }) {
       if (errsCount === void 0)
         throw new Error("ajv implementation error");
       const err = gen.name("err");
@@ -22864,7 +22864,7 @@ var require_errors = __commonJS({
         gen.assign((0, codegen_1._)`${err}.schemaPath`, (0, codegen_1.str)`${it.errSchemaPath}/${keyword}`);
         if (it.opts.verbose) {
           gen.assign((0, codegen_1._)`${err}.schema`, schemaValue);
-          gen.assign((0, codegen_1._)`${err}.data`, data2);
+          gen.assign((0, codegen_1._)`${err}.data`, data);
         }
       });
     }
@@ -22920,14 +22920,14 @@ var require_errors = __commonJS({
       return [E.schemaPath, schPath];
     }
     function extraErrorProps(cxt, { params, message }, keyValues) {
-      const { keyword, data: data2, schemaValue, it } = cxt;
+      const { keyword, data, schemaValue, it } = cxt;
       const { opts, propertyName, topSchemaRef, schemaPath } = it;
       keyValues.push([E.keyword, keyword], [E.params, typeof params == "function" ? params(cxt) : params || (0, codegen_1._)`{}`]);
       if (opts.messages) {
         keyValues.push([E.message, typeof message == "function" ? message(cxt) : message]);
       }
       if (opts.verbose) {
-        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data2]);
+        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data]);
       }
       if (propertyName)
         keyValues.push([E.propertyName, propertyName]);
@@ -22970,11 +22970,11 @@ var require_boolSchema = __commonJS({
     }
     exports.boolOrEmptySchema = boolOrEmptySchema;
     function falseSchemaError(it, overrideAllErrors) {
-      const { gen, data: data2 } = it;
+      const { gen, data } = it;
       const cxt = {
         gen,
         keyword: "false schema",
-        data: data2,
+        data,
         schema: false,
         schemaCode: false,
         schemaValue: false,
@@ -23057,37 +23057,37 @@ var require_dataType = __commonJS({
       DataType2[DataType2["Wrong"] = 1] = "Wrong";
     })(DataType || (exports.DataType = DataType = {}));
     function getSchemaTypes(schema2) {
-      const types3 = getJSONTypes(schema2.type);
-      const hasNull = types3.includes("null");
+      const types2 = getJSONTypes(schema2.type);
+      const hasNull = types2.includes("null");
       if (hasNull) {
         if (schema2.nullable === false)
           throw new Error("type: null contradicts nullable: false");
       } else {
-        if (!types3.length && schema2.nullable !== void 0) {
+        if (!types2.length && schema2.nullable !== void 0) {
           throw new Error('"nullable" cannot be used without "type"');
         }
         if (schema2.nullable === true)
-          types3.push("null");
+          types2.push("null");
       }
-      return types3;
+      return types2;
     }
     exports.getSchemaTypes = getSchemaTypes;
     function getJSONTypes(ts) {
-      const types3 = Array.isArray(ts) ? ts : ts ? [ts] : [];
-      if (types3.every(rules_1.isJSONType))
-        return types3;
-      throw new Error("type must be JSONType or JSONType[]: " + types3.join(","));
+      const types2 = Array.isArray(ts) ? ts : ts ? [ts] : [];
+      if (types2.every(rules_1.isJSONType))
+        return types2;
+      throw new Error("type must be JSONType or JSONType[]: " + types2.join(","));
     }
     exports.getJSONTypes = getJSONTypes;
-    function coerceAndCheckDataType(it, types3) {
-      const { gen, data: data2, opts } = it;
-      const coerceTo = coerceToTypes(types3, opts.coerceTypes);
-      const checkTypes = types3.length > 0 && !(coerceTo.length === 0 && types3.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types3[0]));
+    function coerceAndCheckDataType(it, types2) {
+      const { gen, data, opts } = it;
+      const coerceTo = coerceToTypes(types2, opts.coerceTypes);
+      const checkTypes = types2.length > 0 && !(coerceTo.length === 0 && types2.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types2[0]));
       if (checkTypes) {
-        const wrongType = checkDataTypes(types3, data2, opts.strictNumbers, DataType.Wrong);
+        const wrongType = checkDataTypes(types2, data, opts.strictNumbers, DataType.Wrong);
         gen.if(wrongType, () => {
           if (coerceTo.length)
-            coerceData(it, types3, coerceTo);
+            coerceData(it, types2, coerceTo);
           else
             reportTypeError(it);
         });
@@ -23096,15 +23096,15 @@ var require_dataType = __commonJS({
     }
     exports.coerceAndCheckDataType = coerceAndCheckDataType;
     var COERCIBLE = /* @__PURE__ */ new Set(["string", "number", "integer", "boolean", "null"]);
-    function coerceToTypes(types3, coerceTypes) {
-      return coerceTypes ? types3.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
+    function coerceToTypes(types2, coerceTypes) {
+      return coerceTypes ? types2.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
     }
-    function coerceData(it, types3, coerceTo) {
-      const { gen, data: data2, opts } = it;
-      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data2}`);
+    function coerceData(it, types2, coerceTo) {
+      const { gen, data, opts } = it;
+      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
       const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
       if (opts.coerceTypes === "array") {
-        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data2}) && ${data2}.length == 1`, () => gen.assign(data2, (0, codegen_1._)`${data2}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data2}`).if(checkDataTypes(types3, data2, opts.strictNumbers), () => gen.assign(coerced, data2)));
+        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types2, data, opts.strictNumbers), () => gen.assign(coerced, data)));
       }
       gen.if((0, codegen_1._)`${coerced} !== undefined`);
       for (const t of coerceTo) {
@@ -23116,84 +23116,84 @@ var require_dataType = __commonJS({
       reportTypeError(it);
       gen.endIf();
       gen.if((0, codegen_1._)`${coerced} !== undefined`, () => {
-        gen.assign(data2, coerced);
+        gen.assign(data, coerced);
         assignParentData(it, coerced);
       });
       function coerceSpecificType(t) {
         switch (t) {
           case "string":
-            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data2}`).elseIf((0, codegen_1._)`${data2} === null`).assign(coerced, (0, codegen_1._)`""`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data}`).elseIf((0, codegen_1._)`${data} === null`).assign(coerced, (0, codegen_1._)`""`);
             return;
           case "number":
-            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data2} === null
-              || (${dataType} == "string" && ${data2} && ${data2} == +${data2})`).assign(coerced, (0, codegen_1._)`+${data2}`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data} === null
+              || (${dataType} == "string" && ${data} && ${data} == +${data})`).assign(coerced, (0, codegen_1._)`+${data}`);
             return;
           case "integer":
-            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data2} === null
-              || (${dataType} === "string" && ${data2} && ${data2} == +${data2} && !(${data2} % 1))`).assign(coerced, (0, codegen_1._)`+${data2}`);
+            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data} === null
+              || (${dataType} === "string" && ${data} && ${data} == +${data} && !(${data} % 1))`).assign(coerced, (0, codegen_1._)`+${data}`);
             return;
           case "boolean":
-            gen.elseIf((0, codegen_1._)`${data2} === "false" || ${data2} === 0 || ${data2} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data2} === "true" || ${data2} === 1`).assign(coerced, true);
+            gen.elseIf((0, codegen_1._)`${data} === "false" || ${data} === 0 || ${data} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data} === "true" || ${data} === 1`).assign(coerced, true);
             return;
           case "null":
-            gen.elseIf((0, codegen_1._)`${data2} === "" || ${data2} === 0 || ${data2} === false`);
+            gen.elseIf((0, codegen_1._)`${data} === "" || ${data} === 0 || ${data} === false`);
             gen.assign(coerced, null);
             return;
           case "array":
             gen.elseIf((0, codegen_1._)`${dataType} === "string" || ${dataType} === "number"
-              || ${dataType} === "boolean" || ${data2} === null`).assign(coerced, (0, codegen_1._)`[${data2}]`);
+              || ${dataType} === "boolean" || ${data} === null`).assign(coerced, (0, codegen_1._)`[${data}]`);
         }
       }
     }
     function assignParentData({ gen, parentData, parentDataProperty }, expr) {
       gen.if((0, codegen_1._)`${parentData} !== undefined`, () => gen.assign((0, codegen_1._)`${parentData}[${parentDataProperty}]`, expr));
     }
-    function checkDataType(dataType, data2, strictNums, correct = DataType.Correct) {
+    function checkDataType(dataType, data, strictNums, correct = DataType.Correct) {
       const EQ = correct === DataType.Correct ? codegen_1.operators.EQ : codegen_1.operators.NEQ;
       let cond;
       switch (dataType) {
         case "null":
-          return (0, codegen_1._)`${data2} ${EQ} null`;
+          return (0, codegen_1._)`${data} ${EQ} null`;
         case "array":
-          cond = (0, codegen_1._)`Array.isArray(${data2})`;
+          cond = (0, codegen_1._)`Array.isArray(${data})`;
           break;
         case "object":
-          cond = (0, codegen_1._)`${data2} && typeof ${data2} == "object" && !Array.isArray(${data2})`;
+          cond = (0, codegen_1._)`${data} && typeof ${data} == "object" && !Array.isArray(${data})`;
           break;
         case "integer":
-          cond = numCond((0, codegen_1._)`!(${data2} % 1) && !isNaN(${data2})`);
+          cond = numCond((0, codegen_1._)`!(${data} % 1) && !isNaN(${data})`);
           break;
         case "number":
           cond = numCond();
           break;
         default:
-          return (0, codegen_1._)`typeof ${data2} ${EQ} ${dataType}`;
+          return (0, codegen_1._)`typeof ${data} ${EQ} ${dataType}`;
       }
       return correct === DataType.Correct ? cond : (0, codegen_1.not)(cond);
       function numCond(_cond = codegen_1.nil) {
-        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data2} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data2})` : codegen_1.nil);
+        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data})` : codegen_1.nil);
       }
     }
     exports.checkDataType = checkDataType;
-    function checkDataTypes(dataTypes, data2, strictNums, correct) {
+    function checkDataTypes(dataTypes, data, strictNums, correct) {
       if (dataTypes.length === 1) {
-        return checkDataType(dataTypes[0], data2, strictNums, correct);
+        return checkDataType(dataTypes[0], data, strictNums, correct);
       }
       let cond;
-      const types3 = (0, util_1.toHash)(dataTypes);
-      if (types3.array && types3.object) {
-        const notObj = (0, codegen_1._)`typeof ${data2} != "object"`;
-        cond = types3.null ? notObj : (0, codegen_1._)`!${data2} || ${notObj}`;
-        delete types3.null;
-        delete types3.array;
-        delete types3.object;
+      const types2 = (0, util_1.toHash)(dataTypes);
+      if (types2.array && types2.object) {
+        const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
+        cond = types2.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+        delete types2.null;
+        delete types2.array;
+        delete types2.object;
       } else {
         cond = codegen_1.nil;
       }
-      if (types3.number)
-        delete types3.integer;
-      for (const t in types3)
-        cond = (0, codegen_1.and)(cond, checkDataType(t, data2, strictNums, correct));
+      if (types2.number)
+        delete types2.integer;
+      for (const t in types2)
+        cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
       return cond;
     }
     exports.checkDataTypes = checkDataTypes;
@@ -23207,12 +23207,12 @@ var require_dataType = __commonJS({
     }
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
-      const { gen, data: data2, schema: schema2 } = it;
+      const { gen, data, schema: schema2 } = it;
       const schemaCode = (0, util_1.schemaRefOrVal)(it, schema2, "type");
       return {
         gen,
         keyword: "type",
-        data: data2,
+        data,
         schema: schema2.type,
         schemaCode,
         schemaValue: schemaCode,
@@ -23244,10 +23244,10 @@ var require_defaults = __commonJS({
     }
     exports.assignDefaults = assignDefaults;
     function assignDefault(it, prop, defaultValue) {
-      const { gen, compositeRule, data: data2, opts } = it;
+      const { gen, compositeRule, data, opts } = it;
       if (defaultValue === void 0)
         return;
-      const childData = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(prop)}`;
+      const childData = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(prop)}`;
       if (compositeRule) {
         (0, util_1.checkStrictMode)(it, `default is ignored for: ${childData}`);
         return;
@@ -23272,15 +23272,15 @@ var require_code2 = __commonJS({
     var names_1 = require_names();
     var util_2 = require_util();
     function checkReportMissingProp(cxt, prop) {
-      const { gen, data: data2, it } = cxt;
-      gen.if(noPropertyInData(gen, data2, prop, it.opts.ownProperties), () => {
+      const { gen, data, it } = cxt;
+      gen.if(noPropertyInData(gen, data, prop, it.opts.ownProperties), () => {
         cxt.setParams({ missingProperty: (0, codegen_1._)`${prop}` }, true);
         cxt.error();
       });
     }
     exports.checkReportMissingProp = checkReportMissingProp;
-    function checkMissingProp({ gen, data: data2, it: { opts } }, properties, missing) {
-      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data2, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
+    function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
+      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
@@ -23296,18 +23296,18 @@ var require_code2 = __commonJS({
       });
     }
     exports.hasPropFunc = hasPropFunc;
-    function isOwnProperty(gen, data2, property) {
-      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data2}, ${property})`;
+    function isOwnProperty(gen, data, property) {
+      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data}, ${property})`;
     }
     exports.isOwnProperty = isOwnProperty;
-    function propertyInData(gen, data2, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} !== undefined`;
-      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data2, property)}` : cond;
+    function propertyInData(gen, data, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} !== undefined`;
+      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data, property)}` : cond;
     }
     exports.propertyInData = propertyInData;
-    function noPropertyInData(gen, data2, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} === undefined`;
-      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data2, property))) : cond;
+    function noPropertyInData(gen, data, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} === undefined`;
+      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data, property))) : cond;
     }
     exports.noPropertyInData = noPropertyInData;
     function allSchemaProperties(schemaMap) {
@@ -23318,8 +23318,8 @@ var require_code2 = __commonJS({
       return allSchemaProperties(schemaMap).filter((p) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p]));
     }
     exports.schemaProperties = schemaProperties;
-    function callValidateCode({ schemaCode, data: data2, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
-      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data2}, ${topSchemaRef}${schemaPath}` : data2;
+    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
+      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
       const valCxt = [
         [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
         [names_1.default.parentData, it.parentData],
@@ -23345,7 +23345,7 @@ var require_code2 = __commonJS({
     }
     exports.usePattern = usePattern;
     function validateArray(cxt) {
-      const { gen, data: data2, keyword, it } = cxt;
+      const { gen, data, keyword, it } = cxt;
       const valid = gen.name("valid");
       if (it.allErrors) {
         const validArr = gen.let("valid", true);
@@ -23356,7 +23356,7 @@ var require_code2 = __commonJS({
       validateItems(() => gen.break());
       return valid;
       function validateItems(notValid) {
-        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
         gen.forRange("i", 0, len, (i) => {
           cxt.subschema({
             keyword,
@@ -23466,8 +23466,8 @@ var require_keyword = __commonJS({
     }
     exports.funcKeywordCode = funcKeywordCode;
     function modifyData(cxt) {
-      const { gen, data: data2, it } = cxt;
-      gen.if(it.parentData, () => gen.assign(data2, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
+      const { gen, data, it } = cxt;
+      gen.if(it.parentData, () => gen.assign(data, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
     }
     function addErrs(cxt, errs) {
       const { gen } = cxt;
@@ -23550,8 +23550,8 @@ var require_subschema = __commonJS({
       throw new Error('either "keyword" or "schema" must be passed');
     }
     exports.getSubschema = getSubschema;
-    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data: data2, dataTypes, propertyName }) {
-      if (data2 !== void 0 && dataProp !== void 0) {
+    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
+      if (data !== void 0 && dataProp !== void 0) {
         throw new Error('both "data" and "dataProp" passed, only one allowed');
       }
       const { gen } = it;
@@ -23563,8 +23563,8 @@ var require_subschema = __commonJS({
         subschema.parentDataProperty = (0, codegen_1._)`${dataProp}`;
         subschema.dataPathArr = [...dataPathArr, subschema.parentDataProperty];
       }
-      if (data2 !== void 0) {
-        const nextData = data2 instanceof codegen_1.Name ? data2 : gen.let("data", data2, true);
+      if (data !== void 0) {
+        const nextData = data instanceof codegen_1.Name ? data : gen.let("data", data, true);
         dataContextProps(nextData);
         if (propertyName !== void 0)
           subschema.propertyName = propertyName;
@@ -23832,26 +23832,26 @@ var require_resolve = __commonJS({
         addAnchor.call(this, sch.$anchor);
         addAnchor.call(this, sch.$dynamicAnchor);
         baseIds[jsonPtr] = innerBaseId;
-        function addRef(ref2) {
+        function addRef(ref) {
           const _resolve = this.opts.uriResolver.resolve;
-          ref2 = normalizeId(innerBaseId ? _resolve(innerBaseId, ref2) : ref2);
-          if (schemaRefs.has(ref2))
-            throw ambiguos(ref2);
-          schemaRefs.add(ref2);
-          let schOrRef = this.refs[ref2];
+          ref = normalizeId(innerBaseId ? _resolve(innerBaseId, ref) : ref);
+          if (schemaRefs.has(ref))
+            throw ambiguos(ref);
+          schemaRefs.add(ref);
+          let schOrRef = this.refs[ref];
           if (typeof schOrRef == "string")
             schOrRef = this.refs[schOrRef];
           if (typeof schOrRef == "object") {
-            checkAmbiguosRef(sch, schOrRef.schema, ref2);
-          } else if (ref2 !== normalizeId(fullPath)) {
-            if (ref2[0] === "#") {
-              checkAmbiguosRef(sch, localRefs[ref2], ref2);
-              localRefs[ref2] = sch;
+            checkAmbiguosRef(sch, schOrRef.schema, ref);
+          } else if (ref !== normalizeId(fullPath)) {
+            if (ref[0] === "#") {
+              checkAmbiguosRef(sch, localRefs[ref], ref);
+              localRefs[ref] = sch;
             } else {
-              this.refs[ref2] = fullPath;
+              this.refs[ref] = fullPath;
             }
           }
-          return ref2;
+          return ref;
         }
         function addAnchor(anchor) {
           if (typeof anchor == "string") {
@@ -23862,12 +23862,12 @@ var require_resolve = __commonJS({
         }
       });
       return localRefs;
-      function checkAmbiguosRef(sch1, sch2, ref2) {
+      function checkAmbiguosRef(sch1, sch2, ref) {
         if (sch2 !== void 0 && !equal(sch1, sch2))
-          throw ambiguos(ref2);
+          throw ambiguos(ref);
       }
-      function ambiguos(ref2) {
-        return new Error(`reference "${ref2}" resolves to more than one schema`);
+      function ambiguos(ref) {
+        return new Error(`reference "${ref}" resolves to more than one schema`);
       }
     }
     exports.getSchemaRefs = getSchemaRefs;
@@ -23997,9 +23997,9 @@ var require_validate = __commonJS({
     function typeAndKeywords(it, errsCount) {
       if (it.opts.jtd)
         return schemaKeywords(it, [], false, errsCount);
-      const types3 = (0, dataType_1.getSchemaTypes)(it.schema);
-      const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types3);
-      schemaKeywords(it, types3, !checkedTypes, errsCount);
+      const types2 = (0, dataType_1.getSchemaTypes)(it.schema);
+      const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types2);
+      schemaKeywords(it, types2, !checkedTypes, errsCount);
     }
     function checkRefsAndKeywords(it) {
       const { schema: schema2, errSchemaPath, opts, self: self2 } = it;
@@ -24049,15 +24049,15 @@ var require_validate = __commonJS({
       if (items instanceof codegen_1.Name)
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
-    function schemaKeywords(it, types3, typeErrors, errsCount) {
-      const { gen, schema: schema2, data: data2, allErrors, opts, self: self2 } = it;
+    function schemaKeywords(it, types2, typeErrors, errsCount) {
+      const { gen, schema: schema2, data, allErrors, opts, self: self2 } = it;
       const { RULES } = self2;
       if (schema2.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema2, RULES))) {
         gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
         return;
       }
       if (!opts.jtd)
-        checkStrictTypes(it, types3);
+        checkStrictTypes(it, types2);
       gen.block(() => {
         for (const group of RULES.rules)
           groupKeywords(group);
@@ -24067,9 +24067,9 @@ var require_validate = __commonJS({
         if (!(0, applicability_1.shouldUseGroup)(schema2, group))
           return;
         if (group.type) {
-          gen.if((0, dataType_2.checkDataType)(group.type, data2, opts.strictNumbers));
+          gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
           iterateKeywords(it, group);
-          if (types3.length === 1 && types3[0] === group.type && typeErrors) {
+          if (types2.length === 1 && types2[0] === group.type && typeErrors) {
             gen.else();
             (0, dataType_2.reportTypeError)(it);
           }
@@ -24093,27 +24093,27 @@ var require_validate = __commonJS({
         }
       });
     }
-    function checkStrictTypes(it, types3) {
+    function checkStrictTypes(it, types2) {
       if (it.schemaEnv.meta || !it.opts.strictTypes)
         return;
-      checkContextTypes(it, types3);
+      checkContextTypes(it, types2);
       if (!it.opts.allowUnionTypes)
-        checkMultipleTypes(it, types3);
+        checkMultipleTypes(it, types2);
       checkKeywordTypes(it, it.dataTypes);
     }
-    function checkContextTypes(it, types3) {
-      if (!types3.length)
+    function checkContextTypes(it, types2) {
+      if (!types2.length)
         return;
       if (!it.dataTypes.length) {
-        it.dataTypes = types3;
+        it.dataTypes = types2;
         return;
       }
-      types3.forEach((t) => {
+      types2.forEach((t) => {
         if (!includesType(it.dataTypes, t)) {
           strictTypesError(it, `type "${t}" not allowed by context "${it.dataTypes.join(",")}"`);
         }
       });
-      narrowSchemaTypes(it, types3);
+      narrowSchemaTypes(it, types2);
     }
     function checkMultipleTypes(it, ts) {
       if (ts.length > 1 && !(ts.length === 2 && ts.includes("null"))) {
@@ -24340,20 +24340,20 @@ var require_validate = __commonJS({
     var RELATIVE_JSON_POINTER = /^([0-9]+)(#|\/(?:[^~]|~0|~1)*)?$/;
     function getData($data, { dataLevel, dataNames, dataPathArr }) {
       let jsonPointer;
-      let data2;
+      let data;
       if ($data === "")
         return names_1.default.rootData;
       if ($data[0] === "/") {
         if (!JSON_POINTER.test($data))
           throw new Error(`Invalid JSON-pointer: ${$data}`);
         jsonPointer = $data;
-        data2 = names_1.default.rootData;
+        data = names_1.default.rootData;
       } else {
-        const matches = RELATIVE_JSON_POINTER.exec($data);
-        if (!matches)
+        const matches2 = RELATIVE_JSON_POINTER.exec($data);
+        if (!matches2)
           throw new Error(`Invalid JSON-pointer: ${$data}`);
-        const up = +matches[1];
-        jsonPointer = matches[2];
+        const up = +matches2[1];
+        jsonPointer = matches2[2];
         if (jsonPointer === "#") {
           if (up >= dataLevel)
             throw new Error(errorMsg("property/index", up));
@@ -24361,16 +24361,16 @@ var require_validate = __commonJS({
         }
         if (up > dataLevel)
           throw new Error(errorMsg("data", up));
-        data2 = dataNames[dataLevel - up];
+        data = dataNames[dataLevel - up];
         if (!jsonPointer)
-          return data2;
+          return data;
       }
-      let expr = data2;
+      let expr = data;
       const segments = jsonPointer.split("/");
       for (const segment of segments) {
         if (segment) {
-          data2 = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
-          expr = (0, codegen_1._)`${expr} && ${data2}`;
+          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
+          expr = (0, codegen_1._)`${expr} && ${data}`;
         }
       }
       return expr;
@@ -24405,9 +24405,9 @@ var require_ref_error = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve();
     var MissingRefError = class extends Error {
-      constructor(resolver, baseId, ref2, msg) {
-        super(msg || `can't resolve reference ${ref2} from id ${baseId}`);
-        this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref2);
+      constructor(resolver, baseId, ref, msg) {
+        super(msg || `can't resolve reference ${ref} from id ${baseId}`);
+        this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref);
         this.missingSchema = (0, resolve_1.normalizeId)((0, resolve_1.getFullPath)(resolver, this.missingRef));
       }
     };
@@ -24533,22 +24533,22 @@ var require_compile = __commonJS({
       }
     }
     exports.compileSchema = compileSchema;
-    function resolveRef(root, baseId, ref2) {
+    function resolveRef(root, baseId, ref) {
       var _a;
-      ref2 = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref2);
-      const schOrFunc = root.refs[ref2];
+      ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
+      const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref2);
+      let _sch = resolve3.call(this, root, ref);
       if (_sch === void 0) {
-        const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref2];
+        const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
         if (schema2)
           _sch = new SchemaEnv({ schema: schema2, schemaId, root, baseId });
       }
       if (_sch === void 0)
         return;
-      return root.refs[ref2] = inlineOrCompile.call(this, _sch);
+      return root.refs[ref] = inlineOrCompile.call(this, _sch);
     }
     exports.resolveRef = resolveRef;
     function inlineOrCompile(sch) {
@@ -24566,14 +24566,14 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref2) {
+    function resolve3(root, ref) {
       let sch;
-      while (typeof (sch = this.refs[ref2]) == "string")
-        ref2 = sch;
-      return sch || this.schemas[ref2] || resolveSchema.call(this, root, ref2);
+      while (typeof (sch = this.refs[ref]) == "string")
+        ref = sch;
+      return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
     }
-    function resolveSchema(root, ref2) {
-      const p = this.opts.uriResolver.parse(ref2);
+    function resolveSchema(root, ref) {
+      const p = this.opts.uriResolver.parse(ref);
       const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
       let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root.baseId, void 0);
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
@@ -24591,7 +24591,7 @@ var require_compile = __commonJS({
         return;
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
-      if (id === (0, resolve_1.normalizeId)(ref2)) {
+      if (id === (0, resolve_1.normalizeId)(ref)) {
         const { schema: schema2 } = schOrRef;
         const { schemaId } = this.opts;
         const schId = schema2[schemaId];
@@ -24994,11 +24994,11 @@ var require_schemes = __commonJS({
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
-      const matches = urnComponent.path.match(URN_REG);
-      if (matches) {
+      const matches2 = urnComponent.path.match(URN_REG);
+      if (matches2) {
         const scheme = options.scheme || urnComponent.scheme || "urn";
-        urnComponent.nid = matches[1].toLowerCase();
-        urnComponent.nss = matches[2];
+        urnComponent.nid = matches2[1].toLowerCase();
+        urnComponent.nss = matches2[2];
         const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
@@ -25059,7 +25059,7 @@ var require_schemes = __commonJS({
         serialize: httpSerialize
       }
     );
-    var ws = (
+    var ws2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "ws",
@@ -25072,9 +25072,9 @@ var require_schemes = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "wss",
-        domainHost: ws.domainHost,
-        parse: ws.parse,
-        serialize: ws.serialize
+        domainHost: ws2.domainHost,
+        parse: ws2.parse,
+        serialize: ws2.serialize
       }
     );
     var urn = (
@@ -25100,7 +25100,7 @@ var require_schemes = __commonJS({
       {
         http: http3,
         https: https2,
-        ws,
+        ws: ws2,
         wss,
         urn,
         "urn:uuid": urnuuid
@@ -25134,24 +25134,24 @@ var require_fast_uri = __commonJS({
     function normalize(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
-        serialize(parse4(uri, options), options);
+        serialize(parse(uri, options), options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse4(serialize(uri, options), options);
+        parse(serialize(uri, options), options);
       }
       return uri;
     }
     function resolve3(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-      const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
+      const resolved = resolveComponent(parse(baseURI, schemelessOptions), parse(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse4(serialize(base, options), options);
-        relative = parse4(serialize(relative, options), options);
+        base = parse(serialize(base, options), options);
+        relative = parse(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -25203,13 +25203,13 @@ var require_fast_uri = __commonJS({
     function equal(uriA, uriB, options) {
       if (typeof uriA === "string") {
         uriA = unescape(uriA);
-        uriA = serialize(normalizeComponentEncoding(parse4(uriA, options), true), { ...options, skipEscape: true });
+        uriA = serialize(normalizeComponentEncoding(parse(uriA, options), true), { ...options, skipEscape: true });
       } else if (typeof uriA === "object") {
         uriA = serialize(normalizeComponentEncoding(uriA, true), { ...options, skipEscape: true });
       }
       if (typeof uriB === "string") {
         uriB = unescape(uriB);
-        uriB = serialize(normalizeComponentEncoding(parse4(uriB, options), true), { ...options, skipEscape: true });
+        uriB = serialize(normalizeComponentEncoding(parse(uriB, options), true), { ...options, skipEscape: true });
       } else if (typeof uriB === "object") {
         uriB = serialize(normalizeComponentEncoding(uriB, true), { ...options, skipEscape: true });
       }
@@ -25278,7 +25278,7 @@ var require_fast_uri = __commonJS({
       return uriTokens.join("");
     }
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
-    function parse4(uri, opts) {
+    function parse(uri, opts) {
       const options = Object.assign({}, opts);
       const parsed = {
         scheme: void 0,
@@ -25297,17 +25297,17 @@ var require_fast_uri = __commonJS({
           uri = "//" + uri;
         }
       }
-      const matches = uri.match(URI_PARSE);
-      if (matches) {
-        parsed.scheme = matches[1];
-        parsed.userinfo = matches[3];
-        parsed.host = matches[4];
-        parsed.port = parseInt(matches[5], 10);
-        parsed.path = matches[6] || "";
-        parsed.query = matches[7];
-        parsed.fragment = matches[8];
+      const matches2 = uri.match(URI_PARSE);
+      if (matches2) {
+        parsed.scheme = matches2[1];
+        parsed.userinfo = matches2[3];
+        parsed.host = matches2[4];
+        parsed.port = parseInt(matches2[5], 10);
+        parsed.path = matches2[6] || "";
+        parsed.query = matches2[7];
+        parsed.fragment = matches2[8];
         if (isNaN(parsed.port)) {
-          parsed.port = matches[5];
+          parsed.port = matches2[5];
         }
         if (parsed.host) {
           const ipv4result = isIPv4(parsed.host);
@@ -25372,7 +25372,7 @@ var require_fast_uri = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse4
+      parse
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -25546,7 +25546,7 @@ var require_core = __commonJS({
         const { meta, schemaId } = this.opts;
         return this.opts.defaultMeta = typeof meta == "object" ? meta[schemaId] || meta : void 0;
       }
-      validate(schemaKeyRef, data2) {
+      validate(schemaKeyRef, data) {
         let v;
         if (typeof schemaKeyRef == "string") {
           v = this.getSchema(schemaKeyRef);
@@ -25555,7 +25555,7 @@ var require_core = __commonJS({
         } else {
           v = this.compile(schemaKeyRef);
         }
-        const valid = v(data2);
+        const valid = v(data);
         if (!("$async" in v))
           this.errors = v.errors;
         return valid;
@@ -25591,26 +25591,26 @@ var require_core = __commonJS({
             return _compileAsync.call(this, sch);
           }
         }
-        function checkLoaded({ missingSchema: ref2, missingRef }) {
-          if (this.refs[ref2]) {
-            throw new Error(`AnySchema ${ref2} is loaded but ${missingRef} cannot be resolved`);
+        function checkLoaded({ missingSchema: ref, missingRef }) {
+          if (this.refs[ref]) {
+            throw new Error(`AnySchema ${ref} is loaded but ${missingRef} cannot be resolved`);
           }
         }
-        async function loadMissingSchema(ref2) {
-          const _schema = await _loadSchema.call(this, ref2);
-          if (!this.refs[ref2])
+        async function loadMissingSchema(ref) {
+          const _schema = await _loadSchema.call(this, ref);
+          if (!this.refs[ref])
             await loadMetaSchema.call(this, _schema.$schema);
-          if (!this.refs[ref2])
-            this.addSchema(_schema, ref2, meta);
+          if (!this.refs[ref])
+            this.addSchema(_schema, ref, meta);
         }
-        async function _loadSchema(ref2) {
-          const p = this._loading[ref2];
+        async function _loadSchema(ref) {
+          const p = this._loading[ref];
           if (p)
             return p;
           try {
-            return await (this._loading[ref2] = loadSchema(ref2));
+            return await (this._loading[ref] = loadSchema(ref));
           } finally {
-            delete this._loading[ref2];
+            delete this._loading[ref];
           }
         }
       }
@@ -25790,25 +25790,25 @@ var require_core = __commonJS({
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
           const segments = jsonPointer.split("/").slice(1);
-          let keywords2 = metaSchema;
+          let keywords = metaSchema;
           for (const seg of segments)
-            keywords2 = keywords2[seg];
+            keywords = keywords[seg];
           for (const key in rules) {
             const rule = rules[key];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema2 = keywords2[key];
+            const schema2 = keywords[key];
             if ($data && schema2)
-              keywords2[key] = schemaOrData(schema2);
+              keywords[key] = schemaOrData(schema2);
           }
         }
         return metaSchema;
       }
-      _removeAllSchemas(schemas, regex) {
+      _removeAllSchemas(schemas, regex2) {
         for (const keyRef in schemas) {
           const sch = schemas[keyRef];
-          if (!regex || regex.test(keyRef)) {
+          if (!regex2 || regex2.test(keyRef)) {
             if (typeof sch == "string") {
               delete schemas[keyRef];
             } else if (sch && !sch.meta) {
@@ -26184,8 +26184,8 @@ var require_limitNumber = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
-        cxt.fail$data((0, codegen_1._)`${data2} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data2})`);
+        const { keyword, data, schemaCode } = cxt;
+        cxt.fail$data((0, codegen_1._)`${data} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data})`);
       }
     };
     exports.default = def;
@@ -26209,11 +26209,11 @@ var require_multipleOf = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, schemaCode, it } = cxt;
+        const { gen, data, schemaCode, it } = cxt;
         const prec = it.opts.multipleOfPrecision;
         const res = gen.let("res");
         const invalid = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
-        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data2}/${schemaCode}, ${invalid}))`);
+        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid}))`);
       }
     };
     exports.default = def;
@@ -26268,9 +26268,9 @@ var require_limitLength = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode, it } = cxt;
+        const { keyword, data, schemaCode, it } = cxt;
         const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        const len = it.opts.unicode === false ? (0, codegen_1._)`${data2}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data2})`;
+        const len = it.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
         cxt.fail$data((0, codegen_1._)`${len} ${op} ${schemaCode}`);
       }
     };
@@ -26296,10 +26296,10 @@ var require_pattern = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { data, $data, schema: schema2, schemaCode, it } = cxt;
         const u = it.opts.unicodeRegExp ? "u" : "";
         const regExp = $data ? (0, codegen_1._)`(new RegExp(${schemaCode}, ${u}))` : (0, code_1.usePattern)(cxt, schema2);
-        cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data2})`);
+        cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data})`);
       }
     };
     exports.default = def;
@@ -26326,9 +26326,9 @@ var require_limitProperties = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
+        const { keyword, data, schemaCode } = cxt;
         const op = keyword === "maxProperties" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`Object.keys(${data2}).length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`Object.keys(${data}).length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -26354,7 +26354,7 @@ var require_required = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, schemaCode, data: data2, $data, it } = cxt;
+        const { gen, schema: schema2, schemaCode, data, $data, it } = cxt;
         const { opts } = it;
         if (!$data && schema2.length === 0)
           return;
@@ -26398,13 +26398,13 @@ var require_required = __commonJS({
         function loopAllRequired() {
           gen.forOf("prop", schemaCode, (prop) => {
             cxt.setParams({ missingProperty: prop });
-            gen.if((0, code_1.noPropertyInData)(gen, data2, prop, opts.ownProperties), () => cxt.error());
+            gen.if((0, code_1.noPropertyInData)(gen, data, prop, opts.ownProperties), () => cxt.error());
           });
         }
         function loopUntilMissing(missing, valid) {
           cxt.setParams({ missingProperty: missing });
           gen.forOf(missing, schemaCode, () => {
-            gen.assign(valid, (0, code_1.propertyInData)(gen, data2, missing, opts.ownProperties));
+            gen.assign(valid, (0, code_1.propertyInData)(gen, data, missing, opts.ownProperties));
             gen.if((0, codegen_1.not)(valid), () => {
               cxt.error();
               gen.break();
@@ -26437,9 +26437,9 @@ var require_limitItems = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
+        const { keyword, data, schemaCode } = cxt;
         const op = keyword === "maxItems" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`${data2}.length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`${data}.length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -26477,7 +26477,7 @@ var require_uniqueItems = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schema: schema2, parentSchema, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, parentSchema, schemaCode, it } = cxt;
         if (!$data && !schema2)
           return;
         const valid = gen.let("valid");
@@ -26485,7 +26485,7 @@ var require_uniqueItems = __commonJS({
         cxt.block$data(valid, validateUniqueItems, (0, codegen_1._)`${schemaCode} === false`);
         cxt.ok(valid);
         function validateUniqueItems() {
-          const i = gen.let("i", (0, codegen_1._)`${data2}.length`);
+          const i = gen.let("i", (0, codegen_1._)`${data}.length`);
           const j = gen.let("j");
           cxt.setParams({ i, j });
           gen.assign(valid, true);
@@ -26499,7 +26499,7 @@ var require_uniqueItems = __commonJS({
           const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it.opts.strictNumbers, dataType_1.DataType.Wrong);
           const indices = gen.const("indices", (0, codegen_1._)`{}`);
           gen.for((0, codegen_1._)`;${i}--;`, () => {
-            gen.let(item, (0, codegen_1._)`${data2}[${i}]`);
+            gen.let(item, (0, codegen_1._)`${data}[${i}]`);
             gen.if(wrongType, (0, codegen_1._)`continue`);
             if (itemTypes.length > 1)
               gen.if((0, codegen_1._)`typeof ${item} == "string"`, (0, codegen_1._)`${item} += "_"`);
@@ -26513,7 +26513,7 @@ var require_uniqueItems = __commonJS({
         function loopN2(i, j) {
           const eql = (0, util_1.useFunc)(gen, equal_1.default);
           const outer = gen.name("outer");
-          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data2}[${i}], ${data2}[${j}])`, () => {
+          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data}[${i}], ${data}[${j}])`, () => {
             cxt.error();
             gen.assign(valid, false).break(outer);
           })));
@@ -26541,11 +26541,11 @@ var require_const = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schemaCode, schema: schema2 } = cxt;
+        const { gen, data, $data, schemaCode, schema: schema2 } = cxt;
         if ($data || schema2 && typeof schema2 == "object") {
-          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data2}, ${schemaCode})`);
+          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data}, ${schemaCode})`);
         } else {
-          cxt.fail((0, codegen_1._)`${schema2} !== ${data2}`);
+          cxt.fail((0, codegen_1._)`${schema2} !== ${data}`);
         }
       }
     };
@@ -26571,7 +26571,7 @@ var require_enum = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         if (!$data && schema2.length === 0)
           throw new Error("enum must have non-empty array");
         const useLoop = schema2.length >= it.opts.loopEnum;
@@ -26590,11 +26590,11 @@ var require_enum = __commonJS({
         cxt.pass(valid);
         function loopEnum() {
           gen.assign(valid, false);
-          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data2}, ${v})`, () => gen.assign(valid, true).break()));
+          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid, true).break()));
         }
         function equalCode(vSchema, i) {
           const sch = schema2[i];
-          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data2}, ${vSchema}[${i}])` : (0, codegen_1._)`${data2} === ${sch}`;
+          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
         }
       }
     };
@@ -26669,9 +26669,9 @@ var require_additionalItems = __commonJS({
       }
     };
     function validateAdditionalItems(cxt, items) {
-      const { gen, schema: schema2, data: data2, keyword, it } = cxt;
+      const { gen, schema: schema2, data, keyword, it } = cxt;
       it.items = true;
-      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       if (schema2 === false) {
         cxt.setParams({ len: items.length });
         cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
@@ -26718,13 +26718,13 @@ var require_items = __commonJS({
       }
     };
     function validateTuple(cxt, extraItems, schArr = cxt.schema) {
-      const { gen, parentSchema, data: data2, keyword, it } = cxt;
+      const { gen, parentSchema, data, keyword, it } = cxt;
       checkStrictTuple(parentSchema);
       if (it.opts.unevaluated && schArr.length && it.items !== true) {
         it.items = util_1.mergeEvaluated.items(gen, schArr.length, it.items);
       }
       const valid = gen.name("valid");
-      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       schArr.forEach((sch, i) => {
         if ((0, util_1.alwaysValidSchema)(it, sch))
           return;
@@ -26821,7 +26821,7 @@ var require_contains = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         let min;
         let max;
         const { minContains, maxContains } = parentSchema;
@@ -26831,7 +26831,7 @@ var require_contains = __commonJS({
         } else {
           min = 1;
         }
-        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
         cxt.setParams({ min, max });
         if (max === void 0 && min === 0) {
           (0, util_1.checkStrictMode)(it, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
@@ -26856,7 +26856,7 @@ var require_contains = __commonJS({
         } else if (min === 0) {
           gen.let(valid, true);
           if (max !== void 0)
-            gen.if((0, codegen_1._)`${data2}.length > 0`, validateItemsWithCount);
+            gen.if((0, codegen_1._)`${data}.length > 0`, validateItemsWithCount);
         } else {
           gen.let(valid, false);
           validateItemsWithCount();
@@ -26939,7 +26939,7 @@ var require_dependencies = __commonJS({
       return [propertyDeps, schemaDeps];
     }
     function validatePropertyDeps(cxt, propertyDeps = cxt.schema) {
-      const { gen, data: data2, it } = cxt;
+      const { gen, data, it } = cxt;
       if (Object.keys(propertyDeps).length === 0)
         return;
       const missing = gen.let("missing");
@@ -26947,7 +26947,7 @@ var require_dependencies = __commonJS({
         const deps = propertyDeps[prop];
         if (deps.length === 0)
           continue;
-        const hasProperty = (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties);
+        const hasProperty = (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties);
         cxt.setParams({
           property: prop,
           depsCount: deps.length,
@@ -26968,13 +26968,13 @@ var require_dependencies = __commonJS({
     }
     exports.validatePropertyDeps = validatePropertyDeps;
     function validateSchemaDeps(cxt, schemaDeps = cxt.schema) {
-      const { gen, data: data2, keyword, it } = cxt;
+      const { gen, data, keyword, it } = cxt;
       const valid = gen.name("valid");
       for (const prop in schemaDeps) {
         if ((0, util_1.alwaysValidSchema)(it, schemaDeps[prop]))
           continue;
         gen.if(
-          (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties),
+          (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties),
           () => {
             const schCxt = cxt.subschema({ keyword, schemaProp: prop }, valid);
             cxt.mergeValidEvaluated(schCxt, valid);
@@ -27007,11 +27007,11 @@ var require_propertyNames = __commonJS({
       schemaType: ["object", "boolean"],
       error,
       code(cxt) {
-        const { gen, schema: schema2, data: data2, it } = cxt;
+        const { gen, schema: schema2, data, it } = cxt;
         if ((0, util_1.alwaysValidSchema)(it, schema2))
           return;
         const valid = gen.name("valid");
-        gen.forIn("key", data2, (key) => {
+        gen.forIn("key", data, (key) => {
           cxt.setParams({ propertyName: key });
           cxt.subschema({
             keyword: "propertyNames",
@@ -27054,7 +27054,7 @@ var require_additionalProperties = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, errsCount, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, errsCount, it } = cxt;
         if (!errsCount)
           throw new Error("ajv implementation error");
         const { allErrors, opts } = it;
@@ -27066,7 +27066,7 @@ var require_additionalProperties = __commonJS({
         checkAdditionalProperties();
         cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
         function checkAdditionalProperties() {
-          gen.forIn("key", data2, (key) => {
+          gen.forIn("key", data, (key) => {
             if (!props.length && !patProps.length)
               additionalPropertyCode(key);
             else
@@ -27089,7 +27089,7 @@ var require_additionalProperties = __commonJS({
           return (0, codegen_1.not)(definedProp);
         }
         function deleteAdditional(key) {
-          gen.code((0, codegen_1._)`delete ${data2}[${key}]`);
+          gen.code((0, codegen_1._)`delete ${data}[${key}]`);
         }
         function additionalPropertyCode(key) {
           if (opts.removeAdditional === "all" || opts.removeAdditional && schema2 === false) {
@@ -27153,7 +27153,7 @@ var require_properties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         if (it.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) {
           additionalProperties_1.default.code(new validate_1.KeywordCxt(it, additionalProperties_1.default, "additionalProperties"));
         }
@@ -27172,7 +27172,7 @@ var require_properties = __commonJS({
           if (hasDefault(prop)) {
             applyPropertySchema(prop);
           } else {
-            gen.if((0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties));
+            gen.if((0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties));
             applyPropertySchema(prop);
             if (!it.allErrors)
               gen.else().var(valid, true);
@@ -27211,7 +27211,7 @@ var require_patternProperties = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema2, data: data2, parentSchema, it } = cxt;
+        const { gen, schema: schema2, data, parentSchema, it } = cxt;
         const { opts } = it;
         const patterns = (0, code_1.allSchemaProperties)(schema2);
         const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema2[p]));
@@ -27246,7 +27246,7 @@ var require_patternProperties = __commonJS({
           }
         }
         function validateProperties(pat) {
-          gen.forIn("key", data2, (key) => {
+          gen.forIn("key", data, (key) => {
             gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key})`, () => {
               const alwaysValid = alwaysValidPatterns.includes(pat);
               if (!alwaysValid) {
@@ -27556,7 +27556,7 @@ var require_format = __commonJS({
       $data: true,
       error,
       code(cxt, ruleType) {
-        const { gen, data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         const { opts, errSchemaPath, schemaEnv, self: self2 } = it;
         if (!opts.validateFormats)
           return;
@@ -27580,8 +27580,8 @@ var require_format = __commonJS({
             return (0, codegen_1._)`${schemaCode} && !${format}`;
           }
           function invalidFmt() {
-            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format}(${data2}) : ${format}(${data2}))` : (0, codegen_1._)`${format}(${data2})`;
-            const validData = (0, codegen_1._)`(typeof ${format} == "function" ? ${callFormat} : ${format}.test(${data2}))`;
+            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format}(${data}) : ${format}(${data}))` : (0, codegen_1._)`${format}(${data})`;
+            const validData = (0, codegen_1._)`(typeof ${format} == "function" ? ${callFormat} : ${format}.test(${data}))`;
             return (0, codegen_1._)`${format} && ${format} !== true && ${fType} === ${ruleType} && !${validData}`;
           }
         }
@@ -27618,9 +27618,9 @@ var require_format = __commonJS({
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
               if (!schemaEnv.$async)
                 throw new Error("async format in sync schema");
-              return (0, codegen_1._)`await ${fmtRef}(${data2})`;
+              return (0, codegen_1._)`await ${fmtRef}(${data})`;
             }
-            return typeof format == "function" ? (0, codegen_1._)`${fmtRef}(${data2})` : (0, codegen_1._)`${fmtRef}.test(${data2})`;
+            return typeof format == "function" ? (0, codegen_1._)`${fmtRef}(${data})` : (0, codegen_1._)`${fmtRef}.test(${data})`;
           }
         }
       }
@@ -27719,7 +27719,7 @@ var require_discriminator = __commonJS({
       schemaType: "object",
       error,
       code(cxt) {
-        const { gen, data: data2, schema: schema2, parentSchema, it } = cxt;
+        const { gen, data, schema: schema2, parentSchema, it } = cxt;
         const { oneOf } = parentSchema;
         if (!it.opts.discriminator) {
           throw new Error("discriminator: requires discriminator option");
@@ -27732,7 +27732,7 @@ var require_discriminator = __commonJS({
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
         const valid = gen.let("valid", false);
-        const tag = gen.const("tag", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(tagName)}`);
+        const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
         gen.if((0, codegen_1._)`typeof ${tag} == "string"`, () => validateMapping(), () => cxt.error(false, { discrError: types_1.DiscrError.Tag, tag, tagName }));
         cxt.ok(valid);
         function validateMapping() {
@@ -27760,12 +27760,12 @@ var require_discriminator = __commonJS({
           for (let i = 0; i < oneOf.length; i++) {
             let sch = oneOf[i];
             if ((sch === null || sch === void 0 ? void 0 : sch.$ref) && !(0, util_1.schemaHasRulesButRef)(sch, it.self.RULES)) {
-              const ref2 = sch.$ref;
-              sch = compile_1.resolveRef.call(it.self, it.schemaEnv.root, it.baseId, ref2);
+              const ref = sch.$ref;
+              sch = compile_1.resolveRef.call(it.self, it.schemaEnv.root, it.baseId, ref);
               if (sch instanceof compile_1.SchemaEnv)
                 sch = sch.schema;
               if (sch === void 0)
-                throw new ref_error_1.default(it.opts.uriResolver, it.baseId, ref2);
+                throw new ref_error_1.default(it.opts.uriResolver, it.baseId, ref);
             }
             const propSch = (_a = sch === null || sch === void 0 ? void 0 : sch.properties) === null || _a === void 0 ? void 0 : _a[tagName];
             if (typeof propSch != "object") {
@@ -28062,7 +28062,7 @@ var require_formats = __commonJS({
       // optimized https://www.safaribooksonline.com/library/view/regular-expressions-cookbook/9780596802837/ch07s16.html
       ipv4: /^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$/,
       ipv6: /^((([0-9a-f]{1,4}:){7}([0-9a-f]{1,4}|:))|(([0-9a-f]{1,4}:){6}(:[0-9a-f]{1,4}|((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){5}(((:[0-9a-f]{1,4}){1,2})|:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3})|:))|(([0-9a-f]{1,4}:){4}(((:[0-9a-f]{1,4}){1,3})|((:[0-9a-f]{1,4})?:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){3}(((:[0-9a-f]{1,4}){1,4})|((:[0-9a-f]{1,4}){0,2}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){2}(((:[0-9a-f]{1,4}){1,5})|((:[0-9a-f]{1,4}){0,3}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(([0-9a-f]{1,4}:){1}(((:[0-9a-f]{1,4}){1,6})|((:[0-9a-f]{1,4}){0,4}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:))|(:(((:[0-9a-f]{1,4}){1,7})|((:[0-9a-f]{1,4}){0,5}:((25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)(\.(25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)){3}))|:)))$/i,
-      regex,
+      regex: regex2,
       // uuid: http://tools.ietf.org/html/rfc4122
       uuid: /^(?:urn:uuid:)?[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i,
       // JSON-pointer: https://tools.ietf.org/html/rfc6901
@@ -28109,12 +28109,12 @@ var require_formats = __commonJS({
     var DATE = /^(\d\d\d\d)-(\d\d)-(\d\d)$/;
     var DAYS = [0, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
     function date(str2) {
-      const matches = DATE.exec(str2);
-      if (!matches)
+      const matches2 = DATE.exec(str2);
+      if (!matches2)
         return false;
-      const year = +matches[1];
-      const month = +matches[2];
-      const day = +matches[3];
+      const year = +matches2[1];
+      const month = +matches2[2];
+      const day = +matches2[3];
       return month >= 1 && month <= 12 && day >= 1 && day <= (month === 2 && isLeapYear(year) ? 29 : DAYS[month]);
     }
     function compareDate(d1, d2) {
@@ -28129,16 +28129,16 @@ var require_formats = __commonJS({
     var TIME = /^(\d\d):(\d\d):(\d\d(?:\.\d+)?)(z|([+-])(\d\d)(?::?(\d\d))?)?$/i;
     function getTime(strictTimeZone) {
       return function time(str2) {
-        const matches = TIME.exec(str2);
-        if (!matches)
+        const matches2 = TIME.exec(str2);
+        if (!matches2)
           return false;
-        const hr = +matches[1];
-        const min = +matches[2];
-        const sec = +matches[3];
-        const tz = matches[4];
-        const tzSign = matches[5] === "-" ? -1 : 1;
-        const tzH = +(matches[6] || 0);
-        const tzM = +(matches[7] || 0);
+        const hr = +matches2[1];
+        const min = +matches2[2];
+        const sec = +matches2[3];
+        const tz = matches2[4];
+        const tzSign = matches2[5] === "-" ? -1 : 1;
+        const tzH = +(matches2[6] || 0);
+        const tzM = +(matches2[7] || 0);
         if (tzH > 23 || tzM > 59 || strictTimeZone && !tz)
           return false;
         if (hr <= 23 && min <= 59 && sec < 60)
@@ -28221,7 +28221,7 @@ var require_formats = __commonJS({
       return true;
     }
     var Z_ANCHOR = /[^\\]\\Z/;
-    function regex(str2) {
+    function regex2(str2) {
       if (Z_ANCHOR.test(str2))
         return false;
       try {
@@ -28260,7 +28260,7 @@ var require_limit = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, schemaCode, keyword, it } = cxt;
+        const { gen, data, schemaCode, keyword, it } = cxt;
         const { opts, self: self2 } = it;
         if (!opts.validateFormats)
           return;
@@ -28293,7 +28293,7 @@ var require_limit = __commonJS({
           cxt.fail$data(compareCode(fmt));
         }
         function compareCode(fmt) {
-          return (0, codegen_1._)`${fmt}.compare(${data2}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
+          return (0, codegen_1._)`${fmt}.compare(${data}, ${schemaCode}) ${KWDs[keyword].fail} 0`;
         }
       },
       dependencies: ["format"]
@@ -29012,22 +29012,22 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
             data: params.body
           });
         }
-        let data2 = response.data;
+        let data = response.data;
         if (params.pick && params.pick.length) {
           const proj = (o) => o && typeof o === "object" && !Array.isArray(o) ? Object.fromEntries(
             params.pick.filter((k) => k in o).map((k) => [k, o[k]])
           ) : o;
-          if (Array.isArray(data2)) {
-            data2 = data2.map(proj);
-          } else if (data2 && Array.isArray(data2.results)) {
-            data2 = { ...data2, results: data2.results.map(proj) };
-          } else if (data2 && Array.isArray(data2.items)) {
-            data2 = { ...data2, items: data2.items.map(proj) };
+          if (Array.isArray(data)) {
+            data = data.map(proj);
+          } else if (data && Array.isArray(data.results)) {
+            data = { ...data, results: data.results.map(proj) };
+          } else if (data && Array.isArray(data.items)) {
+            data = { ...data, items: data.items.map(proj) };
           } else {
-            data2 = proj(data2);
+            data = proj(data);
           }
         }
-        return { status: response.status, data: data2 };
+        return { status: response.status, data };
       }
       // Automation CRUD operations
       async createAutomation(automation, workspaceId, apiUrl, environment) {
@@ -29630,9 +29630,9 @@ var require_main = __commonJS({
     var os = __require("os");
     var crypto2 = __require("crypto");
     var packageJson = require_package();
-    var version2 = packageJson.version;
+    var version = packageJson.version;
     var LINE = /(?:^|^)\s*(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?(?:$|$)/mg;
-    function parse4(src) {
+    function parse(src) {
       const obj = {};
       let lines = src.toString();
       lines = lines.replace(/\r\n?/mg, "\n");
@@ -29679,13 +29679,13 @@ var require_main = __commonJS({
       return DotenvModule.parse(decrypted);
     }
     function _warn(message) {
-      console.log(`[dotenv@${version2}][WARN] ${message}`);
+      console.log(`[dotenv@${version}][WARN] ${message}`);
     }
     function _debug(message) {
-      console.log(`[dotenv@${version2}][DEBUG] ${message}`);
+      console.log(`[dotenv@${version}][DEBUG] ${message}`);
     }
     function _log(message) {
-      console.log(`[dotenv@${version2}] ${message}`);
+      console.log(`[dotenv@${version}] ${message}`);
     }
     function _dotenvKey(options) {
       if (options && options.DOTENV_KEY && options.DOTENV_KEY.length > 0) {
@@ -29898,7 +29898,7 @@ var require_main = __commonJS({
       _parseVault,
       config,
       decrypt,
-      parse: parse4,
+      parse,
       populate
     };
     module.exports.configDotenv = DotenvModule.configDotenv;
@@ -32357,8 +32357,8 @@ var require_utils2 = __commonJS({
             return callback(false);
           }
           var folder = pth.dirname(path);
-          self2.fs.exists(folder, function(exists) {
-            if (!exists) self2.makeDir(folder);
+          self2.fs.exists(folder, function(exists2) {
+            if (!exists2) self2.makeDir(folder);
             self2.fs.open(path, "w", 438, function(err2, fd) {
               if (err2) {
                 self2.fs.chmod(path, 438, function() {
@@ -32599,8 +32599,8 @@ var require_decoder = __commonJS({
   "node_modules/adm-zip/util/decoder.js"(exports, module) {
     module.exports = {
       efs: true,
-      encode: (data2) => Buffer.from(data2, "utf8"),
-      decode: (data2) => data2.toString("utf8")
+      encode: (data) => Buffer.from(data, "utf8"),
+      decode: (data) => data.toString("utf8")
     };
   }
 });
@@ -32782,76 +32782,76 @@ var require_entryHeader = __commonJS({
           return _localHeader;
         },
         loadLocalHeaderFromBinary: function(input) {
-          var data2 = input.slice(_offset, _offset + Constants.LOCHDR);
-          if (data2.readUInt32LE(0) !== Constants.LOCSIG) {
+          var data = input.slice(_offset, _offset + Constants.LOCHDR);
+          if (data.readUInt32LE(0) !== Constants.LOCSIG) {
             throw Utils.Errors.INVALID_LOC();
           }
-          _localHeader.version = data2.readUInt16LE(Constants.LOCVER);
-          _localHeader.flags = data2.readUInt16LE(Constants.LOCFLG);
-          _localHeader.method = data2.readUInt16LE(Constants.LOCHOW);
-          _localHeader.time = data2.readUInt32LE(Constants.LOCTIM);
-          _localHeader.crc = data2.readUInt32LE(Constants.LOCCRC);
-          _localHeader.compressedSize = data2.readUInt32LE(Constants.LOCSIZ);
-          _localHeader.size = data2.readUInt32LE(Constants.LOCLEN);
-          _localHeader.fnameLen = data2.readUInt16LE(Constants.LOCNAM);
-          _localHeader.extraLen = data2.readUInt16LE(Constants.LOCEXT);
+          _localHeader.version = data.readUInt16LE(Constants.LOCVER);
+          _localHeader.flags = data.readUInt16LE(Constants.LOCFLG);
+          _localHeader.method = data.readUInt16LE(Constants.LOCHOW);
+          _localHeader.time = data.readUInt32LE(Constants.LOCTIM);
+          _localHeader.crc = data.readUInt32LE(Constants.LOCCRC);
+          _localHeader.compressedSize = data.readUInt32LE(Constants.LOCSIZ);
+          _localHeader.size = data.readUInt32LE(Constants.LOCLEN);
+          _localHeader.fnameLen = data.readUInt16LE(Constants.LOCNAM);
+          _localHeader.extraLen = data.readUInt16LE(Constants.LOCEXT);
           const extraStart = _offset + Constants.LOCHDR + _localHeader.fnameLen;
           const extraEnd = extraStart + _localHeader.extraLen;
           return input.slice(extraStart, extraEnd);
         },
-        loadFromBinary: function(data2) {
-          if (data2.length !== Constants.CENHDR || data2.readUInt32LE(0) !== Constants.CENSIG) {
+        loadFromBinary: function(data) {
+          if (data.length !== Constants.CENHDR || data.readUInt32LE(0) !== Constants.CENSIG) {
             throw Utils.Errors.INVALID_CEN();
           }
-          _verMade = data2.readUInt16LE(Constants.CENVEM);
-          _version = data2.readUInt16LE(Constants.CENVER);
-          _flags = data2.readUInt16LE(Constants.CENFLG);
-          _method = data2.readUInt16LE(Constants.CENHOW);
-          _time = data2.readUInt32LE(Constants.CENTIM);
-          _crc = data2.readUInt32LE(Constants.CENCRC);
-          _compressedSize = data2.readUInt32LE(Constants.CENSIZ);
-          _size = data2.readUInt32LE(Constants.CENLEN);
-          _fnameLen = data2.readUInt16LE(Constants.CENNAM);
-          _extraLen = data2.readUInt16LE(Constants.CENEXT);
-          _comLen = data2.readUInt16LE(Constants.CENCOM);
-          _diskStart = data2.readUInt16LE(Constants.CENDSK);
-          _inattr = data2.readUInt16LE(Constants.CENATT);
-          _attr = data2.readUInt32LE(Constants.CENATX);
-          _offset = data2.readUInt32LE(Constants.CENOFF);
+          _verMade = data.readUInt16LE(Constants.CENVEM);
+          _version = data.readUInt16LE(Constants.CENVER);
+          _flags = data.readUInt16LE(Constants.CENFLG);
+          _method = data.readUInt16LE(Constants.CENHOW);
+          _time = data.readUInt32LE(Constants.CENTIM);
+          _crc = data.readUInt32LE(Constants.CENCRC);
+          _compressedSize = data.readUInt32LE(Constants.CENSIZ);
+          _size = data.readUInt32LE(Constants.CENLEN);
+          _fnameLen = data.readUInt16LE(Constants.CENNAM);
+          _extraLen = data.readUInt16LE(Constants.CENEXT);
+          _comLen = data.readUInt16LE(Constants.CENCOM);
+          _diskStart = data.readUInt16LE(Constants.CENDSK);
+          _inattr = data.readUInt16LE(Constants.CENATT);
+          _attr = data.readUInt32LE(Constants.CENATX);
+          _offset = data.readUInt32LE(Constants.CENOFF);
         },
         localHeaderToBinary: function() {
-          var data2 = Buffer.alloc(Constants.LOCHDR);
-          data2.writeUInt32LE(Constants.LOCSIG, 0);
-          data2.writeUInt16LE(_version, Constants.LOCVER);
-          data2.writeUInt16LE(_flags, Constants.LOCFLG);
-          data2.writeUInt16LE(_method, Constants.LOCHOW);
-          data2.writeUInt32LE(_time, Constants.LOCTIM);
-          data2.writeUInt32LE(_crc, Constants.LOCCRC);
-          data2.writeUInt32LE(_compressedSize, Constants.LOCSIZ);
-          data2.writeUInt32LE(_size, Constants.LOCLEN);
-          data2.writeUInt16LE(_fnameLen, Constants.LOCNAM);
-          data2.writeUInt16LE(_localHeader.extraLen, Constants.LOCEXT);
-          return data2;
+          var data = Buffer.alloc(Constants.LOCHDR);
+          data.writeUInt32LE(Constants.LOCSIG, 0);
+          data.writeUInt16LE(_version, Constants.LOCVER);
+          data.writeUInt16LE(_flags, Constants.LOCFLG);
+          data.writeUInt16LE(_method, Constants.LOCHOW);
+          data.writeUInt32LE(_time, Constants.LOCTIM);
+          data.writeUInt32LE(_crc, Constants.LOCCRC);
+          data.writeUInt32LE(_compressedSize, Constants.LOCSIZ);
+          data.writeUInt32LE(_size, Constants.LOCLEN);
+          data.writeUInt16LE(_fnameLen, Constants.LOCNAM);
+          data.writeUInt16LE(_localHeader.extraLen, Constants.LOCEXT);
+          return data;
         },
         centralHeaderToBinary: function() {
-          var data2 = Buffer.alloc(Constants.CENHDR + _fnameLen + _extraLen + _comLen);
-          data2.writeUInt32LE(Constants.CENSIG, 0);
-          data2.writeUInt16LE(_verMade, Constants.CENVEM);
-          data2.writeUInt16LE(_version, Constants.CENVER);
-          data2.writeUInt16LE(_flags, Constants.CENFLG);
-          data2.writeUInt16LE(_method, Constants.CENHOW);
-          data2.writeUInt32LE(_time, Constants.CENTIM);
-          data2.writeUInt32LE(_crc, Constants.CENCRC);
-          data2.writeUInt32LE(_compressedSize, Constants.CENSIZ);
-          data2.writeUInt32LE(_size, Constants.CENLEN);
-          data2.writeUInt16LE(_fnameLen, Constants.CENNAM);
-          data2.writeUInt16LE(_extraLen, Constants.CENEXT);
-          data2.writeUInt16LE(_comLen, Constants.CENCOM);
-          data2.writeUInt16LE(_diskStart, Constants.CENDSK);
-          data2.writeUInt16LE(_inattr, Constants.CENATT);
-          data2.writeUInt32LE(_attr, Constants.CENATX);
-          data2.writeUInt32LE(_offset, Constants.CENOFF);
-          return data2;
+          var data = Buffer.alloc(Constants.CENHDR + _fnameLen + _extraLen + _comLen);
+          data.writeUInt32LE(Constants.CENSIG, 0);
+          data.writeUInt16LE(_verMade, Constants.CENVEM);
+          data.writeUInt16LE(_version, Constants.CENVER);
+          data.writeUInt16LE(_flags, Constants.CENFLG);
+          data.writeUInt16LE(_method, Constants.CENHOW);
+          data.writeUInt32LE(_time, Constants.CENTIM);
+          data.writeUInt32LE(_crc, Constants.CENCRC);
+          data.writeUInt32LE(_compressedSize, Constants.CENSIZ);
+          data.writeUInt32LE(_size, Constants.CENLEN);
+          data.writeUInt16LE(_fnameLen, Constants.CENNAM);
+          data.writeUInt16LE(_extraLen, Constants.CENEXT);
+          data.writeUInt16LE(_comLen, Constants.CENCOM);
+          data.writeUInt16LE(_diskStart, Constants.CENDSK);
+          data.writeUInt16LE(_inattr, Constants.CENATT);
+          data.writeUInt32LE(_attr, Constants.CENATX);
+          data.writeUInt32LE(_offset, Constants.CENOFF);
+          return data;
         },
         toJSON: function() {
           const bytes = function(nr) {
@@ -32925,21 +32925,21 @@ var require_mainHeader = __commonJS({
         get mainHeaderSize() {
           return Constants.ENDHDR + _commentLength;
         },
-        loadFromBinary: function(data2) {
-          if ((data2.length !== Constants.ENDHDR || data2.readUInt32LE(0) !== Constants.ENDSIG) && (data2.length < Constants.ZIP64HDR || data2.readUInt32LE(0) !== Constants.ZIP64SIG)) {
+        loadFromBinary: function(data) {
+          if ((data.length !== Constants.ENDHDR || data.readUInt32LE(0) !== Constants.ENDSIG) && (data.length < Constants.ZIP64HDR || data.readUInt32LE(0) !== Constants.ZIP64SIG)) {
             throw Utils.Errors.INVALID_END();
           }
-          if (data2.readUInt32LE(0) === Constants.ENDSIG) {
-            _volumeEntries = data2.readUInt16LE(Constants.ENDSUB);
-            _totalEntries = data2.readUInt16LE(Constants.ENDTOT);
-            _size = data2.readUInt32LE(Constants.ENDSIZ);
-            _offset = data2.readUInt32LE(Constants.ENDOFF);
-            _commentLength = data2.readUInt16LE(Constants.ENDCOM);
+          if (data.readUInt32LE(0) === Constants.ENDSIG) {
+            _volumeEntries = data.readUInt16LE(Constants.ENDSUB);
+            _totalEntries = data.readUInt16LE(Constants.ENDTOT);
+            _size = data.readUInt32LE(Constants.ENDSIZ);
+            _offset = data.readUInt32LE(Constants.ENDOFF);
+            _commentLength = data.readUInt16LE(Constants.ENDCOM);
           } else {
-            _volumeEntries = Utils.readBigUInt64LE(data2, Constants.ZIP64SUB);
-            _totalEntries = Utils.readBigUInt64LE(data2, Constants.ZIP64TOT);
-            _size = Utils.readBigUInt64LE(data2, Constants.ZIP64SIZE);
-            _offset = Utils.readBigUInt64LE(data2, Constants.ZIP64OFF);
+            _volumeEntries = Utils.readBigUInt64LE(data, Constants.ZIP64SUB);
+            _totalEntries = Utils.readBigUInt64LE(data, Constants.ZIP64TOT);
+            _size = Utils.readBigUInt64LE(data, Constants.ZIP64SIZE);
+            _offset = Utils.readBigUInt64LE(data, Constants.ZIP64OFF);
             _commentLength = 0;
           }
         },
@@ -32956,7 +32956,7 @@ var require_mainHeader = __commonJS({
           return b;
         },
         toJSON: function() {
-          const offset2 = function(nr, len) {
+          const offset = function(nr, len) {
             let offs = nr.toString(16).toUpperCase();
             while (offs.length < len) offs = "0" + offs;
             return "0x" + offs;
@@ -32965,7 +32965,7 @@ var require_mainHeader = __commonJS({
             diskEntries: _volumeEntries,
             totalEntries: _totalEntries,
             size: _size + " bytes",
-            offset: offset2(_offset, 4),
+            offset: offset(_offset, 4),
             commentLength: _commentLength
           };
         },
@@ -32997,9 +32997,9 @@ var require_deflater = __commonJS({
         },
         deflateAsync: function(callback) {
           var tmp = zlib2.createDeflateRaw(opts), parts = [], total = 0;
-          tmp.on("data", function(data2) {
-            parts.push(data2);
-            total += data2.length;
+          tmp.on("data", function(data) {
+            parts.push(data);
+            total += data.length;
           });
           tmp.on("end", function() {
             var buf = Buffer.alloc(total), written = 0;
@@ -33021,19 +33021,19 @@ var require_deflater = __commonJS({
 // node_modules/adm-zip/methods/inflater.js
 var require_inflater = __commonJS({
   "node_modules/adm-zip/methods/inflater.js"(exports, module) {
-    var version2 = +(process.versions ? process.versions.node : "").split(".")[0] || 0;
+    var version = +(process.versions ? process.versions.node : "").split(".")[0] || 0;
     module.exports = function(inbuf, expectedLength) {
       var zlib2 = __require("zlib");
-      const option = version2 >= 15 && expectedLength > 0 ? { maxOutputLength: expectedLength } : {};
+      const option = version >= 15 && expectedLength > 0 ? { maxOutputLength: expectedLength } : {};
       return {
         inflate: function() {
           return zlib2.inflateRawSync(inbuf, option);
         },
         inflateAsync: function(callback) {
           var tmp = zlib2.createInflateRaw(option), parts = [], total = 0;
-          tmp.on("data", function(data2) {
-            parts.push(data2);
-            total += data2.length;
+          tmp.on("data", function(data) {
+            parts.push(data);
+            total += data.length;
           });
           tmp.on("end", function() {
             var buf = Buffer.alloc(total), written = 0;
@@ -33109,10 +33109,10 @@ var require_zipcrypto = __commonJS({
     };
     function make_decrypter(pwd) {
       const keys = new Initkeys(pwd);
-      return function(data2) {
-        const result = Buffer.alloc(data2.length);
+      return function(data) {
+        const result = Buffer.alloc(data.length);
         let pos = 0;
-        for (let c of data2) {
+        for (let c of data) {
           result[pos++] = keys.updateKeys(c ^ keys.next());
         }
         return result;
@@ -33120,9 +33120,9 @@ var require_zipcrypto = __commonJS({
     }
     function make_encrypter(pwd) {
       const keys = new Initkeys(pwd);
-      return function(data2, result, pos = 0) {
-        if (!result) result = Buffer.alloc(data2.length);
-        for (let c of data2) {
+      return function(data, result, pos = 0) {
+        if (!result) result = Buffer.alloc(data.length);
+        for (let c of data) {
           const k = keys.next();
           result[pos++] = c ^ k;
           keys.updateKeys(c);
@@ -33130,39 +33130,39 @@ var require_zipcrypto = __commonJS({
         return result;
       };
     }
-    function decrypt(data2, header, pwd) {
-      if (!data2 || !Buffer.isBuffer(data2) || data2.length < 12) {
+    function decrypt(data, header, pwd) {
+      if (!data || !Buffer.isBuffer(data) || data.length < 12) {
         return Buffer.alloc(0);
       }
       const decrypter = make_decrypter(pwd);
-      const salt = decrypter(data2.slice(0, 12));
+      const salt = decrypter(data.slice(0, 12));
       const verifyByte = (header.flags & 8) === 8 ? header.timeHighByte : header.crc >>> 24;
       if (salt[11] !== verifyByte) {
         throw Errors.WRONG_PASSWORD();
       }
-      return decrypter(data2.slice(12));
+      return decrypter(data.slice(12));
     }
-    function _salter(data2) {
-      if (Buffer.isBuffer(data2) && data2.length >= 12) {
+    function _salter(data) {
+      if (Buffer.isBuffer(data) && data.length >= 12) {
         config.genSalt = function() {
-          return data2.slice(0, 12);
+          return data.slice(0, 12);
         };
-      } else if (data2 === "node") {
+      } else if (data === "node") {
         config.genSalt = genSalt.node;
       } else {
         config.genSalt = genSalt;
       }
     }
-    function encrypt(data2, header, pwd, oldlike = false) {
-      if (data2 == null) data2 = Buffer.alloc(0);
-      if (!Buffer.isBuffer(data2)) data2 = Buffer.from(data2.toString());
+    function encrypt(data, header, pwd, oldlike = false) {
+      if (data == null) data = Buffer.alloc(0);
+      if (!Buffer.isBuffer(data)) data = Buffer.from(data.toString());
       const encrypter = make_encrypter(pwd);
       const salt = config.genSalt();
       salt[11] = header.crc >>> 24 & 255;
       if (oldlike) salt[10] = header.crc >>> 16 & 255;
-      const result = Buffer.alloc(data2.length + 12);
+      const result = Buffer.alloc(data.length + 12);
       encrypter(salt, result);
-      return encrypter(data2, result, 12);
+      return encrypter(data, result, 12);
     }
     module.exports = { decrypt, encrypt, _salter };
   }
@@ -33196,9 +33196,9 @@ var require_zipEntry = __commonJS({
         _extralocal = _centralHeader.loadLocalHeaderFromBinary(input);
         return input.slice(_centralHeader.realDataOffset, _centralHeader.realDataOffset + _centralHeader.compressedSize);
       }
-      function crc32OK(data2) {
+      function crc32OK(data) {
         if (!_centralHeader.flags_desc) {
-          if (Utils.crc32(data2) !== _centralHeader.localHeader.crc) {
+          if (Utils.crc32(data) !== _centralHeader.localHeader.crc) {
             return false;
           }
         } else {
@@ -33221,7 +33221,7 @@ var require_zipEntry = __commonJS({
           if (descriptor.compressedSize !== _centralHeader.compressedSize || descriptor.size !== _centralHeader.size || descriptor.crc !== _centralHeader.crc) {
             throw Utils.Errors.DESCRIPTOR_FAULTY();
           }
-          if (Utils.crc32(data2) !== descriptor.crc) {
+          if (Utils.crc32(data) !== descriptor.crc) {
             return false;
           }
         }
@@ -33249,26 +33249,26 @@ var require_zipEntry = __commonJS({
           }
           compressedData = Methods.ZipCrypto.decrypt(compressedData, _centralHeader, pass);
         }
-        var data2 = Buffer.alloc(_centralHeader.size);
+        var data = Buffer.alloc(_centralHeader.size);
         switch (_centralHeader.method) {
           case Utils.Constants.STORED:
-            compressedData.copy(data2);
-            if (!crc32OK(data2)) {
-              if (async && callback) callback(data2, Utils.Errors.BAD_CRC());
+            compressedData.copy(data);
+            if (!crc32OK(data)) {
+              if (async && callback) callback(data, Utils.Errors.BAD_CRC());
               throw Utils.Errors.BAD_CRC();
             } else {
-              if (async && callback) callback(data2);
-              return data2;
+              if (async && callback) callback(data);
+              return data;
             }
           case Utils.Constants.DEFLATED:
             var inflater = new Methods.Inflater(compressedData, _centralHeader.size);
             if (!async) {
-              const result = inflater.inflate(data2);
-              result.copy(data2, 0);
-              if (!crc32OK(data2)) {
+              const result = inflater.inflate(data);
+              result.copy(data, 0);
+              if (!crc32OK(data)) {
                 throw Utils.Errors.BAD_CRC(`"${decoder.decode(_entryName)}"`);
               }
-              return data2;
+              return data;
             } else {
               inflater.inflateAsync(function(result) {
                 result.copy(result, 0);
@@ -33309,10 +33309,10 @@ var require_zipEntry = __commonJS({
                 _centralHeader.compressedSize = deflated.length;
                 return deflated;
               } else {
-                deflater.deflateAsync(function(data2) {
-                  compressedData = Buffer.alloc(data2.length);
-                  _centralHeader.compressedSize = data2.length;
-                  data2.copy(compressedData);
+                deflater.deflateAsync(function(data) {
+                  compressedData = Buffer.alloc(data.length);
+                  _centralHeader.compressedSize = data.length;
+                  data.copy(compressedData);
                   callback && callback(compressedData);
                 });
               }
@@ -33325,20 +33325,20 @@ var require_zipEntry = __commonJS({
           return Buffer.alloc(0);
         }
       }
-      function readUInt64LE(buffer, offset2) {
-        return (buffer.readUInt32LE(offset2 + 4) << 4) + buffer.readUInt32LE(offset2);
+      function readUInt64LE(buffer, offset) {
+        return (buffer.readUInt32LE(offset + 4) << 4) + buffer.readUInt32LE(offset);
       }
-      function parseExtra(data2) {
+      function parseExtra(data) {
         try {
-          var offset2 = 0;
+          var offset = 0;
           var signature, size, part;
-          while (offset2 + 4 < data2.length) {
-            signature = data2.readUInt16LE(offset2);
-            offset2 += 2;
-            size = data2.readUInt16LE(offset2);
-            offset2 += 2;
-            part = data2.slice(offset2, offset2 + size);
-            offset2 += size;
+          while (offset + 4 < data.length) {
+            signature = data.readUInt16LE(offset);
+            offset += 2;
+            size = data.readUInt16LE(offset);
+            offset += 2;
+            part = data.slice(offset, offset + size);
+            offset += size;
             if (Constants.ID_ZIP64 === signature) {
               parseZip64ExtendedInformation(part);
             }
@@ -33347,28 +33347,28 @@ var require_zipEntry = __commonJS({
           throw Utils.Errors.EXTRA_FIELD_PARSE_ERROR();
         }
       }
-      function parseZip64ExtendedInformation(data2) {
-        var size, compressedSize, offset2, diskNumStart;
-        if (data2.length >= Constants.EF_ZIP64_SCOMP) {
-          size = readUInt64LE(data2, Constants.EF_ZIP64_SUNCOMP);
+      function parseZip64ExtendedInformation(data) {
+        var size, compressedSize, offset, diskNumStart;
+        if (data.length >= Constants.EF_ZIP64_SCOMP) {
+          size = readUInt64LE(data, Constants.EF_ZIP64_SUNCOMP);
           if (_centralHeader.size === Constants.EF_ZIP64_OR_32) {
             _centralHeader.size = size;
           }
         }
-        if (data2.length >= Constants.EF_ZIP64_RHO) {
-          compressedSize = readUInt64LE(data2, Constants.EF_ZIP64_SCOMP);
+        if (data.length >= Constants.EF_ZIP64_RHO) {
+          compressedSize = readUInt64LE(data, Constants.EF_ZIP64_SCOMP);
           if (_centralHeader.compressedSize === Constants.EF_ZIP64_OR_32) {
             _centralHeader.compressedSize = compressedSize;
           }
         }
-        if (data2.length >= Constants.EF_ZIP64_DSN) {
-          offset2 = readUInt64LE(data2, Constants.EF_ZIP64_RHO);
+        if (data.length >= Constants.EF_ZIP64_DSN) {
+          offset = readUInt64LE(data, Constants.EF_ZIP64_RHO);
           if (_centralHeader.offset === Constants.EF_ZIP64_OR_32) {
-            _centralHeader.offset = offset2;
+            _centralHeader.offset = offset;
           }
         }
-        if (data2.length >= Constants.EF_ZIP64_DSN + 4) {
-          diskNumStart = data2.readUInt32LE(Constants.EF_ZIP64_DSN);
+        if (data.length >= Constants.EF_ZIP64_DSN + 4) {
+          diskNumStart = data.readUInt32LE(Constants.EF_ZIP64_DSN);
           if (_centralHeader.diskNumStart === Constants.EF_ZIP64_OR_16) {
             _centralHeader.diskNumStart = diskNumStart;
           }
@@ -33454,8 +33454,8 @@ var require_zipEntry = __commonJS({
         get attr() {
           return _centralHeader.attr;
         },
-        set header(data2) {
-          _centralHeader.loadFromBinary(data2);
+        set header(data) {
+          _centralHeader.loadFromBinary(data);
         },
         get header() {
           return _centralHeader;
@@ -33864,7 +33864,7 @@ var require_adm_zip = __commonJS({
     var get_Bool = (...val) => Utils.findLast(val, (c) => typeof c === "boolean");
     var get_Str = (...val) => Utils.findLast(val, (c) => typeof c === "string");
     var get_Fun = (...val) => Utils.findLast(val, (c) => typeof c === "function");
-    var defaultOptions2 = {
+    var defaultOptions = {
       // option "noSort" : if true it disables files sorting
       noSort: false,
       // read entries during load (initial loading may be slower)
@@ -33876,7 +33876,7 @@ var require_adm_zip = __commonJS({
     };
     module.exports = function(input, options) {
       let inBuffer = null;
-      const opts = Object.assign(/* @__PURE__ */ Object.create(null), defaultOptions2);
+      const opts = Object.assign(/* @__PURE__ */ Object.create(null), defaultOptions);
       if (input && "object" === typeof input) {
         if (!(input instanceof Uint8Array)) {
           Object.assign(opts, input);
@@ -33984,9 +33984,9 @@ var require_adm_zip = __commonJS({
         readAsText: function(entry, encoding) {
           var item = getEntry(entry);
           if (item) {
-            var data2 = item.getData();
-            if (data2 && data2.length) {
-              return data2.toString(encoding || "utf8");
+            var data = item.getData();
+            if (data && data.length) {
+              return data.toString(encoding || "utf8");
             }
           }
           return "";
@@ -34002,13 +34002,13 @@ var require_adm_zip = __commonJS({
         readAsTextAsync: function(entry, callback, encoding) {
           var item = getEntry(entry);
           if (item) {
-            item.getDataAsync(function(data2, err) {
+            item.getDataAsync(function(data, err) {
               if (err) {
-                callback(data2, err);
+                callback(data, err);
                 return;
               }
-              if (data2 && data2.length) {
-                callback(data2.toString(encoding || "utf8"));
+              if (data && data.length) {
+                callback(data.toString(encoding || "utf8"));
               } else {
                 callback("");
               }
@@ -34109,9 +34109,9 @@ var require_adm_zip = __commonJS({
             const p = pth.win32.basename(pth.win32.normalize(localPath2));
             zipPath += zipName ? zipName : p;
             const _attr = filetools.fs.statSync(localPath2);
-            const data2 = _attr.isFile() ? filetools.fs.readFileSync(localPath2) : Buffer.alloc(0);
+            const data = _attr.isFile() ? filetools.fs.readFileSync(localPath2) : Buffer.alloc(0);
             if (_attr.isDirectory()) zipPath += filetools.sep;
-            this.addFile(zipPath, data2, comment, _attr);
+            this.addFile(zipPath, data, comment, _attr);
           } else {
             throw Utils.Errors.FILE_NOT_FOUND(localPath2);
           }
@@ -34145,9 +34145,9 @@ var require_adm_zip = __commonJS({
             const p = pth.win32.basename(pth.win32.normalize(localPath2));
             zipPath += zipName ? zipName : p;
             if (stats.isFile()) {
-              filetools.fs.readFile(localPath2, function(err2, data2) {
+              filetools.fs.readFile(localPath2, function(err2, data) {
                 if (err2) return callback(err2, false);
-                self2.addFile(zipPath, data2, comment, stats);
+                self2.addFile(zipPath, data, comment, stats);
                 return setImmediate(callback, void 0, true);
               });
             } else if (stats.isDirectory()) {
@@ -34214,11 +34214,11 @@ var require_adm_zip = __commonJS({
                     filetools.fs.stat(filepath, function(er0, stats) {
                       if (er0) callback(void 0, er0);
                       if (stats.isFile()) {
-                        filetools.fs.readFile(filepath, function(er1, data2) {
+                        filetools.fs.readFile(filepath, function(er1, data) {
                           if (er1) {
                             callback(void 0, er1);
                           } else {
-                            self2.addFile(zipPath + p, data2, "", stats);
+                            self2.addFile(zipPath + p, data, "", stats);
                             next();
                           }
                         });
@@ -34674,8 +34674,8 @@ function repeat(string, count) {
   }
   return result;
 }
-function isNegativeZero(number) {
-  return number === 0 && Number.NEGATIVE_INFINITY === 1 / number;
+function isNegativeZero(number2) {
+  return number2 === 0 && Number.NEGATIVE_INFINITY === 1 / number2;
 }
 function formatError(exception2, compact) {
   var where = "", message = exception2.reason || "(unknown reason)";
@@ -34796,8 +34796,8 @@ function Type$1(tag, options) {
   this.resolve = options["resolve"] || function() {
     return true;
   };
-  this.construct = options["construct"] || function(data2) {
-    return data2;
+  this.construct = options["construct"] || function(data) {
+    return data;
   };
   this.instanceOf = options["instanceOf"] || null;
   this.predicate = options["predicate"] || null;
@@ -34852,10 +34852,10 @@ function compileMap() {
 function Schema$1(definition) {
   return this.extend(definition);
 }
-function resolveYamlNull(data2) {
-  if (data2 === null) return true;
-  var max = data2.length;
-  return max === 1 && data2 === "~" || max === 4 && (data2 === "null" || data2 === "Null" || data2 === "NULL");
+function resolveYamlNull(data) {
+  if (data === null) return true;
+  var max = data.length;
+  return max === 1 && data === "~" || max === 4 && (data === "null" || data === "Null" || data === "NULL");
 }
 function constructYamlNull() {
   return null;
@@ -34863,13 +34863,13 @@ function constructYamlNull() {
 function isNull(object) {
   return object === null;
 }
-function resolveYamlBoolean(data2) {
-  if (data2 === null) return false;
-  var max = data2.length;
-  return max === 4 && (data2 === "true" || data2 === "True" || data2 === "TRUE") || max === 5 && (data2 === "false" || data2 === "False" || data2 === "FALSE");
+function resolveYamlBoolean(data) {
+  if (data === null) return false;
+  var max = data.length;
+  return max === 4 && (data === "true" || data === "True" || data === "TRUE") || max === 5 && (data === "false" || data === "False" || data === "FALSE");
 }
-function constructYamlBoolean(data2) {
-  return data2 === "true" || data2 === "True" || data2 === "TRUE";
+function constructYamlBoolean(data) {
+  return data === "true" || data === "True" || data === "TRUE";
 }
 function isBoolean2(object) {
   return Object.prototype.toString.call(object) === "[object Boolean]";
@@ -34883,21 +34883,21 @@ function isOctCode(c) {
 function isDecCode(c) {
   return 48 <= c && c <= 57;
 }
-function resolveYamlInteger(data2) {
-  if (data2 === null) return false;
-  var max = data2.length, index = 0, hasDigits = false, ch;
+function resolveYamlInteger(data) {
+  if (data === null) return false;
+  var max = data.length, index = 0, hasDigits = false, ch;
   if (!max) return false;
-  ch = data2[index];
+  ch = data[index];
   if (ch === "-" || ch === "+") {
-    ch = data2[++index];
+    ch = data[++index];
   }
   if (ch === "0") {
     if (index + 1 === max) return true;
-    ch = data2[++index];
+    ch = data[++index];
     if (ch === "b") {
       index++;
       for (; index < max; index++) {
-        ch = data2[index];
+        ch = data[index];
         if (ch === "_") continue;
         if (ch !== "0" && ch !== "1") return false;
         hasDigits = true;
@@ -34907,9 +34907,9 @@ function resolveYamlInteger(data2) {
     if (ch === "x") {
       index++;
       for (; index < max; index++) {
-        ch = data2[index];
+        ch = data[index];
         if (ch === "_") continue;
-        if (!isHexCode(data2.charCodeAt(index))) return false;
+        if (!isHexCode(data.charCodeAt(index))) return false;
         hasDigits = true;
       }
       return hasDigits && ch !== "_";
@@ -34917,9 +34917,9 @@ function resolveYamlInteger(data2) {
     if (ch === "o") {
       index++;
       for (; index < max; index++) {
-        ch = data2[index];
+        ch = data[index];
         if (ch === "_") continue;
-        if (!isOctCode(data2.charCodeAt(index))) return false;
+        if (!isOctCode(data.charCodeAt(index))) return false;
         hasDigits = true;
       }
       return hasDigits && ch !== "_";
@@ -34927,9 +34927,9 @@ function resolveYamlInteger(data2) {
   }
   if (ch === "_") return false;
   for (; index < max; index++) {
-    ch = data2[index];
+    ch = data[index];
     if (ch === "_") continue;
-    if (!isDecCode(data2.charCodeAt(index))) {
+    if (!isDecCode(data.charCodeAt(index))) {
       return false;
     }
     hasDigits = true;
@@ -34937,8 +34937,8 @@ function resolveYamlInteger(data2) {
   if (!hasDigits || ch === "_") return false;
   return true;
 }
-function constructYamlInteger(data2) {
-  var value = data2, sign = 1, ch;
+function constructYamlInteger(data) {
+  var value = data, sign = 1, ch;
   if (value.indexOf("_") !== -1) {
     value = value.replace(/_/g, "");
   }
@@ -34959,18 +34959,18 @@ function constructYamlInteger(data2) {
 function isInteger(object) {
   return Object.prototype.toString.call(object) === "[object Number]" && (object % 1 === 0 && !common.isNegativeZero(object));
 }
-function resolveYamlFloat(data2) {
-  if (data2 === null) return false;
-  if (!YAML_FLOAT_PATTERN.test(data2) || // Quick hack to not allow integers end with `_`
+function resolveYamlFloat(data) {
+  if (data === null) return false;
+  if (!YAML_FLOAT_PATTERN.test(data) || // Quick hack to not allow integers end with `_`
   // Probably should update regexp & check speed
-  data2[data2.length - 1] === "_") {
+  data[data.length - 1] === "_") {
     return false;
   }
   return true;
 }
-function constructYamlFloat(data2) {
+function constructYamlFloat(data) {
   var value, sign;
-  value = data2.replace(/_/g, "").toLowerCase();
+  value = data.replace(/_/g, "").toLowerCase();
   sign = value[0] === "-" ? -1 : 1;
   if ("+-".indexOf(value[0]) >= 0) {
     value = value.slice(1);
@@ -35020,16 +35020,16 @@ function representYamlFloat(object, style) {
 function isFloat(object) {
   return Object.prototype.toString.call(object) === "[object Number]" && (object % 1 !== 0 || common.isNegativeZero(object));
 }
-function resolveYamlTimestamp(data2) {
-  if (data2 === null) return false;
-  if (YAML_DATE_REGEXP.exec(data2) !== null) return true;
-  if (YAML_TIMESTAMP_REGEXP.exec(data2) !== null) return true;
+function resolveYamlTimestamp(data) {
+  if (data === null) return false;
+  if (YAML_DATE_REGEXP.exec(data) !== null) return true;
+  if (YAML_TIMESTAMP_REGEXP.exec(data) !== null) return true;
   return false;
 }
-function constructYamlTimestamp(data2) {
+function constructYamlTimestamp(data) {
   var match, year, month, day, hour, minute, second, fraction = 0, delta = null, tz_hour, tz_minute, date;
-  match = YAML_DATE_REGEXP.exec(data2);
-  if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(data2);
+  match = YAML_DATE_REGEXP.exec(data);
+  if (match === null) match = YAML_TIMESTAMP_REGEXP.exec(data);
   if (match === null) throw new Error("Date resolve error");
   year = +match[1];
   month = +match[2] - 1;
@@ -35060,22 +35060,22 @@ function constructYamlTimestamp(data2) {
 function representYamlTimestamp(object) {
   return object.toISOString();
 }
-function resolveYamlMerge(data2) {
-  return data2 === "<<" || data2 === null;
+function resolveYamlMerge(data) {
+  return data === "<<" || data === null;
 }
-function resolveYamlBinary(data2) {
-  if (data2 === null) return false;
-  var code, idx, bitlen = 0, max = data2.length, map2 = BASE64_MAP;
+function resolveYamlBinary(data) {
+  if (data === null) return false;
+  var code, idx, bitlen = 0, max = data.length, map2 = BASE64_MAP;
   for (idx = 0; idx < max; idx++) {
-    code = map2.indexOf(data2.charAt(idx));
+    code = map2.indexOf(data.charAt(idx));
     if (code > 64) continue;
     if (code < 0) return false;
     bitlen += 6;
   }
   return bitlen % 8 === 0;
 }
-function constructYamlBinary(data2) {
-  var idx, tailbits, input = data2.replace(/[\r\n=]/g, ""), max = input.length, map2 = BASE64_MAP, bits = 0, result = [];
+function constructYamlBinary(data) {
+  var idx, tailbits, input = data.replace(/[\r\n=]/g, ""), max = input.length, map2 = BASE64_MAP, bits = 0, result = [];
   for (idx = 0; idx < max; idx++) {
     if (idx % 4 === 0 && idx) {
       result.push(bits >> 16 & 255);
@@ -35130,9 +35130,9 @@ function representYamlBinary(object) {
 function isBinary(obj) {
   return Object.prototype.toString.call(obj) === "[object Uint8Array]";
 }
-function resolveYamlOmap(data2) {
-  if (data2 === null) return true;
-  var objectKeys = [], index, length, pair, pairKey, pairHasKey, object = data2;
+function resolveYamlOmap(data) {
+  if (data === null) return true;
+  var objectKeys = [], index, length, pair, pairKey, pairHasKey, object = data;
   for (index = 0, length = object.length; index < length; index += 1) {
     pair = object[index];
     pairHasKey = false;
@@ -35149,12 +35149,12 @@ function resolveYamlOmap(data2) {
   }
   return true;
 }
-function constructYamlOmap(data2) {
-  return data2 !== null ? data2 : [];
+function constructYamlOmap(data) {
+  return data !== null ? data : [];
 }
-function resolveYamlPairs(data2) {
-  if (data2 === null) return true;
-  var index, length, pair, keys, result, object = data2;
+function resolveYamlPairs(data) {
+  if (data === null) return true;
+  var index, length, pair, keys, result, object = data;
   result = new Array(object.length);
   for (index = 0, length = object.length; index < length; index += 1) {
     pair = object[index];
@@ -35165,9 +35165,9 @@ function resolveYamlPairs(data2) {
   }
   return true;
 }
-function constructYamlPairs(data2) {
-  if (data2 === null) return [];
-  var index, length, pair, keys, result, object = data2;
+function constructYamlPairs(data) {
+  if (data === null) return [];
+  var index, length, pair, keys, result, object = data;
   result = new Array(object.length);
   for (index = 0, length = object.length; index < length; index += 1) {
     pair = object[index];
@@ -35176,9 +35176,9 @@ function constructYamlPairs(data2) {
   }
   return result;
 }
-function resolveYamlSet(data2) {
-  if (data2 === null) return true;
-  var key, object = data2;
+function resolveYamlSet(data) {
+  if (data === null) return true;
+  var key, object = data;
   for (key in object) {
     if (_hasOwnProperty$2.call(object, key)) {
       if (object[key] !== null) return false;
@@ -35186,8 +35186,8 @@ function resolveYamlSet(data2) {
   }
   return true;
 }
-function constructYamlSet(data2) {
-  return data2 !== null ? data2 : {};
+function constructYamlSet(data) {
+  return data !== null ? data : {};
 }
 function _class(obj) {
   return Object.prototype.toString.call(obj);
@@ -36908,20 +36908,20 @@ var init_js_yaml = __esm({
     schema = Schema$1;
     str = new type("tag:yaml.org,2002:str", {
       kind: "scalar",
-      construct: function(data2) {
-        return data2 !== null ? data2 : "";
+      construct: function(data) {
+        return data !== null ? data : "";
       }
     });
     seq = new type("tag:yaml.org,2002:seq", {
       kind: "sequence",
-      construct: function(data2) {
-        return data2 !== null ? data2 : [];
+      construct: function(data) {
+        return data !== null ? data : [];
       }
     });
     map = new type("tag:yaml.org,2002:map", {
       kind: "mapping",
-      construct: function(data2) {
-        return data2 !== null ? data2 : {};
+      construct: function(data) {
+        return data !== null ? data : {};
       }
     });
     failsafe = new schema({
@@ -37280,8 +37280,8 @@ function enforceReadonlyMode(toolName) {
     );
   }
 }
-function truncateJsonOutput(data2, context) {
-  const fullOutput = JSON.stringify(data2, null, 2);
+function truncateJsonOutput(data, context) {
+  const fullOutput = JSON.stringify(data, null, 2);
   const MAX_CHARS = 1e4;
   if (fullOutput.length <= MAX_CHARS) {
     return {
@@ -37412,14 +37412,14 @@ var require_code3 = __commonJS({
       return new _Code(code);
     }
     exports._ = _;
-    var plus = new _Code("+");
+    var plus2 = new _Code("+");
     function str2(strs, ...args) {
       const expr = [safeStringify(strs[0])];
       let i = 0;
       while (i < args.length) {
-        expr.push(plus);
+        expr.push(plus2);
         addCodeArg(expr, args[i]);
-        expr.push(plus, safeStringify(strs[++i]));
+        expr.push(plus2, safeStringify(strs[++i]));
       }
       optimize(expr);
       return new _Code(expr);
@@ -37437,7 +37437,7 @@ var require_code3 = __commonJS({
     function optimize(expr) {
       let i = 1;
       while (i < expr.length - 1) {
-        if (expr[i] === plus) {
+        if (expr[i] === plus2) {
           const res = mergeExprItems(expr[i - 1], expr[i + 1]);
           if (res !== void 0) {
             expr.splice(i - 1, 3, res);
@@ -37522,7 +37522,7 @@ var require_scope2 = __commonJS({
       let: new code_1.Name("let"),
       var: new code_1.Name("var")
     };
-    var Scope3 = class {
+    var Scope = class {
       constructor({ prefixes, parent } = {}) {
         this._names = {};
         this._prefixes = prefixes;
@@ -37546,7 +37546,7 @@ var require_scope2 = __commonJS({
         return this._names[prefix] = { prefix, index: 0 };
       }
     };
-    exports.Scope = Scope3;
+    exports.Scope = Scope;
     var ValueScopeName = class extends code_1.Name {
       constructor(prefix, nameStr) {
         super(nameStr);
@@ -37559,7 +37559,7 @@ var require_scope2 = __commonJS({
     };
     exports.ValueScopeName = ValueScopeName;
     var line = (0, code_1._)`\n`;
-    var ValueScope = class extends Scope3 {
+    var ValueScope = class extends Scope {
       constructor(opts) {
         super(opts);
         this._values = {};
@@ -37702,7 +37702,7 @@ var require_codegen2 = __commonJS({
       AND: new code_1._Code("&&"),
       ADD: new code_1._Code("+")
     };
-    var Node3 = class {
+    var Node = class {
       optimizeNodes() {
         return this;
       }
@@ -37710,7 +37710,7 @@ var require_codegen2 = __commonJS({
         return this;
       }
     };
-    var Def = class extends Node3 {
+    var Def = class extends Node {
       constructor(varKind, name, rhs) {
         super();
         this.varKind = varKind;
@@ -37733,7 +37733,7 @@ var require_codegen2 = __commonJS({
         return this.rhs instanceof code_1._CodeOrName ? this.rhs.names : {};
       }
     };
-    var Assign = class extends Node3 {
+    var Assign = class extends Node {
       constructor(lhs, rhs, sideEffects) {
         super();
         this.lhs = lhs;
@@ -37763,7 +37763,7 @@ var require_codegen2 = __commonJS({
         return `${this.lhs} ${this.op}= ${this.rhs};` + _n;
       }
     };
-    var Label = class extends Node3 {
+    var Label = class extends Node {
       constructor(label) {
         super();
         this.label = label;
@@ -37773,7 +37773,7 @@ var require_codegen2 = __commonJS({
         return `${this.label}:` + _n;
       }
     };
-    var Break = class extends Node3 {
+    var Break = class extends Node {
       constructor(label) {
         super();
         this.label = label;
@@ -37784,7 +37784,7 @@ var require_codegen2 = __commonJS({
         return `break${label};` + _n;
       }
     };
-    var Throw = class extends Node3 {
+    var Throw = class extends Node {
       constructor(error) {
         super();
         this.error = error;
@@ -37796,7 +37796,7 @@ var require_codegen2 = __commonJS({
         return this.error.names;
       }
     };
-    var AnyCode = class extends Node3 {
+    var AnyCode = class extends Node {
       constructor(code) {
         super();
         this.code = code;
@@ -37815,7 +37815,7 @@ var require_codegen2 = __commonJS({
         return this.code instanceof code_1._CodeOrName ? this.code.names : {};
       }
     };
-    var ParentNode = class extends Node3 {
+    var ParentNode = class extends Node {
       constructor(nodes = []) {
         super();
         this.nodes = nodes;
@@ -38346,15 +38346,15 @@ var require_codegen2 = __commonJS({
     }
     exports.not = not;
     var andCode = mappend(exports.operators.AND);
-    function and(...args) {
+    function and2(...args) {
       return args.reduce(andCode);
     }
-    exports.and = and;
+    exports.and = and2;
     var orCode = mappend(exports.operators.OR);
-    function or(...args) {
+    function or2(...args) {
       return args.reduce(orCode);
     }
-    exports.or = or;
+    exports.or = or2;
     function mappend(op) {
       return (x, y) => x === code_1.nil ? y : y === code_1.nil ? x : (0, code_1._)`${par(x)} ${op} ${par(y)}`;
     }
@@ -38611,7 +38611,7 @@ var require_errors3 = __commonJS({
       gen.if((0, codegen_1._)`${names_1.default.vErrors} !== null`, () => gen.if(errsCount, () => gen.assign((0, codegen_1._)`${names_1.default.vErrors}.length`, errsCount), () => gen.assign(names_1.default.vErrors, null)));
     }
     exports.resetErrorsCount = resetErrorsCount;
-    function extendErrors({ gen, keyword, schemaValue, data: data2, errsCount, it }) {
+    function extendErrors({ gen, keyword, schemaValue, data, errsCount, it }) {
       if (errsCount === void 0)
         throw new Error("ajv implementation error");
       const err = gen.name("err");
@@ -38621,7 +38621,7 @@ var require_errors3 = __commonJS({
         gen.assign((0, codegen_1._)`${err}.schemaPath`, (0, codegen_1.str)`${it.errSchemaPath}/${keyword}`);
         if (it.opts.verbose) {
           gen.assign((0, codegen_1._)`${err}.schema`, schemaValue);
-          gen.assign((0, codegen_1._)`${err}.data`, data2);
+          gen.assign((0, codegen_1._)`${err}.data`, data);
         }
       });
     }
@@ -38677,14 +38677,14 @@ var require_errors3 = __commonJS({
       return [E.schemaPath, schPath];
     }
     function extraErrorProps(cxt, { params, message }, keyValues) {
-      const { keyword, data: data2, schemaValue, it } = cxt;
+      const { keyword, data, schemaValue, it } = cxt;
       const { opts, propertyName, topSchemaRef, schemaPath } = it;
       keyValues.push([E.keyword, keyword], [E.params, typeof params == "function" ? params(cxt) : params || (0, codegen_1._)`{}`]);
       if (opts.messages) {
         keyValues.push([E.message, typeof message == "function" ? message(cxt) : message]);
       }
       if (opts.verbose) {
-        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data2]);
+        keyValues.push([E.schema, schemaValue], [E.parentSchema, (0, codegen_1._)`${topSchemaRef}${schemaPath}`], [names_1.default.data, data]);
       }
       if (propertyName)
         keyValues.push([E.propertyName, propertyName]);
@@ -38727,11 +38727,11 @@ var require_boolSchema2 = __commonJS({
     }
     exports.boolOrEmptySchema = boolOrEmptySchema;
     function falseSchemaError(it, overrideAllErrors) {
-      const { gen, data: data2 } = it;
+      const { gen, data } = it;
       const cxt = {
         gen,
         keyword: "false schema",
-        data: data2,
+        data,
         schema: false,
         schemaCode: false,
         schemaValue: false,
@@ -38814,37 +38814,37 @@ var require_dataType2 = __commonJS({
       DataType2[DataType2["Wrong"] = 1] = "Wrong";
     })(DataType || (exports.DataType = DataType = {}));
     function getSchemaTypes(schema2) {
-      const types3 = getJSONTypes(schema2.type);
-      const hasNull = types3.includes("null");
+      const types2 = getJSONTypes(schema2.type);
+      const hasNull = types2.includes("null");
       if (hasNull) {
         if (schema2.nullable === false)
           throw new Error("type: null contradicts nullable: false");
       } else {
-        if (!types3.length && schema2.nullable !== void 0) {
+        if (!types2.length && schema2.nullable !== void 0) {
           throw new Error('"nullable" cannot be used without "type"');
         }
         if (schema2.nullable === true)
-          types3.push("null");
+          types2.push("null");
       }
-      return types3;
+      return types2;
     }
     exports.getSchemaTypes = getSchemaTypes;
     function getJSONTypes(ts) {
-      const types3 = Array.isArray(ts) ? ts : ts ? [ts] : [];
-      if (types3.every(rules_1.isJSONType))
-        return types3;
-      throw new Error("type must be JSONType or JSONType[]: " + types3.join(","));
+      const types2 = Array.isArray(ts) ? ts : ts ? [ts] : [];
+      if (types2.every(rules_1.isJSONType))
+        return types2;
+      throw new Error("type must be JSONType or JSONType[]: " + types2.join(","));
     }
     exports.getJSONTypes = getJSONTypes;
-    function coerceAndCheckDataType(it, types3) {
-      const { gen, data: data2, opts } = it;
-      const coerceTo = coerceToTypes(types3, opts.coerceTypes);
-      const checkTypes = types3.length > 0 && !(coerceTo.length === 0 && types3.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types3[0]));
+    function coerceAndCheckDataType(it, types2) {
+      const { gen, data, opts } = it;
+      const coerceTo = coerceToTypes(types2, opts.coerceTypes);
+      const checkTypes = types2.length > 0 && !(coerceTo.length === 0 && types2.length === 1 && (0, applicability_1.schemaHasRulesForType)(it, types2[0]));
       if (checkTypes) {
-        const wrongType = checkDataTypes(types3, data2, opts.strictNumbers, DataType.Wrong);
+        const wrongType = checkDataTypes(types2, data, opts.strictNumbers, DataType.Wrong);
         gen.if(wrongType, () => {
           if (coerceTo.length)
-            coerceData(it, types3, coerceTo);
+            coerceData(it, types2, coerceTo);
           else
             reportTypeError(it);
         });
@@ -38853,15 +38853,15 @@ var require_dataType2 = __commonJS({
     }
     exports.coerceAndCheckDataType = coerceAndCheckDataType;
     var COERCIBLE = /* @__PURE__ */ new Set(["string", "number", "integer", "boolean", "null"]);
-    function coerceToTypes(types3, coerceTypes) {
-      return coerceTypes ? types3.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
+    function coerceToTypes(types2, coerceTypes) {
+      return coerceTypes ? types2.filter((t) => COERCIBLE.has(t) || coerceTypes === "array" && t === "array") : [];
     }
-    function coerceData(it, types3, coerceTo) {
-      const { gen, data: data2, opts } = it;
-      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data2}`);
+    function coerceData(it, types2, coerceTo) {
+      const { gen, data, opts } = it;
+      const dataType = gen.let("dataType", (0, codegen_1._)`typeof ${data}`);
       const coerced = gen.let("coerced", (0, codegen_1._)`undefined`);
       if (opts.coerceTypes === "array") {
-        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data2}) && ${data2}.length == 1`, () => gen.assign(data2, (0, codegen_1._)`${data2}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data2}`).if(checkDataTypes(types3, data2, opts.strictNumbers), () => gen.assign(coerced, data2)));
+        gen.if((0, codegen_1._)`${dataType} == 'object' && Array.isArray(${data}) && ${data}.length == 1`, () => gen.assign(data, (0, codegen_1._)`${data}[0]`).assign(dataType, (0, codegen_1._)`typeof ${data}`).if(checkDataTypes(types2, data, opts.strictNumbers), () => gen.assign(coerced, data)));
       }
       gen.if((0, codegen_1._)`${coerced} !== undefined`);
       for (const t of coerceTo) {
@@ -38873,84 +38873,84 @@ var require_dataType2 = __commonJS({
       reportTypeError(it);
       gen.endIf();
       gen.if((0, codegen_1._)`${coerced} !== undefined`, () => {
-        gen.assign(data2, coerced);
+        gen.assign(data, coerced);
         assignParentData(it, coerced);
       });
       function coerceSpecificType(t) {
         switch (t) {
           case "string":
-            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data2}`).elseIf((0, codegen_1._)`${data2} === null`).assign(coerced, (0, codegen_1._)`""`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "number" || ${dataType} == "boolean"`).assign(coerced, (0, codegen_1._)`"" + ${data}`).elseIf((0, codegen_1._)`${data} === null`).assign(coerced, (0, codegen_1._)`""`);
             return;
           case "number":
-            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data2} === null
-              || (${dataType} == "string" && ${data2} && ${data2} == +${data2})`).assign(coerced, (0, codegen_1._)`+${data2}`);
+            gen.elseIf((0, codegen_1._)`${dataType} == "boolean" || ${data} === null
+              || (${dataType} == "string" && ${data} && ${data} == +${data})`).assign(coerced, (0, codegen_1._)`+${data}`);
             return;
           case "integer":
-            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data2} === null
-              || (${dataType} === "string" && ${data2} && ${data2} == +${data2} && !(${data2} % 1))`).assign(coerced, (0, codegen_1._)`+${data2}`);
+            gen.elseIf((0, codegen_1._)`${dataType} === "boolean" || ${data} === null
+              || (${dataType} === "string" && ${data} && ${data} == +${data} && !(${data} % 1))`).assign(coerced, (0, codegen_1._)`+${data}`);
             return;
           case "boolean":
-            gen.elseIf((0, codegen_1._)`${data2} === "false" || ${data2} === 0 || ${data2} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data2} === "true" || ${data2} === 1`).assign(coerced, true);
+            gen.elseIf((0, codegen_1._)`${data} === "false" || ${data} === 0 || ${data} === null`).assign(coerced, false).elseIf((0, codegen_1._)`${data} === "true" || ${data} === 1`).assign(coerced, true);
             return;
           case "null":
-            gen.elseIf((0, codegen_1._)`${data2} === "" || ${data2} === 0 || ${data2} === false`);
+            gen.elseIf((0, codegen_1._)`${data} === "" || ${data} === 0 || ${data} === false`);
             gen.assign(coerced, null);
             return;
           case "array":
             gen.elseIf((0, codegen_1._)`${dataType} === "string" || ${dataType} === "number"
-              || ${dataType} === "boolean" || ${data2} === null`).assign(coerced, (0, codegen_1._)`[${data2}]`);
+              || ${dataType} === "boolean" || ${data} === null`).assign(coerced, (0, codegen_1._)`[${data}]`);
         }
       }
     }
     function assignParentData({ gen, parentData, parentDataProperty }, expr) {
       gen.if((0, codegen_1._)`${parentData} !== undefined`, () => gen.assign((0, codegen_1._)`${parentData}[${parentDataProperty}]`, expr));
     }
-    function checkDataType(dataType, data2, strictNums, correct = DataType.Correct) {
+    function checkDataType(dataType, data, strictNums, correct = DataType.Correct) {
       const EQ = correct === DataType.Correct ? codegen_1.operators.EQ : codegen_1.operators.NEQ;
       let cond;
       switch (dataType) {
         case "null":
-          return (0, codegen_1._)`${data2} ${EQ} null`;
+          return (0, codegen_1._)`${data} ${EQ} null`;
         case "array":
-          cond = (0, codegen_1._)`Array.isArray(${data2})`;
+          cond = (0, codegen_1._)`Array.isArray(${data})`;
           break;
         case "object":
-          cond = (0, codegen_1._)`${data2} && typeof ${data2} == "object" && !Array.isArray(${data2})`;
+          cond = (0, codegen_1._)`${data} && typeof ${data} == "object" && !Array.isArray(${data})`;
           break;
         case "integer":
-          cond = numCond((0, codegen_1._)`!(${data2} % 1) && !isNaN(${data2})`);
+          cond = numCond((0, codegen_1._)`!(${data} % 1) && !isNaN(${data})`);
           break;
         case "number":
           cond = numCond();
           break;
         default:
-          return (0, codegen_1._)`typeof ${data2} ${EQ} ${dataType}`;
+          return (0, codegen_1._)`typeof ${data} ${EQ} ${dataType}`;
       }
       return correct === DataType.Correct ? cond : (0, codegen_1.not)(cond);
       function numCond(_cond = codegen_1.nil) {
-        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data2} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data2})` : codegen_1.nil);
+        return (0, codegen_1.and)((0, codegen_1._)`typeof ${data} == "number"`, _cond, strictNums ? (0, codegen_1._)`isFinite(${data})` : codegen_1.nil);
       }
     }
     exports.checkDataType = checkDataType;
-    function checkDataTypes(dataTypes, data2, strictNums, correct) {
+    function checkDataTypes(dataTypes, data, strictNums, correct) {
       if (dataTypes.length === 1) {
-        return checkDataType(dataTypes[0], data2, strictNums, correct);
+        return checkDataType(dataTypes[0], data, strictNums, correct);
       }
       let cond;
-      const types3 = (0, util_1.toHash)(dataTypes);
-      if (types3.array && types3.object) {
-        const notObj = (0, codegen_1._)`typeof ${data2} != "object"`;
-        cond = types3.null ? notObj : (0, codegen_1._)`!${data2} || ${notObj}`;
-        delete types3.null;
-        delete types3.array;
-        delete types3.object;
+      const types2 = (0, util_1.toHash)(dataTypes);
+      if (types2.array && types2.object) {
+        const notObj = (0, codegen_1._)`typeof ${data} != "object"`;
+        cond = types2.null ? notObj : (0, codegen_1._)`!${data} || ${notObj}`;
+        delete types2.null;
+        delete types2.array;
+        delete types2.object;
       } else {
         cond = codegen_1.nil;
       }
-      if (types3.number)
-        delete types3.integer;
-      for (const t in types3)
-        cond = (0, codegen_1.and)(cond, checkDataType(t, data2, strictNums, correct));
+      if (types2.number)
+        delete types2.integer;
+      for (const t in types2)
+        cond = (0, codegen_1.and)(cond, checkDataType(t, data, strictNums, correct));
       return cond;
     }
     exports.checkDataTypes = checkDataTypes;
@@ -38964,12 +38964,12 @@ var require_dataType2 = __commonJS({
     }
     exports.reportTypeError = reportTypeError;
     function getTypeErrorContext(it) {
-      const { gen, data: data2, schema: schema2 } = it;
+      const { gen, data, schema: schema2 } = it;
       const schemaCode = (0, util_1.schemaRefOrVal)(it, schema2, "type");
       return {
         gen,
         keyword: "type",
-        data: data2,
+        data,
         schema: schema2.type,
         schemaCode,
         schemaValue: schemaCode,
@@ -39001,10 +39001,10 @@ var require_defaults2 = __commonJS({
     }
     exports.assignDefaults = assignDefaults;
     function assignDefault(it, prop, defaultValue) {
-      const { gen, compositeRule, data: data2, opts } = it;
+      const { gen, compositeRule, data, opts } = it;
       if (defaultValue === void 0)
         return;
-      const childData = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(prop)}`;
+      const childData = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(prop)}`;
       if (compositeRule) {
         (0, util_1.checkStrictMode)(it, `default is ignored for: ${childData}`);
         return;
@@ -39029,15 +39029,15 @@ var require_code4 = __commonJS({
     var names_1 = require_names2();
     var util_2 = require_util3();
     function checkReportMissingProp(cxt, prop) {
-      const { gen, data: data2, it } = cxt;
-      gen.if(noPropertyInData(gen, data2, prop, it.opts.ownProperties), () => {
+      const { gen, data, it } = cxt;
+      gen.if(noPropertyInData(gen, data, prop, it.opts.ownProperties), () => {
         cxt.setParams({ missingProperty: (0, codegen_1._)`${prop}` }, true);
         cxt.error();
       });
     }
     exports.checkReportMissingProp = checkReportMissingProp;
-    function checkMissingProp({ gen, data: data2, it: { opts } }, properties, missing) {
-      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data2, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
+    function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
+      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
@@ -39053,18 +39053,18 @@ var require_code4 = __commonJS({
       });
     }
     exports.hasPropFunc = hasPropFunc;
-    function isOwnProperty(gen, data2, property) {
-      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data2}, ${property})`;
+    function isOwnProperty(gen, data, property) {
+      return (0, codegen_1._)`${hasPropFunc(gen)}.call(${data}, ${property})`;
     }
     exports.isOwnProperty = isOwnProperty;
-    function propertyInData(gen, data2, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} !== undefined`;
-      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data2, property)}` : cond;
+    function propertyInData(gen, data, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} !== undefined`;
+      return ownProperties ? (0, codegen_1._)`${cond} && ${isOwnProperty(gen, data, property)}` : cond;
     }
     exports.propertyInData = propertyInData;
-    function noPropertyInData(gen, data2, property, ownProperties) {
-      const cond = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(property)} === undefined`;
-      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data2, property))) : cond;
+    function noPropertyInData(gen, data, property, ownProperties) {
+      const cond = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(property)} === undefined`;
+      return ownProperties ? (0, codegen_1.or)(cond, (0, codegen_1.not)(isOwnProperty(gen, data, property))) : cond;
     }
     exports.noPropertyInData = noPropertyInData;
     function allSchemaProperties(schemaMap) {
@@ -39075,8 +39075,8 @@ var require_code4 = __commonJS({
       return allSchemaProperties(schemaMap).filter((p) => !(0, util_1.alwaysValidSchema)(it, schemaMap[p]));
     }
     exports.schemaProperties = schemaProperties;
-    function callValidateCode({ schemaCode, data: data2, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
-      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data2}, ${topSchemaRef}${schemaPath}` : data2;
+    function callValidateCode({ schemaCode, data, it: { gen, topSchemaRef, schemaPath, errorPath }, it }, func, context, passSchema) {
+      const dataAndSchema = passSchema ? (0, codegen_1._)`${schemaCode}, ${data}, ${topSchemaRef}${schemaPath}` : data;
       const valCxt = [
         [names_1.default.instancePath, (0, codegen_1.strConcat)(names_1.default.instancePath, errorPath)],
         [names_1.default.parentData, it.parentData],
@@ -39102,7 +39102,7 @@ var require_code4 = __commonJS({
     }
     exports.usePattern = usePattern;
     function validateArray(cxt) {
-      const { gen, data: data2, keyword, it } = cxt;
+      const { gen, data, keyword, it } = cxt;
       const valid = gen.name("valid");
       if (it.allErrors) {
         const validArr = gen.let("valid", true);
@@ -39113,7 +39113,7 @@ var require_code4 = __commonJS({
       validateItems(() => gen.break());
       return valid;
       function validateItems(notValid) {
-        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
         gen.forRange("i", 0, len, (i) => {
           cxt.subschema({
             keyword,
@@ -39223,8 +39223,8 @@ var require_keyword2 = __commonJS({
     }
     exports.funcKeywordCode = funcKeywordCode;
     function modifyData(cxt) {
-      const { gen, data: data2, it } = cxt;
-      gen.if(it.parentData, () => gen.assign(data2, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
+      const { gen, data, it } = cxt;
+      gen.if(it.parentData, () => gen.assign(data, (0, codegen_1._)`${it.parentData}[${it.parentDataProperty}]`));
     }
     function addErrs(cxt, errs) {
       const { gen } = cxt;
@@ -39307,8 +39307,8 @@ var require_subschema2 = __commonJS({
       throw new Error('either "keyword" or "schema" must be passed');
     }
     exports.getSubschema = getSubschema;
-    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data: data2, dataTypes, propertyName }) {
-      if (data2 !== void 0 && dataProp !== void 0) {
+    function extendSubschemaData(subschema, it, { dataProp, dataPropType: dpType, data, dataTypes, propertyName }) {
+      if (data !== void 0 && dataProp !== void 0) {
         throw new Error('both "data" and "dataProp" passed, only one allowed');
       }
       const { gen } = it;
@@ -39320,8 +39320,8 @@ var require_subschema2 = __commonJS({
         subschema.parentDataProperty = (0, codegen_1._)`${dataProp}`;
         subschema.dataPathArr = [...dataPathArr, subschema.parentDataProperty];
       }
-      if (data2 !== void 0) {
-        const nextData = data2 instanceof codegen_1.Name ? data2 : gen.let("data", data2, true);
+      if (data !== void 0) {
+        const nextData = data instanceof codegen_1.Name ? data : gen.let("data", data, true);
         dataContextProps(nextData);
         if (propertyName !== void 0)
           subschema.propertyName = propertyName;
@@ -39589,26 +39589,26 @@ var require_resolve2 = __commonJS({
         addAnchor.call(this, sch.$anchor);
         addAnchor.call(this, sch.$dynamicAnchor);
         baseIds[jsonPtr] = innerBaseId;
-        function addRef(ref2) {
+        function addRef(ref) {
           const _resolve = this.opts.uriResolver.resolve;
-          ref2 = normalizeId(innerBaseId ? _resolve(innerBaseId, ref2) : ref2);
-          if (schemaRefs.has(ref2))
-            throw ambiguos(ref2);
-          schemaRefs.add(ref2);
-          let schOrRef = this.refs[ref2];
+          ref = normalizeId(innerBaseId ? _resolve(innerBaseId, ref) : ref);
+          if (schemaRefs.has(ref))
+            throw ambiguos(ref);
+          schemaRefs.add(ref);
+          let schOrRef = this.refs[ref];
           if (typeof schOrRef == "string")
             schOrRef = this.refs[schOrRef];
           if (typeof schOrRef == "object") {
-            checkAmbiguosRef(sch, schOrRef.schema, ref2);
-          } else if (ref2 !== normalizeId(fullPath)) {
-            if (ref2[0] === "#") {
-              checkAmbiguosRef(sch, localRefs[ref2], ref2);
-              localRefs[ref2] = sch;
+            checkAmbiguosRef(sch, schOrRef.schema, ref);
+          } else if (ref !== normalizeId(fullPath)) {
+            if (ref[0] === "#") {
+              checkAmbiguosRef(sch, localRefs[ref], ref);
+              localRefs[ref] = sch;
             } else {
-              this.refs[ref2] = fullPath;
+              this.refs[ref] = fullPath;
             }
           }
-          return ref2;
+          return ref;
         }
         function addAnchor(anchor) {
           if (typeof anchor == "string") {
@@ -39619,12 +39619,12 @@ var require_resolve2 = __commonJS({
         }
       });
       return localRefs;
-      function checkAmbiguosRef(sch1, sch2, ref2) {
+      function checkAmbiguosRef(sch1, sch2, ref) {
         if (sch2 !== void 0 && !equal(sch1, sch2))
-          throw ambiguos(ref2);
+          throw ambiguos(ref);
       }
-      function ambiguos(ref2) {
-        return new Error(`reference "${ref2}" resolves to more than one schema`);
+      function ambiguos(ref) {
+        return new Error(`reference "${ref}" resolves to more than one schema`);
       }
     }
     exports.getSchemaRefs = getSchemaRefs;
@@ -39754,9 +39754,9 @@ var require_validate2 = __commonJS({
     function typeAndKeywords(it, errsCount) {
       if (it.opts.jtd)
         return schemaKeywords(it, [], false, errsCount);
-      const types3 = (0, dataType_1.getSchemaTypes)(it.schema);
-      const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types3);
-      schemaKeywords(it, types3, !checkedTypes, errsCount);
+      const types2 = (0, dataType_1.getSchemaTypes)(it.schema);
+      const checkedTypes = (0, dataType_1.coerceAndCheckDataType)(it, types2);
+      schemaKeywords(it, types2, !checkedTypes, errsCount);
     }
     function checkRefsAndKeywords(it) {
       const { schema: schema2, errSchemaPath, opts, self: self2 } = it;
@@ -39806,15 +39806,15 @@ var require_validate2 = __commonJS({
       if (items instanceof codegen_1.Name)
         gen.assign((0, codegen_1._)`${evaluated}.items`, items);
     }
-    function schemaKeywords(it, types3, typeErrors, errsCount) {
-      const { gen, schema: schema2, data: data2, allErrors, opts, self: self2 } = it;
+    function schemaKeywords(it, types2, typeErrors, errsCount) {
+      const { gen, schema: schema2, data, allErrors, opts, self: self2 } = it;
       const { RULES } = self2;
       if (schema2.$ref && (opts.ignoreKeywordsWithRef || !(0, util_1.schemaHasRulesButRef)(schema2, RULES))) {
         gen.block(() => keywordCode(it, "$ref", RULES.all.$ref.definition));
         return;
       }
       if (!opts.jtd)
-        checkStrictTypes(it, types3);
+        checkStrictTypes(it, types2);
       gen.block(() => {
         for (const group of RULES.rules)
           groupKeywords(group);
@@ -39824,9 +39824,9 @@ var require_validate2 = __commonJS({
         if (!(0, applicability_1.shouldUseGroup)(schema2, group))
           return;
         if (group.type) {
-          gen.if((0, dataType_2.checkDataType)(group.type, data2, opts.strictNumbers));
+          gen.if((0, dataType_2.checkDataType)(group.type, data, opts.strictNumbers));
           iterateKeywords(it, group);
-          if (types3.length === 1 && types3[0] === group.type && typeErrors) {
+          if (types2.length === 1 && types2[0] === group.type && typeErrors) {
             gen.else();
             (0, dataType_2.reportTypeError)(it);
           }
@@ -39850,27 +39850,27 @@ var require_validate2 = __commonJS({
         }
       });
     }
-    function checkStrictTypes(it, types3) {
+    function checkStrictTypes(it, types2) {
       if (it.schemaEnv.meta || !it.opts.strictTypes)
         return;
-      checkContextTypes(it, types3);
+      checkContextTypes(it, types2);
       if (!it.opts.allowUnionTypes)
-        checkMultipleTypes(it, types3);
+        checkMultipleTypes(it, types2);
       checkKeywordTypes(it, it.dataTypes);
     }
-    function checkContextTypes(it, types3) {
-      if (!types3.length)
+    function checkContextTypes(it, types2) {
+      if (!types2.length)
         return;
       if (!it.dataTypes.length) {
-        it.dataTypes = types3;
+        it.dataTypes = types2;
         return;
       }
-      types3.forEach((t) => {
+      types2.forEach((t) => {
         if (!includesType(it.dataTypes, t)) {
           strictTypesError(it, `type "${t}" not allowed by context "${it.dataTypes.join(",")}"`);
         }
       });
-      narrowSchemaTypes(it, types3);
+      narrowSchemaTypes(it, types2);
     }
     function checkMultipleTypes(it, ts) {
       if (ts.length > 1 && !(ts.length === 2 && ts.includes("null"))) {
@@ -40097,20 +40097,20 @@ var require_validate2 = __commonJS({
     var RELATIVE_JSON_POINTER = /^([0-9]+)(#|\/(?:[^~]|~0|~1)*)?$/;
     function getData($data, { dataLevel, dataNames, dataPathArr }) {
       let jsonPointer;
-      let data2;
+      let data;
       if ($data === "")
         return names_1.default.rootData;
       if ($data[0] === "/") {
         if (!JSON_POINTER.test($data))
           throw new Error(`Invalid JSON-pointer: ${$data}`);
         jsonPointer = $data;
-        data2 = names_1.default.rootData;
+        data = names_1.default.rootData;
       } else {
-        const matches = RELATIVE_JSON_POINTER.exec($data);
-        if (!matches)
+        const matches2 = RELATIVE_JSON_POINTER.exec($data);
+        if (!matches2)
           throw new Error(`Invalid JSON-pointer: ${$data}`);
-        const up = +matches[1];
-        jsonPointer = matches[2];
+        const up = +matches2[1];
+        jsonPointer = matches2[2];
         if (jsonPointer === "#") {
           if (up >= dataLevel)
             throw new Error(errorMsg("property/index", up));
@@ -40118,16 +40118,16 @@ var require_validate2 = __commonJS({
         }
         if (up > dataLevel)
           throw new Error(errorMsg("data", up));
-        data2 = dataNames[dataLevel - up];
+        data = dataNames[dataLevel - up];
         if (!jsonPointer)
-          return data2;
+          return data;
       }
-      let expr = data2;
+      let expr = data;
       const segments = jsonPointer.split("/");
       for (const segment of segments) {
         if (segment) {
-          data2 = (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
-          expr = (0, codegen_1._)`${expr} && ${data2}`;
+          data = (0, codegen_1._)`${data}${(0, codegen_1.getProperty)((0, util_1.unescapeJsonPointer)(segment))}`;
+          expr = (0, codegen_1._)`${expr} && ${data}`;
         }
       }
       return expr;
@@ -40162,9 +40162,9 @@ var require_ref_error2 = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     var resolve_1 = require_resolve2();
     var MissingRefError = class extends Error {
-      constructor(resolver, baseId, ref2, msg) {
-        super(msg || `can't resolve reference ${ref2} from id ${baseId}`);
-        this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref2);
+      constructor(resolver, baseId, ref, msg) {
+        super(msg || `can't resolve reference ${ref} from id ${baseId}`);
+        this.missingRef = (0, resolve_1.resolveUrl)(resolver, baseId, ref);
         this.missingSchema = (0, resolve_1.normalizeId)((0, resolve_1.getFullPath)(resolver, this.missingRef));
       }
     };
@@ -40290,22 +40290,22 @@ var require_compile2 = __commonJS({
       }
     }
     exports.compileSchema = compileSchema;
-    function resolveRef(root, baseId, ref2) {
+    function resolveRef(root, baseId, ref) {
       var _a;
-      ref2 = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref2);
-      const schOrFunc = root.refs[ref2];
+      ref = (0, resolve_1.resolveUrl)(this.opts.uriResolver, baseId, ref);
+      const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve3.call(this, root, ref2);
+      let _sch = resolve3.call(this, root, ref);
       if (_sch === void 0) {
-        const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref2];
+        const schema2 = (_a = root.localRefs) === null || _a === void 0 ? void 0 : _a[ref];
         const { schemaId } = this.opts;
         if (schema2)
           _sch = new SchemaEnv({ schema: schema2, schemaId, root, baseId });
       }
       if (_sch === void 0)
         return;
-      return root.refs[ref2] = inlineOrCompile.call(this, _sch);
+      return root.refs[ref] = inlineOrCompile.call(this, _sch);
     }
     exports.resolveRef = resolveRef;
     function inlineOrCompile(sch) {
@@ -40323,14 +40323,14 @@ var require_compile2 = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve3(root, ref2) {
+    function resolve3(root, ref) {
       let sch;
-      while (typeof (sch = this.refs[ref2]) == "string")
-        ref2 = sch;
-      return sch || this.schemas[ref2] || resolveSchema.call(this, root, ref2);
+      while (typeof (sch = this.refs[ref]) == "string")
+        ref = sch;
+      return sch || this.schemas[ref] || resolveSchema.call(this, root, ref);
     }
-    function resolveSchema(root, ref2) {
-      const p = this.opts.uriResolver.parse(ref2);
+    function resolveSchema(root, ref) {
+      const p = this.opts.uriResolver.parse(ref);
       const refPath = (0, resolve_1._getFullPath)(this.opts.uriResolver, p);
       let baseId = (0, resolve_1.getFullPath)(this.opts.uriResolver, root.baseId, void 0);
       if (Object.keys(root.schema).length > 0 && refPath === baseId) {
@@ -40348,7 +40348,7 @@ var require_compile2 = __commonJS({
         return;
       if (!schOrRef.validate)
         compileSchema.call(this, schOrRef);
-      if (id === (0, resolve_1.normalizeId)(ref2)) {
+      if (id === (0, resolve_1.normalizeId)(ref)) {
         const { schema: schema2 } = schOrRef;
         const { schemaId } = this.opts;
         const schId = schema2[schemaId];
@@ -40751,11 +40751,11 @@ var require_schemes2 = __commonJS({
         urnComponent.error = "URN can not be parsed";
         return urnComponent;
       }
-      const matches = urnComponent.path.match(URN_REG);
-      if (matches) {
+      const matches2 = urnComponent.path.match(URN_REG);
+      if (matches2) {
         const scheme = options.scheme || urnComponent.scheme || "urn";
-        urnComponent.nid = matches[1].toLowerCase();
-        urnComponent.nss = matches[2];
+        urnComponent.nid = matches2[1].toLowerCase();
+        urnComponent.nss = matches2[2];
         const urnScheme = `${scheme}:${options.nid || urnComponent.nid}`;
         const schemeHandler = getSchemeHandler(urnScheme);
         urnComponent.path = void 0;
@@ -40816,7 +40816,7 @@ var require_schemes2 = __commonJS({
         serialize: httpSerialize
       }
     );
-    var ws = (
+    var ws2 = (
       /** @type {SchemeHandler} */
       {
         scheme: "ws",
@@ -40829,9 +40829,9 @@ var require_schemes2 = __commonJS({
       /** @type {SchemeHandler} */
       {
         scheme: "wss",
-        domainHost: ws.domainHost,
-        parse: ws.parse,
-        serialize: ws.serialize
+        domainHost: ws2.domainHost,
+        parse: ws2.parse,
+        serialize: ws2.serialize
       }
     );
     var urn = (
@@ -40857,7 +40857,7 @@ var require_schemes2 = __commonJS({
       {
         http: http3,
         https: https2,
-        ws,
+        ws: ws2,
         wss,
         urn,
         "urn:uuid": urnuuid
@@ -40891,24 +40891,24 @@ var require_fast_uri2 = __commonJS({
     function normalize(uri, options) {
       if (typeof uri === "string") {
         uri = /** @type {T} */
-        serialize(parse4(uri, options), options);
+        serialize(parse(uri, options), options);
       } else if (typeof uri === "object") {
         uri = /** @type {T} */
-        parse4(serialize(uri, options), options);
+        parse(serialize(uri, options), options);
       }
       return uri;
     }
     function resolve3(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
-      const resolved = resolveComponent(parse4(baseURI, schemelessOptions), parse4(relativeURI, schemelessOptions), schemelessOptions, true);
+      const resolved = resolveComponent(parse(baseURI, schemelessOptions), parse(relativeURI, schemelessOptions), schemelessOptions, true);
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
     function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
-        base = parse4(serialize(base, options), options);
-        relative = parse4(serialize(relative, options), options);
+        base = parse(serialize(base, options), options);
+        relative = parse(serialize(relative, options), options);
       }
       options = options || {};
       if (!options.tolerant && relative.scheme) {
@@ -40960,13 +40960,13 @@ var require_fast_uri2 = __commonJS({
     function equal(uriA, uriB, options) {
       if (typeof uriA === "string") {
         uriA = unescape(uriA);
-        uriA = serialize(normalizeComponentEncoding(parse4(uriA, options), true), { ...options, skipEscape: true });
+        uriA = serialize(normalizeComponentEncoding(parse(uriA, options), true), { ...options, skipEscape: true });
       } else if (typeof uriA === "object") {
         uriA = serialize(normalizeComponentEncoding(uriA, true), { ...options, skipEscape: true });
       }
       if (typeof uriB === "string") {
         uriB = unescape(uriB);
-        uriB = serialize(normalizeComponentEncoding(parse4(uriB, options), true), { ...options, skipEscape: true });
+        uriB = serialize(normalizeComponentEncoding(parse(uriB, options), true), { ...options, skipEscape: true });
       } else if (typeof uriB === "object") {
         uriB = serialize(normalizeComponentEncoding(uriB, true), { ...options, skipEscape: true });
       }
@@ -41035,7 +41035,7 @@ var require_fast_uri2 = __commonJS({
       return uriTokens.join("");
     }
     var URI_PARSE = /^(?:([^#/:?]+):)?(?:\/\/((?:([^#/?@]*)@)?(\[[^#/?\]]+\]|[^#/:?]*)(?::(\d*))?))?([^#?]*)(?:\?([^#]*))?(?:#((?:.|[\n\r])*))?/u;
-    function parse4(uri, opts) {
+    function parse(uri, opts) {
       const options = Object.assign({}, opts);
       const parsed = {
         scheme: void 0,
@@ -41054,17 +41054,17 @@ var require_fast_uri2 = __commonJS({
           uri = "//" + uri;
         }
       }
-      const matches = uri.match(URI_PARSE);
-      if (matches) {
-        parsed.scheme = matches[1];
-        parsed.userinfo = matches[3];
-        parsed.host = matches[4];
-        parsed.port = parseInt(matches[5], 10);
-        parsed.path = matches[6] || "";
-        parsed.query = matches[7];
-        parsed.fragment = matches[8];
+      const matches2 = uri.match(URI_PARSE);
+      if (matches2) {
+        parsed.scheme = matches2[1];
+        parsed.userinfo = matches2[3];
+        parsed.host = matches2[4];
+        parsed.port = parseInt(matches2[5], 10);
+        parsed.path = matches2[6] || "";
+        parsed.query = matches2[7];
+        parsed.fragment = matches2[8];
         if (isNaN(parsed.port)) {
-          parsed.port = matches[5];
+          parsed.port = matches2[5];
         }
         if (parsed.host) {
           const ipv4result = isIPv4(parsed.host);
@@ -41129,7 +41129,7 @@ var require_fast_uri2 = __commonJS({
       resolveComponent,
       equal,
       serialize,
-      parse: parse4
+      parse
     };
     module.exports = fastUri;
     module.exports.default = fastUri;
@@ -41303,7 +41303,7 @@ var require_core3 = __commonJS({
         const { meta, schemaId } = this.opts;
         return this.opts.defaultMeta = typeof meta == "object" ? meta[schemaId] || meta : void 0;
       }
-      validate(schemaKeyRef, data2) {
+      validate(schemaKeyRef, data) {
         let v;
         if (typeof schemaKeyRef == "string") {
           v = this.getSchema(schemaKeyRef);
@@ -41312,7 +41312,7 @@ var require_core3 = __commonJS({
         } else {
           v = this.compile(schemaKeyRef);
         }
-        const valid = v(data2);
+        const valid = v(data);
         if (!("$async" in v))
           this.errors = v.errors;
         return valid;
@@ -41348,26 +41348,26 @@ var require_core3 = __commonJS({
             return _compileAsync.call(this, sch);
           }
         }
-        function checkLoaded({ missingSchema: ref2, missingRef }) {
-          if (this.refs[ref2]) {
-            throw new Error(`AnySchema ${ref2} is loaded but ${missingRef} cannot be resolved`);
+        function checkLoaded({ missingSchema: ref, missingRef }) {
+          if (this.refs[ref]) {
+            throw new Error(`AnySchema ${ref} is loaded but ${missingRef} cannot be resolved`);
           }
         }
-        async function loadMissingSchema(ref2) {
-          const _schema = await _loadSchema.call(this, ref2);
-          if (!this.refs[ref2])
+        async function loadMissingSchema(ref) {
+          const _schema = await _loadSchema.call(this, ref);
+          if (!this.refs[ref])
             await loadMetaSchema.call(this, _schema.$schema);
-          if (!this.refs[ref2])
-            this.addSchema(_schema, ref2, meta);
+          if (!this.refs[ref])
+            this.addSchema(_schema, ref, meta);
         }
-        async function _loadSchema(ref2) {
-          const p = this._loading[ref2];
+        async function _loadSchema(ref) {
+          const p = this._loading[ref];
           if (p)
             return p;
           try {
-            return await (this._loading[ref2] = loadSchema(ref2));
+            return await (this._loading[ref] = loadSchema(ref));
           } finally {
-            delete this._loading[ref2];
+            delete this._loading[ref];
           }
         }
       }
@@ -41547,25 +41547,25 @@ var require_core3 = __commonJS({
         metaSchema = JSON.parse(JSON.stringify(metaSchema));
         for (const jsonPointer of keywordsJsonPointers) {
           const segments = jsonPointer.split("/").slice(1);
-          let keywords2 = metaSchema;
+          let keywords = metaSchema;
           for (const seg of segments)
-            keywords2 = keywords2[seg];
+            keywords = keywords[seg];
           for (const key in rules) {
             const rule = rules[key];
             if (typeof rule != "object")
               continue;
             const { $data } = rule.definition;
-            const schema2 = keywords2[key];
+            const schema2 = keywords[key];
             if ($data && schema2)
-              keywords2[key] = schemaOrData(schema2);
+              keywords[key] = schemaOrData(schema2);
           }
         }
         return metaSchema;
       }
-      _removeAllSchemas(schemas, regex) {
+      _removeAllSchemas(schemas, regex2) {
         for (const keyRef in schemas) {
           const sch = schemas[keyRef];
-          if (!regex || regex.test(keyRef)) {
+          if (!regex2 || regex2.test(keyRef)) {
             if (typeof sch == "string") {
               delete schemas[keyRef];
             } else if (sch && !sch.meta) {
@@ -41941,8 +41941,8 @@ var require_limitNumber2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
-        cxt.fail$data((0, codegen_1._)`${data2} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data2})`);
+        const { keyword, data, schemaCode } = cxt;
+        cxt.fail$data((0, codegen_1._)`${data} ${KWDs[keyword].fail} ${schemaCode} || isNaN(${data})`);
       }
     };
     exports.default = def;
@@ -41966,11 +41966,11 @@ var require_multipleOf2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, schemaCode, it } = cxt;
+        const { gen, data, schemaCode, it } = cxt;
         const prec = it.opts.multipleOfPrecision;
         const res = gen.let("res");
         const invalid = prec ? (0, codegen_1._)`Math.abs(Math.round(${res}) - ${res}) > 1e-${prec}` : (0, codegen_1._)`${res} !== parseInt(${res})`;
-        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data2}/${schemaCode}, ${invalid}))`);
+        cxt.fail$data((0, codegen_1._)`(${schemaCode} === 0 || (${res} = ${data}/${schemaCode}, ${invalid}))`);
       }
     };
     exports.default = def;
@@ -42025,9 +42025,9 @@ var require_limitLength2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode, it } = cxt;
+        const { keyword, data, schemaCode, it } = cxt;
         const op = keyword === "maxLength" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        const len = it.opts.unicode === false ? (0, codegen_1._)`${data2}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data2})`;
+        const len = it.opts.unicode === false ? (0, codegen_1._)`${data}.length` : (0, codegen_1._)`${(0, util_1.useFunc)(cxt.gen, ucs2length_1.default)}(${data})`;
         cxt.fail$data((0, codegen_1._)`${len} ${op} ${schemaCode}`);
       }
     };
@@ -42053,10 +42053,10 @@ var require_pattern2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { data, $data, schema: schema2, schemaCode, it } = cxt;
         const u = it.opts.unicodeRegExp ? "u" : "";
         const regExp = $data ? (0, codegen_1._)`(new RegExp(${schemaCode}, ${u}))` : (0, code_1.usePattern)(cxt, schema2);
-        cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data2})`);
+        cxt.fail$data((0, codegen_1._)`!${regExp}.test(${data})`);
       }
     };
     exports.default = def;
@@ -42083,9 +42083,9 @@ var require_limitProperties2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
+        const { keyword, data, schemaCode } = cxt;
         const op = keyword === "maxProperties" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`Object.keys(${data2}).length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`Object.keys(${data}).length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -42111,7 +42111,7 @@ var require_required2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, schemaCode, data: data2, $data, it } = cxt;
+        const { gen, schema: schema2, schemaCode, data, $data, it } = cxt;
         const { opts } = it;
         if (!$data && schema2.length === 0)
           return;
@@ -42155,13 +42155,13 @@ var require_required2 = __commonJS({
         function loopAllRequired() {
           gen.forOf("prop", schemaCode, (prop) => {
             cxt.setParams({ missingProperty: prop });
-            gen.if((0, code_1.noPropertyInData)(gen, data2, prop, opts.ownProperties), () => cxt.error());
+            gen.if((0, code_1.noPropertyInData)(gen, data, prop, opts.ownProperties), () => cxt.error());
           });
         }
         function loopUntilMissing(missing, valid) {
           cxt.setParams({ missingProperty: missing });
           gen.forOf(missing, schemaCode, () => {
-            gen.assign(valid, (0, code_1.propertyInData)(gen, data2, missing, opts.ownProperties));
+            gen.assign(valid, (0, code_1.propertyInData)(gen, data, missing, opts.ownProperties));
             gen.if((0, codegen_1.not)(valid), () => {
               cxt.error();
               gen.break();
@@ -42194,9 +42194,9 @@ var require_limitItems2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { keyword, data: data2, schemaCode } = cxt;
+        const { keyword, data, schemaCode } = cxt;
         const op = keyword === "maxItems" ? codegen_1.operators.GT : codegen_1.operators.LT;
-        cxt.fail$data((0, codegen_1._)`${data2}.length ${op} ${schemaCode}`);
+        cxt.fail$data((0, codegen_1._)`${data}.length ${op} ${schemaCode}`);
       }
     };
     exports.default = def;
@@ -42234,7 +42234,7 @@ var require_uniqueItems2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schema: schema2, parentSchema, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, parentSchema, schemaCode, it } = cxt;
         if (!$data && !schema2)
           return;
         const valid = gen.let("valid");
@@ -42242,7 +42242,7 @@ var require_uniqueItems2 = __commonJS({
         cxt.block$data(valid, validateUniqueItems, (0, codegen_1._)`${schemaCode} === false`);
         cxt.ok(valid);
         function validateUniqueItems() {
-          const i = gen.let("i", (0, codegen_1._)`${data2}.length`);
+          const i = gen.let("i", (0, codegen_1._)`${data}.length`);
           const j = gen.let("j");
           cxt.setParams({ i, j });
           gen.assign(valid, true);
@@ -42256,7 +42256,7 @@ var require_uniqueItems2 = __commonJS({
           const wrongType = (0, dataType_1.checkDataTypes)(itemTypes, item, it.opts.strictNumbers, dataType_1.DataType.Wrong);
           const indices = gen.const("indices", (0, codegen_1._)`{}`);
           gen.for((0, codegen_1._)`;${i}--;`, () => {
-            gen.let(item, (0, codegen_1._)`${data2}[${i}]`);
+            gen.let(item, (0, codegen_1._)`${data}[${i}]`);
             gen.if(wrongType, (0, codegen_1._)`continue`);
             if (itemTypes.length > 1)
               gen.if((0, codegen_1._)`typeof ${item} == "string"`, (0, codegen_1._)`${item} += "_"`);
@@ -42270,7 +42270,7 @@ var require_uniqueItems2 = __commonJS({
         function loopN2(i, j) {
           const eql = (0, util_1.useFunc)(gen, equal_1.default);
           const outer = gen.name("outer");
-          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data2}[${i}], ${data2}[${j}])`, () => {
+          gen.label(outer).for((0, codegen_1._)`;${i}--;`, () => gen.for((0, codegen_1._)`${j} = ${i}; ${j}--;`, () => gen.if((0, codegen_1._)`${eql}(${data}[${i}], ${data}[${j}])`, () => {
             cxt.error();
             gen.assign(valid, false).break(outer);
           })));
@@ -42298,11 +42298,11 @@ var require_const2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schemaCode, schema: schema2 } = cxt;
+        const { gen, data, $data, schemaCode, schema: schema2 } = cxt;
         if ($data || schema2 && typeof schema2 == "object") {
-          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data2}, ${schemaCode})`);
+          cxt.fail$data((0, codegen_1._)`!${(0, util_1.useFunc)(gen, equal_1.default)}(${data}, ${schemaCode})`);
         } else {
-          cxt.fail((0, codegen_1._)`${schema2} !== ${data2}`);
+          cxt.fail((0, codegen_1._)`${schema2} !== ${data}`);
         }
       }
     };
@@ -42328,7 +42328,7 @@ var require_enum2 = __commonJS({
       $data: true,
       error,
       code(cxt) {
-        const { gen, data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         if (!$data && schema2.length === 0)
           throw new Error("enum must have non-empty array");
         const useLoop = schema2.length >= it.opts.loopEnum;
@@ -42347,11 +42347,11 @@ var require_enum2 = __commonJS({
         cxt.pass(valid);
         function loopEnum() {
           gen.assign(valid, false);
-          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data2}, ${v})`, () => gen.assign(valid, true).break()));
+          gen.forOf("v", schemaCode, (v) => gen.if((0, codegen_1._)`${getEql()}(${data}, ${v})`, () => gen.assign(valid, true).break()));
         }
         function equalCode(vSchema, i) {
           const sch = schema2[i];
-          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data2}, ${vSchema}[${i}])` : (0, codegen_1._)`${data2} === ${sch}`;
+          return typeof sch === "object" && sch !== null ? (0, codegen_1._)`${getEql()}(${data}, ${vSchema}[${i}])` : (0, codegen_1._)`${data} === ${sch}`;
         }
       }
     };
@@ -42426,9 +42426,9 @@ var require_additionalItems2 = __commonJS({
       }
     };
     function validateAdditionalItems(cxt, items) {
-      const { gen, schema: schema2, data: data2, keyword, it } = cxt;
+      const { gen, schema: schema2, data, keyword, it } = cxt;
       it.items = true;
-      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       if (schema2 === false) {
         cxt.setParams({ len: items.length });
         cxt.pass((0, codegen_1._)`${len} <= ${items.length}`);
@@ -42475,13 +42475,13 @@ var require_items2 = __commonJS({
       }
     };
     function validateTuple(cxt, extraItems, schArr = cxt.schema) {
-      const { gen, parentSchema, data: data2, keyword, it } = cxt;
+      const { gen, parentSchema, data, keyword, it } = cxt;
       checkStrictTuple(parentSchema);
       if (it.opts.unevaluated && schArr.length && it.items !== true) {
         it.items = util_1.mergeEvaluated.items(gen, schArr.length, it.items);
       }
       const valid = gen.name("valid");
-      const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+      const len = gen.const("len", (0, codegen_1._)`${data}.length`);
       schArr.forEach((sch, i) => {
         if ((0, util_1.alwaysValidSchema)(it, sch))
           return;
@@ -42578,7 +42578,7 @@ var require_contains2 = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         let min;
         let max;
         const { minContains, maxContains } = parentSchema;
@@ -42588,7 +42588,7 @@ var require_contains2 = __commonJS({
         } else {
           min = 1;
         }
-        const len = gen.const("len", (0, codegen_1._)`${data2}.length`);
+        const len = gen.const("len", (0, codegen_1._)`${data}.length`);
         cxt.setParams({ min, max });
         if (max === void 0 && min === 0) {
           (0, util_1.checkStrictMode)(it, `"minContains" == 0 without "maxContains": "contains" keyword ignored`);
@@ -42613,7 +42613,7 @@ var require_contains2 = __commonJS({
         } else if (min === 0) {
           gen.let(valid, true);
           if (max !== void 0)
-            gen.if((0, codegen_1._)`${data2}.length > 0`, validateItemsWithCount);
+            gen.if((0, codegen_1._)`${data}.length > 0`, validateItemsWithCount);
         } else {
           gen.let(valid, false);
           validateItemsWithCount();
@@ -42696,7 +42696,7 @@ var require_dependencies2 = __commonJS({
       return [propertyDeps, schemaDeps];
     }
     function validatePropertyDeps(cxt, propertyDeps = cxt.schema) {
-      const { gen, data: data2, it } = cxt;
+      const { gen, data, it } = cxt;
       if (Object.keys(propertyDeps).length === 0)
         return;
       const missing = gen.let("missing");
@@ -42704,7 +42704,7 @@ var require_dependencies2 = __commonJS({
         const deps = propertyDeps[prop];
         if (deps.length === 0)
           continue;
-        const hasProperty = (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties);
+        const hasProperty = (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties);
         cxt.setParams({
           property: prop,
           depsCount: deps.length,
@@ -42725,13 +42725,13 @@ var require_dependencies2 = __commonJS({
     }
     exports.validatePropertyDeps = validatePropertyDeps;
     function validateSchemaDeps(cxt, schemaDeps = cxt.schema) {
-      const { gen, data: data2, keyword, it } = cxt;
+      const { gen, data, keyword, it } = cxt;
       const valid = gen.name("valid");
       for (const prop in schemaDeps) {
         if ((0, util_1.alwaysValidSchema)(it, schemaDeps[prop]))
           continue;
         gen.if(
-          (0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties),
+          (0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties),
           () => {
             const schCxt = cxt.subschema({ keyword, schemaProp: prop }, valid);
             cxt.mergeValidEvaluated(schCxt, valid);
@@ -42764,11 +42764,11 @@ var require_propertyNames2 = __commonJS({
       schemaType: ["object", "boolean"],
       error,
       code(cxt) {
-        const { gen, schema: schema2, data: data2, it } = cxt;
+        const { gen, schema: schema2, data, it } = cxt;
         if ((0, util_1.alwaysValidSchema)(it, schema2))
           return;
         const valid = gen.name("valid");
-        gen.forIn("key", data2, (key) => {
+        gen.forIn("key", data, (key) => {
           cxt.setParams({ propertyName: key });
           cxt.subschema({
             keyword: "propertyNames",
@@ -42811,7 +42811,7 @@ var require_additionalProperties2 = __commonJS({
       trackErrors: true,
       error,
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, errsCount, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, errsCount, it } = cxt;
         if (!errsCount)
           throw new Error("ajv implementation error");
         const { allErrors, opts } = it;
@@ -42823,7 +42823,7 @@ var require_additionalProperties2 = __commonJS({
         checkAdditionalProperties();
         cxt.ok((0, codegen_1._)`${errsCount} === ${names_1.default.errors}`);
         function checkAdditionalProperties() {
-          gen.forIn("key", data2, (key) => {
+          gen.forIn("key", data, (key) => {
             if (!props.length && !patProps.length)
               additionalPropertyCode(key);
             else
@@ -42846,7 +42846,7 @@ var require_additionalProperties2 = __commonJS({
           return (0, codegen_1.not)(definedProp);
         }
         function deleteAdditional(key) {
-          gen.code((0, codegen_1._)`delete ${data2}[${key}]`);
+          gen.code((0, codegen_1._)`delete ${data}[${key}]`);
         }
         function additionalPropertyCode(key) {
           if (opts.removeAdditional === "all" || opts.removeAdditional && schema2 === false) {
@@ -42910,7 +42910,7 @@ var require_properties2 = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema2, parentSchema, data: data2, it } = cxt;
+        const { gen, schema: schema2, parentSchema, data, it } = cxt;
         if (it.opts.removeAdditional === "all" && parentSchema.additionalProperties === void 0) {
           additionalProperties_1.default.code(new validate_1.KeywordCxt(it, additionalProperties_1.default, "additionalProperties"));
         }
@@ -42929,7 +42929,7 @@ var require_properties2 = __commonJS({
           if (hasDefault(prop)) {
             applyPropertySchema(prop);
           } else {
-            gen.if((0, code_1.propertyInData)(gen, data2, prop, it.opts.ownProperties));
+            gen.if((0, code_1.propertyInData)(gen, data, prop, it.opts.ownProperties));
             applyPropertySchema(prop);
             if (!it.allErrors)
               gen.else().var(valid, true);
@@ -42968,7 +42968,7 @@ var require_patternProperties2 = __commonJS({
       type: "object",
       schemaType: "object",
       code(cxt) {
-        const { gen, schema: schema2, data: data2, parentSchema, it } = cxt;
+        const { gen, schema: schema2, data, parentSchema, it } = cxt;
         const { opts } = it;
         const patterns = (0, code_1.allSchemaProperties)(schema2);
         const alwaysValidPatterns = patterns.filter((p) => (0, util_1.alwaysValidSchema)(it, schema2[p]));
@@ -43003,7 +43003,7 @@ var require_patternProperties2 = __commonJS({
           }
         }
         function validateProperties(pat) {
-          gen.forIn("key", data2, (key) => {
+          gen.forIn("key", data, (key) => {
             gen.if((0, codegen_1._)`${(0, code_1.usePattern)(cxt, pat)}.test(${key})`, () => {
               const alwaysValid = alwaysValidPatterns.includes(pat);
               if (!alwaysValid) {
@@ -43313,7 +43313,7 @@ var require_format3 = __commonJS({
       $data: true,
       error,
       code(cxt, ruleType) {
-        const { gen, data: data2, $data, schema: schema2, schemaCode, it } = cxt;
+        const { gen, data, $data, schema: schema2, schemaCode, it } = cxt;
         const { opts, errSchemaPath, schemaEnv, self: self2 } = it;
         if (!opts.validateFormats)
           return;
@@ -43337,8 +43337,8 @@ var require_format3 = __commonJS({
             return (0, codegen_1._)`${schemaCode} && !${format}`;
           }
           function invalidFmt() {
-            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format}(${data2}) : ${format}(${data2}))` : (0, codegen_1._)`${format}(${data2})`;
-            const validData = (0, codegen_1._)`(typeof ${format} == "function" ? ${callFormat} : ${format}.test(${data2}))`;
+            const callFormat = schemaEnv.$async ? (0, codegen_1._)`(${fDef}.async ? await ${format}(${data}) : ${format}(${data}))` : (0, codegen_1._)`${format}(${data})`;
+            const validData = (0, codegen_1._)`(typeof ${format} == "function" ? ${callFormat} : ${format}.test(${data}))`;
             return (0, codegen_1._)`${format} && ${format} !== true && ${fType} === ${ruleType} && !${validData}`;
           }
         }
@@ -43375,9 +43375,9 @@ var require_format3 = __commonJS({
             if (typeof formatDef == "object" && !(formatDef instanceof RegExp) && formatDef.async) {
               if (!schemaEnv.$async)
                 throw new Error("async format in sync schema");
-              return (0, codegen_1._)`await ${fmtRef}(${data2})`;
+              return (0, codegen_1._)`await ${fmtRef}(${data})`;
             }
-            return typeof format == "function" ? (0, codegen_1._)`${fmtRef}(${data2})` : (0, codegen_1._)`${fmtRef}.test(${data2})`;
+            return typeof format == "function" ? (0, codegen_1._)`${fmtRef}(${data})` : (0, codegen_1._)`${fmtRef}.test(${data})`;
           }
         }
       }
@@ -43476,7 +43476,7 @@ var require_discriminator2 = __commonJS({
       schemaType: "object",
       error,
       code(cxt) {
-        const { gen, data: data2, schema: schema2, parentSchema, it } = cxt;
+        const { gen, data, schema: schema2, parentSchema, it } = cxt;
         const { oneOf } = parentSchema;
         if (!it.opts.discriminator) {
           throw new Error("discriminator: requires discriminator option");
@@ -43489,7 +43489,7 @@ var require_discriminator2 = __commonJS({
         if (!oneOf)
           throw new Error("discriminator: requires oneOf keyword");
         const valid = gen.let("valid", false);
-        const tag = gen.const("tag", (0, codegen_1._)`${data2}${(0, codegen_1.getProperty)(tagName)}`);
+        const tag = gen.const("tag", (0, codegen_1._)`${data}${(0, codegen_1.getProperty)(tagName)}`);
         gen.if((0, codegen_1._)`typeof ${tag} == "string"`, () => validateMapping(), () => cxt.error(false, { discrError: types_1.DiscrError.Tag, tag, tagName }));
         cxt.ok(valid);
         function validateMapping() {
@@ -43517,12 +43517,12 @@ var require_discriminator2 = __commonJS({
           for (let i = 0; i < oneOf.length; i++) {
             let sch = oneOf[i];
             if ((sch === null || sch === void 0 ? void 0 : sch.$ref) && !(0, util_1.schemaHasRulesButRef)(sch, it.self.RULES)) {
-              const ref2 = sch.$ref;
-              sch = compile_1.resolveRef.call(it.self, it.schemaEnv.root, it.baseId, ref2);
+              const ref = sch.$ref;
+              sch = compile_1.resolveRef.call(it.self, it.schemaEnv.root, it.baseId, ref);
               if (sch instanceof compile_1.SchemaEnv)
                 sch = sch.schema;
               if (sch === void 0)
-                throw new ref_error_1.default(it.opts.uriResolver, it.baseId, ref2);
+                throw new ref_error_1.default(it.opts.uriResolver, it.baseId, ref);
             }
             const propSch = (_a = sch === null || sch === void 0 ? void 0 : sch.properties) === null || _a === void 0 ? void 0 : _a[tagName];
             if (typeof propSch != "object") {
@@ -44774,5756 +44774,14 @@ var init_strictMode = __esm({
   }
 });
 
-// linter/node_modules/acorn/dist/acorn.mjs
-function isInAstralSet(code, set2) {
-  var pos = 65536;
-  for (var i = 0; i < set2.length; i += 2) {
-    pos += set2[i];
-    if (pos > code) {
-      return false;
-    }
-    pos += set2[i + 1];
-    if (pos >= code) {
-      return true;
-    }
-  }
-  return false;
-}
-function isIdentifierStart(code, astral) {
-  if (code < 65) {
-    return code === 36;
-  }
-  if (code < 91) {
-    return true;
-  }
-  if (code < 97) {
-    return code === 95;
-  }
-  if (code < 123) {
-    return true;
-  }
-  if (code <= 65535) {
-    return code >= 170 && nonASCIIidentifierStart.test(String.fromCharCode(code));
-  }
-  if (astral === false) {
-    return false;
-  }
-  return isInAstralSet(code, astralIdentifierStartCodes);
-}
-function isIdentifierChar(code, astral) {
-  if (code < 48) {
-    return code === 36;
-  }
-  if (code < 58) {
-    return true;
-  }
-  if (code < 65) {
-    return false;
-  }
-  if (code < 91) {
-    return true;
-  }
-  if (code < 97) {
-    return code === 95;
-  }
-  if (code < 123) {
-    return true;
-  }
-  if (code <= 65535) {
-    return code >= 170 && nonASCIIidentifier.test(String.fromCharCode(code));
-  }
-  if (astral === false) {
-    return false;
-  }
-  return isInAstralSet(code, astralIdentifierStartCodes) || isInAstralSet(code, astralIdentifierCodes);
-}
-function binop(name, prec) {
-  return new TokenType(name, { beforeExpr: true, binop: prec });
-}
-function kw(name, options) {
-  if (options === void 0) options = {};
-  options.keyword = name;
-  return keywords[name] = new TokenType(name, options);
-}
-function isNewLine(code) {
-  return code === 10 || code === 13 || code === 8232 || code === 8233;
-}
-function nextLineBreak(code, from, end) {
-  if (end === void 0) end = code.length;
-  for (var i = from; i < end; i++) {
-    var next = code.charCodeAt(i);
-    if (isNewLine(next)) {
-      return i < end - 1 && next === 13 && code.charCodeAt(i + 1) === 10 ? i + 2 : i + 1;
-    }
-  }
-  return -1;
-}
-function wordsRegexp(words) {
-  return regexpCache[words] || (regexpCache[words] = new RegExp("^(?:" + words.replace(/ /g, "|") + ")$"));
-}
-function codePointToString(code) {
-  if (code <= 65535) {
-    return String.fromCharCode(code);
-  }
-  code -= 65536;
-  return String.fromCharCode((code >> 10) + 55296, (code & 1023) + 56320);
-}
-function getLineInfo(input, offset2) {
-  for (var line = 1, cur = 0; ; ) {
-    var nextBreak = nextLineBreak(input, cur, offset2);
-    if (nextBreak < 0) {
-      return new Position(line, offset2 - cur);
-    }
-    ++line;
-    cur = nextBreak;
-  }
-}
-function getOptions(opts) {
-  var options = {};
-  for (var opt in defaultOptions) {
-    options[opt] = opts && hasOwn(opts, opt) ? opts[opt] : defaultOptions[opt];
-  }
-  if (options.ecmaVersion === "latest") {
-    options.ecmaVersion = 1e8;
-  } else if (options.ecmaVersion == null) {
-    if (!warnedAboutEcmaVersion && typeof console === "object" && console.warn) {
-      warnedAboutEcmaVersion = true;
-      console.warn("Since Acorn 8.0.0, options.ecmaVersion is required.\nDefaulting to 2020, but this will stop working in the future.");
-    }
-    options.ecmaVersion = 11;
-  } else if (options.ecmaVersion >= 2015) {
-    options.ecmaVersion -= 2009;
-  }
-  if (options.allowReserved == null) {
-    options.allowReserved = options.ecmaVersion < 5;
-  }
-  if (!opts || opts.allowHashBang == null) {
-    options.allowHashBang = options.ecmaVersion >= 14;
-  }
-  if (isArray2(options.onToken)) {
-    var tokens = options.onToken;
-    options.onToken = function(token) {
-      return tokens.push(token);
-    };
-  }
-  if (isArray2(options.onComment)) {
-    options.onComment = pushComment(options, options.onComment);
-  }
-  return options;
-}
-function pushComment(options, array) {
-  return function(block, text, start, end, startLoc, endLoc) {
-    var comment = {
-      type: block ? "Block" : "Line",
-      value: text,
-      start,
-      end
-    };
-    if (options.locations) {
-      comment.loc = new SourceLocation(this, startLoc, endLoc);
-    }
-    if (options.ranges) {
-      comment.range = [start, end];
-    }
-    array.push(comment);
-  };
-}
-function functionFlags(async, generator) {
-  return SCOPE_FUNCTION | (async ? SCOPE_ASYNC : 0) | (generator ? SCOPE_GENERATOR : 0);
-}
-function isPrivateNameConflicted(privateNameMap, element) {
-  var name = element.key.name;
-  var curr = privateNameMap[name];
-  var next = "true";
-  if (element.type === "MethodDefinition" && (element.kind === "get" || element.kind === "set")) {
-    next = (element.static ? "s" : "i") + element.kind;
-  }
-  if (curr === "iget" && next === "iset" || curr === "iset" && next === "iget" || curr === "sget" && next === "sset" || curr === "sset" && next === "sget") {
-    privateNameMap[name] = "true";
-    return false;
-  } else if (!curr) {
-    privateNameMap[name] = next;
-    return false;
-  } else {
-    return true;
-  }
-}
-function checkKeyName(node, name) {
-  var computed = node.computed;
-  var key = node.key;
-  return !computed && (key.type === "Identifier" && key.name === name || key.type === "Literal" && key.value === name);
-}
-function isLocalVariableAccess(node) {
-  return node.type === "Identifier" || node.type === "ParenthesizedExpression" && isLocalVariableAccess(node.expression);
-}
-function isPrivateFieldAccess(node) {
-  return node.type === "MemberExpression" && node.property.type === "PrivateIdentifier" || node.type === "ChainExpression" && isPrivateFieldAccess(node.expression) || node.type === "ParenthesizedExpression" && isPrivateFieldAccess(node.expression);
-}
-function finishNodeAt(node, type2, pos, loc) {
-  node.type = type2;
-  node.end = pos;
-  if (this.options.locations) {
-    node.loc.end = loc;
-  }
-  if (this.options.ranges) {
-    node.range[1] = pos;
-  }
-  return node;
-}
-function buildUnicodeData(ecmaVersion) {
-  var d = data[ecmaVersion] = {
-    binary: wordsRegexp(unicodeBinaryProperties[ecmaVersion] + " " + unicodeGeneralCategoryValues),
-    binaryOfStrings: wordsRegexp(unicodeBinaryPropertiesOfStrings[ecmaVersion]),
-    nonBinary: {
-      General_Category: wordsRegexp(unicodeGeneralCategoryValues),
-      Script: wordsRegexp(unicodeScriptValues[ecmaVersion])
-    }
-  };
-  d.nonBinary.Script_Extensions = d.nonBinary.Script;
-  d.nonBinary.gc = d.nonBinary.General_Category;
-  d.nonBinary.sc = d.nonBinary.Script;
-  d.nonBinary.scx = d.nonBinary.Script_Extensions;
-}
-function hasProp(obj) {
-  for (var _ in obj) {
-    return true;
-  }
-  return false;
-}
-function isRegularExpressionModifier(ch) {
-  return ch === 105 || ch === 109 || ch === 115;
-}
-function isSyntaxCharacter(ch) {
-  return ch === 36 || ch >= 40 && ch <= 43 || ch === 46 || ch === 63 || ch >= 91 && ch <= 94 || ch >= 123 && ch <= 125;
-}
-function isRegExpIdentifierStart(ch) {
-  return isIdentifierStart(ch, true) || ch === 36 || ch === 95;
-}
-function isRegExpIdentifierPart(ch) {
-  return isIdentifierChar(ch, true) || ch === 36 || ch === 95 || ch === 8204 || ch === 8205;
-}
-function isControlLetter(ch) {
-  return ch >= 65 && ch <= 90 || ch >= 97 && ch <= 122;
-}
-function isValidUnicode(ch) {
-  return ch >= 0 && ch <= 1114111;
-}
-function isCharacterClassEscape(ch) {
-  return ch === 100 || ch === 68 || ch === 115 || ch === 83 || ch === 119 || ch === 87;
-}
-function isUnicodePropertyNameCharacter(ch) {
-  return isControlLetter(ch) || ch === 95;
-}
-function isUnicodePropertyValueCharacter(ch) {
-  return isUnicodePropertyNameCharacter(ch) || isDecimalDigit(ch);
-}
-function isClassSetReservedDoublePunctuatorCharacter(ch) {
-  return ch === 33 || ch >= 35 && ch <= 38 || ch >= 42 && ch <= 44 || ch === 46 || ch >= 58 && ch <= 64 || ch === 94 || ch === 96 || ch === 126;
-}
-function isClassSetSyntaxCharacter(ch) {
-  return ch === 40 || ch === 41 || ch === 45 || ch === 47 || ch >= 91 && ch <= 93 || ch >= 123 && ch <= 125;
-}
-function isClassSetReservedPunctuator(ch) {
-  return ch === 33 || ch === 35 || ch === 37 || ch === 38 || ch === 44 || ch === 45 || ch >= 58 && ch <= 62 || ch === 64 || ch === 96 || ch === 126;
-}
-function isDecimalDigit(ch) {
-  return ch >= 48 && ch <= 57;
-}
-function isHexDigit(ch) {
-  return ch >= 48 && ch <= 57 || ch >= 65 && ch <= 70 || ch >= 97 && ch <= 102;
-}
-function hexToInt(ch) {
-  if (ch >= 65 && ch <= 70) {
-    return 10 + (ch - 65);
-  }
-  if (ch >= 97 && ch <= 102) {
-    return 10 + (ch - 97);
-  }
-  return ch - 48;
-}
-function isOctalDigit(ch) {
-  return ch >= 48 && ch <= 55;
-}
-function stringToNumber(str2, isLegacyOctalNumericLiteral) {
-  if (isLegacyOctalNumericLiteral) {
-    return parseInt(str2, 8);
-  }
-  return parseFloat(str2.replace(/_/g, ""));
-}
-function stringToBigInt(str2) {
-  if (typeof BigInt !== "function") {
-    return null;
-  }
-  return BigInt(str2.replace(/_/g, ""));
-}
-function parse3(input, options) {
-  return Parser.parse(input, options);
-}
-var astralIdentifierCodes, astralIdentifierStartCodes, nonASCIIidentifierChars, nonASCIIidentifierStartChars, reservedWords, ecma5AndLessKeywords, keywords$1, keywordRelationalOperator, nonASCIIidentifierStart, nonASCIIidentifier, TokenType, beforeExpr, startsExpr, keywords, types$1, lineBreak, lineBreakG, nonASCIIwhitespace, skipWhiteSpace, ref, hasOwnProperty2, toString4, hasOwn, isArray2, regexpCache, loneSurrogate, Position, SourceLocation, defaultOptions, warnedAboutEcmaVersion, SCOPE_TOP, SCOPE_FUNCTION, SCOPE_ASYNC, SCOPE_GENERATOR, SCOPE_ARROW, SCOPE_SIMPLE_CATCH, SCOPE_SUPER, SCOPE_DIRECT_SUPER, SCOPE_CLASS_STATIC_BLOCK, SCOPE_CLASS_FIELD_INIT, SCOPE_VAR, BIND_NONE, BIND_VAR, BIND_LEXICAL, BIND_FUNCTION, BIND_SIMPLE_CATCH, BIND_OUTSIDE, Parser, prototypeAccessors, pp$9, literal, DestructuringErrors, pp$8, loopLabel, switchLabel, empty$1, FUNC_STATEMENT, FUNC_HANGING_STATEMENT, FUNC_NULLABLE_ID, pp$7, TokContext, types2, pp$6, pp$5, empty, pp$4, pp$3, Scope, Node, pp$2, scriptValuesAddedInUnicode, ecma9BinaryProperties, ecma10BinaryProperties, ecma11BinaryProperties, ecma12BinaryProperties, ecma13BinaryProperties, ecma14BinaryProperties, unicodeBinaryProperties, ecma14BinaryPropertiesOfStrings, unicodeBinaryPropertiesOfStrings, unicodeGeneralCategoryValues, ecma9ScriptValues, ecma10ScriptValues, ecma11ScriptValues, ecma12ScriptValues, ecma13ScriptValues, ecma14ScriptValues, unicodeScriptValues, data, ecmaVersion, i, list, pp$1, BranchID, RegExpValidationState, CharSetNone, CharSetOk, CharSetString, Token, pp, INVALID_TEMPLATE_ESCAPE_ERROR, version;
-var init_acorn = __esm({
-  "linter/node_modules/acorn/dist/acorn.mjs"() {
-    astralIdentifierCodes = [509, 0, 227, 0, 150, 4, 294, 9, 1368, 2, 2, 1, 6, 3, 41, 2, 5, 0, 166, 1, 574, 3, 9, 9, 7, 9, 32, 4, 318, 1, 80, 3, 71, 10, 50, 3, 123, 2, 54, 14, 32, 10, 3, 1, 11, 3, 46, 10, 8, 0, 46, 9, 7, 2, 37, 13, 2, 9, 6, 1, 45, 0, 13, 2, 49, 13, 9, 3, 2, 11, 83, 11, 7, 0, 3, 0, 158, 11, 6, 9, 7, 3, 56, 1, 2, 6, 3, 1, 3, 2, 10, 0, 11, 1, 3, 6, 4, 4, 68, 8, 2, 0, 3, 0, 2, 3, 2, 4, 2, 0, 15, 1, 83, 17, 10, 9, 5, 0, 82, 19, 13, 9, 214, 6, 3, 8, 28, 1, 83, 16, 16, 9, 82, 12, 9, 9, 7, 19, 58, 14, 5, 9, 243, 14, 166, 9, 71, 5, 2, 1, 3, 3, 2, 0, 2, 1, 13, 9, 120, 6, 3, 6, 4, 0, 29, 9, 41, 6, 2, 3, 9, 0, 10, 10, 47, 15, 343, 9, 54, 7, 2, 7, 17, 9, 57, 21, 2, 13, 123, 5, 4, 0, 2, 1, 2, 6, 2, 0, 9, 9, 49, 4, 2, 1, 2, 4, 9, 9, 330, 3, 10, 1, 2, 0, 49, 6, 4, 4, 14, 10, 5350, 0, 7, 14, 11465, 27, 2343, 9, 87, 9, 39, 4, 60, 6, 26, 9, 535, 9, 470, 0, 2, 54, 8, 3, 82, 0, 12, 1, 19628, 1, 4178, 9, 519, 45, 3, 22, 543, 4, 4, 5, 9, 7, 3, 6, 31, 3, 149, 2, 1418, 49, 513, 54, 5, 49, 9, 0, 15, 0, 23, 4, 2, 14, 1361, 6, 2, 16, 3, 6, 2, 1, 2, 4, 101, 0, 161, 6, 10, 9, 357, 0, 62, 13, 499, 13, 245, 1, 2, 9, 726, 6, 110, 6, 6, 9, 4759, 9, 787719, 239];
-    astralIdentifierStartCodes = [0, 11, 2, 25, 2, 18, 2, 1, 2, 14, 3, 13, 35, 122, 70, 52, 268, 28, 4, 48, 48, 31, 14, 29, 6, 37, 11, 29, 3, 35, 5, 7, 2, 4, 43, 157, 19, 35, 5, 35, 5, 39, 9, 51, 13, 10, 2, 14, 2, 6, 2, 1, 2, 10, 2, 14, 2, 6, 2, 1, 4, 51, 13, 310, 10, 21, 11, 7, 25, 5, 2, 41, 2, 8, 70, 5, 3, 0, 2, 43, 2, 1, 4, 0, 3, 22, 11, 22, 10, 30, 66, 18, 2, 1, 11, 21, 11, 25, 71, 55, 7, 1, 65, 0, 16, 3, 2, 2, 2, 28, 43, 28, 4, 28, 36, 7, 2, 27, 28, 53, 11, 21, 11, 18, 14, 17, 111, 72, 56, 50, 14, 50, 14, 35, 39, 27, 10, 22, 251, 41, 7, 1, 17, 2, 60, 28, 11, 0, 9, 21, 43, 17, 47, 20, 28, 22, 13, 52, 58, 1, 3, 0, 14, 44, 33, 24, 27, 35, 30, 0, 3, 0, 9, 34, 4, 0, 13, 47, 15, 3, 22, 0, 2, 0, 36, 17, 2, 24, 20, 1, 64, 6, 2, 0, 2, 3, 2, 14, 2, 9, 8, 46, 39, 7, 3, 1, 3, 21, 2, 6, 2, 1, 2, 4, 4, 0, 19, 0, 13, 4, 31, 9, 2, 0, 3, 0, 2, 37, 2, 0, 26, 0, 2, 0, 45, 52, 19, 3, 21, 2, 31, 47, 21, 1, 2, 0, 185, 46, 42, 3, 37, 47, 21, 0, 60, 42, 14, 0, 72, 26, 38, 6, 186, 43, 117, 63, 32, 7, 3, 0, 3, 7, 2, 1, 2, 23, 16, 0, 2, 0, 95, 7, 3, 38, 17, 0, 2, 0, 29, 0, 11, 39, 8, 0, 22, 0, 12, 45, 20, 0, 19, 72, 200, 32, 32, 8, 2, 36, 18, 0, 50, 29, 113, 6, 2, 1, 2, 37, 22, 0, 26, 5, 2, 1, 2, 31, 15, 0, 328, 18, 16, 0, 2, 12, 2, 33, 125, 0, 80, 921, 103, 110, 18, 195, 2637, 96, 16, 1071, 18, 5, 26, 3994, 6, 582, 6842, 29, 1763, 568, 8, 30, 18, 78, 18, 29, 19, 47, 17, 3, 32, 20, 6, 18, 433, 44, 212, 63, 129, 74, 6, 0, 67, 12, 65, 1, 2, 0, 29, 6135, 9, 1237, 42, 9, 8936, 3, 2, 6, 2, 1, 2, 290, 16, 0, 30, 2, 3, 0, 15, 3, 9, 395, 2309, 106, 6, 12, 4, 8, 8, 9, 5991, 84, 2, 70, 2, 1, 3, 0, 3, 1, 3, 3, 2, 11, 2, 0, 2, 6, 2, 64, 2, 3, 3, 7, 2, 6, 2, 27, 2, 3, 2, 4, 2, 0, 4, 6, 2, 339, 3, 24, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 30, 2, 24, 2, 7, 1845, 30, 7, 5, 262, 61, 147, 44, 11, 6, 17, 0, 322, 29, 19, 43, 485, 27, 229, 29, 3, 0, 496, 6, 2, 3, 2, 1, 2, 14, 2, 196, 60, 67, 8, 0, 1205, 3, 2, 26, 2, 1, 2, 0, 3, 0, 2, 9, 2, 3, 2, 0, 2, 0, 7, 0, 5, 0, 2, 0, 2, 0, 2, 2, 2, 1, 2, 0, 3, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 1, 2, 0, 3, 3, 2, 6, 2, 3, 2, 3, 2, 0, 2, 9, 2, 16, 6, 2, 2, 4, 2, 16, 4421, 42719, 33, 4153, 7, 221, 3, 5761, 15, 7472, 16, 621, 2467, 541, 1507, 4938, 6, 4191];
-    nonASCIIidentifierChars = "\u200C\u200D\xB7\u0300-\u036F\u0387\u0483-\u0487\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7\u0610-\u061A\u064B-\u0669\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED\u06F0-\u06F9\u0711\u0730-\u074A\u07A6-\u07B0\u07C0-\u07C9\u07EB-\u07F3\u07FD\u0816-\u0819\u081B-\u0823\u0825-\u0827\u0829-\u082D\u0859-\u085B\u0897-\u089F\u08CA-\u08E1\u08E3-\u0903\u093A-\u093C\u093E-\u094F\u0951-\u0957\u0962\u0963\u0966-\u096F\u0981-\u0983\u09BC\u09BE-\u09C4\u09C7\u09C8\u09CB-\u09CD\u09D7\u09E2\u09E3\u09E6-\u09EF\u09FE\u0A01-\u0A03\u0A3C\u0A3E-\u0A42\u0A47\u0A48\u0A4B-\u0A4D\u0A51\u0A66-\u0A71\u0A75\u0A81-\u0A83\u0ABC\u0ABE-\u0AC5\u0AC7-\u0AC9\u0ACB-\u0ACD\u0AE2\u0AE3\u0AE6-\u0AEF\u0AFA-\u0AFF\u0B01-\u0B03\u0B3C\u0B3E-\u0B44\u0B47\u0B48\u0B4B-\u0B4D\u0B55-\u0B57\u0B62\u0B63\u0B66-\u0B6F\u0B82\u0BBE-\u0BC2\u0BC6-\u0BC8\u0BCA-\u0BCD\u0BD7\u0BE6-\u0BEF\u0C00-\u0C04\u0C3C\u0C3E-\u0C44\u0C46-\u0C48\u0C4A-\u0C4D\u0C55\u0C56\u0C62\u0C63\u0C66-\u0C6F\u0C81-\u0C83\u0CBC\u0CBE-\u0CC4\u0CC6-\u0CC8\u0CCA-\u0CCD\u0CD5\u0CD6\u0CE2\u0CE3\u0CE6-\u0CEF\u0CF3\u0D00-\u0D03\u0D3B\u0D3C\u0D3E-\u0D44\u0D46-\u0D48\u0D4A-\u0D4D\u0D57\u0D62\u0D63\u0D66-\u0D6F\u0D81-\u0D83\u0DCA\u0DCF-\u0DD4\u0DD6\u0DD8-\u0DDF\u0DE6-\u0DEF\u0DF2\u0DF3\u0E31\u0E34-\u0E3A\u0E47-\u0E4E\u0E50-\u0E59\u0EB1\u0EB4-\u0EBC\u0EC8-\u0ECE\u0ED0-\u0ED9\u0F18\u0F19\u0F20-\u0F29\u0F35\u0F37\u0F39\u0F3E\u0F3F\u0F71-\u0F84\u0F86\u0F87\u0F8D-\u0F97\u0F99-\u0FBC\u0FC6\u102B-\u103E\u1040-\u1049\u1056-\u1059\u105E-\u1060\u1062-\u1064\u1067-\u106D\u1071-\u1074\u1082-\u108D\u108F-\u109D\u135D-\u135F\u1369-\u1371\u1712-\u1715\u1732-\u1734\u1752\u1753\u1772\u1773\u17B4-\u17D3\u17DD\u17E0-\u17E9\u180B-\u180D\u180F-\u1819\u18A9\u1920-\u192B\u1930-\u193B\u1946-\u194F\u19D0-\u19DA\u1A17-\u1A1B\u1A55-\u1A5E\u1A60-\u1A7C\u1A7F-\u1A89\u1A90-\u1A99\u1AB0-\u1ABD\u1ABF-\u1ACE\u1B00-\u1B04\u1B34-\u1B44\u1B50-\u1B59\u1B6B-\u1B73\u1B80-\u1B82\u1BA1-\u1BAD\u1BB0-\u1BB9\u1BE6-\u1BF3\u1C24-\u1C37\u1C40-\u1C49\u1C50-\u1C59\u1CD0-\u1CD2\u1CD4-\u1CE8\u1CED\u1CF4\u1CF7-\u1CF9\u1DC0-\u1DFF\u200C\u200D\u203F\u2040\u2054\u20D0-\u20DC\u20E1\u20E5-\u20F0\u2CEF-\u2CF1\u2D7F\u2DE0-\u2DFF\u302A-\u302F\u3099\u309A\u30FB\uA620-\uA629\uA66F\uA674-\uA67D\uA69E\uA69F\uA6F0\uA6F1\uA802\uA806\uA80B\uA823-\uA827\uA82C\uA880\uA881\uA8B4-\uA8C5\uA8D0-\uA8D9\uA8E0-\uA8F1\uA8FF-\uA909\uA926-\uA92D\uA947-\uA953\uA980-\uA983\uA9B3-\uA9C0\uA9D0-\uA9D9\uA9E5\uA9F0-\uA9F9\uAA29-\uAA36\uAA43\uAA4C\uAA4D\uAA50-\uAA59\uAA7B-\uAA7D\uAAB0\uAAB2-\uAAB4\uAAB7\uAAB8\uAABE\uAABF\uAAC1\uAAEB-\uAAEF\uAAF5\uAAF6\uABE3-\uABEA\uABEC\uABED\uABF0-\uABF9\uFB1E\uFE00-\uFE0F\uFE20-\uFE2F\uFE33\uFE34\uFE4D-\uFE4F\uFF10-\uFF19\uFF3F\uFF65";
-    nonASCIIidentifierStartChars = "\xAA\xB5\xBA\xC0-\xD6\xD8-\xF6\xF8-\u02C1\u02C6-\u02D1\u02E0-\u02E4\u02EC\u02EE\u0370-\u0374\u0376\u0377\u037A-\u037D\u037F\u0386\u0388-\u038A\u038C\u038E-\u03A1\u03A3-\u03F5\u03F7-\u0481\u048A-\u052F\u0531-\u0556\u0559\u0560-\u0588\u05D0-\u05EA\u05EF-\u05F2\u0620-\u064A\u066E\u066F\u0671-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FC\u06FF\u0710\u0712-\u072F\u074D-\u07A5\u07B1\u07CA-\u07EA\u07F4\u07F5\u07FA\u0800-\u0815\u081A\u0824\u0828\u0840-\u0858\u0860-\u086A\u0870-\u0887\u0889-\u088E\u08A0-\u08C9\u0904-\u0939\u093D\u0950\u0958-\u0961\u0971-\u0980\u0985-\u098C\u098F\u0990\u0993-\u09A8\u09AA-\u09B0\u09B2\u09B6-\u09B9\u09BD\u09CE\u09DC\u09DD\u09DF-\u09E1\u09F0\u09F1\u09FC\u0A05-\u0A0A\u0A0F\u0A10\u0A13-\u0A28\u0A2A-\u0A30\u0A32\u0A33\u0A35\u0A36\u0A38\u0A39\u0A59-\u0A5C\u0A5E\u0A72-\u0A74\u0A85-\u0A8D\u0A8F-\u0A91\u0A93-\u0AA8\u0AAA-\u0AB0\u0AB2\u0AB3\u0AB5-\u0AB9\u0ABD\u0AD0\u0AE0\u0AE1\u0AF9\u0B05-\u0B0C\u0B0F\u0B10\u0B13-\u0B28\u0B2A-\u0B30\u0B32\u0B33\u0B35-\u0B39\u0B3D\u0B5C\u0B5D\u0B5F-\u0B61\u0B71\u0B83\u0B85-\u0B8A\u0B8E-\u0B90\u0B92-\u0B95\u0B99\u0B9A\u0B9C\u0B9E\u0B9F\u0BA3\u0BA4\u0BA8-\u0BAA\u0BAE-\u0BB9\u0BD0\u0C05-\u0C0C\u0C0E-\u0C10\u0C12-\u0C28\u0C2A-\u0C39\u0C3D\u0C58-\u0C5A\u0C5D\u0C60\u0C61\u0C80\u0C85-\u0C8C\u0C8E-\u0C90\u0C92-\u0CA8\u0CAA-\u0CB3\u0CB5-\u0CB9\u0CBD\u0CDD\u0CDE\u0CE0\u0CE1\u0CF1\u0CF2\u0D04-\u0D0C\u0D0E-\u0D10\u0D12-\u0D3A\u0D3D\u0D4E\u0D54-\u0D56\u0D5F-\u0D61\u0D7A-\u0D7F\u0D85-\u0D96\u0D9A-\u0DB1\u0DB3-\u0DBB\u0DBD\u0DC0-\u0DC6\u0E01-\u0E30\u0E32\u0E33\u0E40-\u0E46\u0E81\u0E82\u0E84\u0E86-\u0E8A\u0E8C-\u0EA3\u0EA5\u0EA7-\u0EB0\u0EB2\u0EB3\u0EBD\u0EC0-\u0EC4\u0EC6\u0EDC-\u0EDF\u0F00\u0F40-\u0F47\u0F49-\u0F6C\u0F88-\u0F8C\u1000-\u102A\u103F\u1050-\u1055\u105A-\u105D\u1061\u1065\u1066\u106E-\u1070\u1075-\u1081\u108E\u10A0-\u10C5\u10C7\u10CD\u10D0-\u10FA\u10FC-\u1248\u124A-\u124D\u1250-\u1256\u1258\u125A-\u125D\u1260-\u1288\u128A-\u128D\u1290-\u12B0\u12B2-\u12B5\u12B8-\u12BE\u12C0\u12C2-\u12C5\u12C8-\u12D6\u12D8-\u1310\u1312-\u1315\u1318-\u135A\u1380-\u138F\u13A0-\u13F5\u13F8-\u13FD\u1401-\u166C\u166F-\u167F\u1681-\u169A\u16A0-\u16EA\u16EE-\u16F8\u1700-\u1711\u171F-\u1731\u1740-\u1751\u1760-\u176C\u176E-\u1770\u1780-\u17B3\u17D7\u17DC\u1820-\u1878\u1880-\u18A8\u18AA\u18B0-\u18F5\u1900-\u191E\u1950-\u196D\u1970-\u1974\u1980-\u19AB\u19B0-\u19C9\u1A00-\u1A16\u1A20-\u1A54\u1AA7\u1B05-\u1B33\u1B45-\u1B4C\u1B83-\u1BA0\u1BAE\u1BAF\u1BBA-\u1BE5\u1C00-\u1C23\u1C4D-\u1C4F\u1C5A-\u1C7D\u1C80-\u1C8A\u1C90-\u1CBA\u1CBD-\u1CBF\u1CE9-\u1CEC\u1CEE-\u1CF3\u1CF5\u1CF6\u1CFA\u1D00-\u1DBF\u1E00-\u1F15\u1F18-\u1F1D\u1F20-\u1F45\u1F48-\u1F4D\u1F50-\u1F57\u1F59\u1F5B\u1F5D\u1F5F-\u1F7D\u1F80-\u1FB4\u1FB6-\u1FBC\u1FBE\u1FC2-\u1FC4\u1FC6-\u1FCC\u1FD0-\u1FD3\u1FD6-\u1FDB\u1FE0-\u1FEC\u1FF2-\u1FF4\u1FF6-\u1FFC\u2071\u207F\u2090-\u209C\u2102\u2107\u210A-\u2113\u2115\u2118-\u211D\u2124\u2126\u2128\u212A-\u2139\u213C-\u213F\u2145-\u2149\u214E\u2160-\u2188\u2C00-\u2CE4\u2CEB-\u2CEE\u2CF2\u2CF3\u2D00-\u2D25\u2D27\u2D2D\u2D30-\u2D67\u2D6F\u2D80-\u2D96\u2DA0-\u2DA6\u2DA8-\u2DAE\u2DB0-\u2DB6\u2DB8-\u2DBE\u2DC0-\u2DC6\u2DC8-\u2DCE\u2DD0-\u2DD6\u2DD8-\u2DDE\u3005-\u3007\u3021-\u3029\u3031-\u3035\u3038-\u303C\u3041-\u3096\u309B-\u309F\u30A1-\u30FA\u30FC-\u30FF\u3105-\u312F\u3131-\u318E\u31A0-\u31BF\u31F0-\u31FF\u3400-\u4DBF\u4E00-\uA48C\uA4D0-\uA4FD\uA500-\uA60C\uA610-\uA61F\uA62A\uA62B\uA640-\uA66E\uA67F-\uA69D\uA6A0-\uA6EF\uA717-\uA71F\uA722-\uA788\uA78B-\uA7CD\uA7D0\uA7D1\uA7D3\uA7D5-\uA7DC\uA7F2-\uA801\uA803-\uA805\uA807-\uA80A\uA80C-\uA822\uA840-\uA873\uA882-\uA8B3\uA8F2-\uA8F7\uA8FB\uA8FD\uA8FE\uA90A-\uA925\uA930-\uA946\uA960-\uA97C\uA984-\uA9B2\uA9CF\uA9E0-\uA9E4\uA9E6-\uA9EF\uA9FA-\uA9FE\uAA00-\uAA28\uAA40-\uAA42\uAA44-\uAA4B\uAA60-\uAA76\uAA7A\uAA7E-\uAAAF\uAAB1\uAAB5\uAAB6\uAAB9-\uAABD\uAAC0\uAAC2\uAADB-\uAADD\uAAE0-\uAAEA\uAAF2-\uAAF4\uAB01-\uAB06\uAB09-\uAB0E\uAB11-\uAB16\uAB20-\uAB26\uAB28-\uAB2E\uAB30-\uAB5A\uAB5C-\uAB69\uAB70-\uABE2\uAC00-\uD7A3\uD7B0-\uD7C6\uD7CB-\uD7FB\uF900-\uFA6D\uFA70-\uFAD9\uFB00-\uFB06\uFB13-\uFB17\uFB1D\uFB1F-\uFB28\uFB2A-\uFB36\uFB38-\uFB3C\uFB3E\uFB40\uFB41\uFB43\uFB44\uFB46-\uFBB1\uFBD3-\uFD3D\uFD50-\uFD8F\uFD92-\uFDC7\uFDF0-\uFDFB\uFE70-\uFE74\uFE76-\uFEFC\uFF21-\uFF3A\uFF41-\uFF5A\uFF66-\uFFBE\uFFC2-\uFFC7\uFFCA-\uFFCF\uFFD2-\uFFD7\uFFDA-\uFFDC";
-    reservedWords = {
-      3: "abstract boolean byte char class double enum export extends final float goto implements import int interface long native package private protected public short static super synchronized throws transient volatile",
-      5: "class enum extends super const export import",
-      6: "enum",
-      strict: "implements interface let package private protected public static yield",
-      strictBind: "eval arguments"
-    };
-    ecma5AndLessKeywords = "break case catch continue debugger default do else finally for function if return switch throw try var while with null true false instanceof typeof void delete new in this";
-    keywords$1 = {
-      5: ecma5AndLessKeywords,
-      "5module": ecma5AndLessKeywords + " export import",
-      6: ecma5AndLessKeywords + " const class extends export import super"
-    };
-    keywordRelationalOperator = /^in(stanceof)?$/;
-    nonASCIIidentifierStart = new RegExp("[" + nonASCIIidentifierStartChars + "]");
-    nonASCIIidentifier = new RegExp("[" + nonASCIIidentifierStartChars + nonASCIIidentifierChars + "]");
-    TokenType = function TokenType2(label, conf) {
-      if (conf === void 0) conf = {};
-      this.label = label;
-      this.keyword = conf.keyword;
-      this.beforeExpr = !!conf.beforeExpr;
-      this.startsExpr = !!conf.startsExpr;
-      this.isLoop = !!conf.isLoop;
-      this.isAssign = !!conf.isAssign;
-      this.prefix = !!conf.prefix;
-      this.postfix = !!conf.postfix;
-      this.binop = conf.binop || null;
-      this.updateContext = null;
-    };
-    beforeExpr = { beforeExpr: true };
-    startsExpr = { startsExpr: true };
-    keywords = {};
-    types$1 = {
-      num: new TokenType("num", startsExpr),
-      regexp: new TokenType("regexp", startsExpr),
-      string: new TokenType("string", startsExpr),
-      name: new TokenType("name", startsExpr),
-      privateId: new TokenType("privateId", startsExpr),
-      eof: new TokenType("eof"),
-      // Punctuation token types.
-      bracketL: new TokenType("[", { beforeExpr: true, startsExpr: true }),
-      bracketR: new TokenType("]"),
-      braceL: new TokenType("{", { beforeExpr: true, startsExpr: true }),
-      braceR: new TokenType("}"),
-      parenL: new TokenType("(", { beforeExpr: true, startsExpr: true }),
-      parenR: new TokenType(")"),
-      comma: new TokenType(",", beforeExpr),
-      semi: new TokenType(";", beforeExpr),
-      colon: new TokenType(":", beforeExpr),
-      dot: new TokenType("."),
-      question: new TokenType("?", beforeExpr),
-      questionDot: new TokenType("?."),
-      arrow: new TokenType("=>", beforeExpr),
-      template: new TokenType("template"),
-      invalidTemplate: new TokenType("invalidTemplate"),
-      ellipsis: new TokenType("...", beforeExpr),
-      backQuote: new TokenType("`", startsExpr),
-      dollarBraceL: new TokenType("${", { beforeExpr: true, startsExpr: true }),
-      // Operators. These carry several kinds of properties to help the
-      // parser use them properly (the presence of these properties is
-      // what categorizes them as operators).
-      //
-      // `binop`, when present, specifies that this operator is a binary
-      // operator, and will refer to its precedence.
-      //
-      // `prefix` and `postfix` mark the operator as a prefix or postfix
-      // unary operator.
-      //
-      // `isAssign` marks all of `=`, `+=`, `-=` etcetera, which act as
-      // binary operators with a very low precedence, that should result
-      // in AssignmentExpression nodes.
-      eq: new TokenType("=", { beforeExpr: true, isAssign: true }),
-      assign: new TokenType("_=", { beforeExpr: true, isAssign: true }),
-      incDec: new TokenType("++/--", { prefix: true, postfix: true, startsExpr: true }),
-      prefix: new TokenType("!/~", { beforeExpr: true, prefix: true, startsExpr: true }),
-      logicalOR: binop("||", 1),
-      logicalAND: binop("&&", 2),
-      bitwiseOR: binop("|", 3),
-      bitwiseXOR: binop("^", 4),
-      bitwiseAND: binop("&", 5),
-      equality: binop("==/!=/===/!==", 6),
-      relational: binop("</>/<=/>=", 7),
-      bitShift: binop("<</>>/>>>", 8),
-      plusMin: new TokenType("+/-", { beforeExpr: true, binop: 9, prefix: true, startsExpr: true }),
-      modulo: binop("%", 10),
-      star: binop("*", 10),
-      slash: binop("/", 10),
-      starstar: new TokenType("**", { beforeExpr: true }),
-      coalesce: binop("??", 1),
-      // Keyword token types.
-      _break: kw("break"),
-      _case: kw("case", beforeExpr),
-      _catch: kw("catch"),
-      _continue: kw("continue"),
-      _debugger: kw("debugger"),
-      _default: kw("default", beforeExpr),
-      _do: kw("do", { isLoop: true, beforeExpr: true }),
-      _else: kw("else", beforeExpr),
-      _finally: kw("finally"),
-      _for: kw("for", { isLoop: true }),
-      _function: kw("function", startsExpr),
-      _if: kw("if"),
-      _return: kw("return", beforeExpr),
-      _switch: kw("switch"),
-      _throw: kw("throw", beforeExpr),
-      _try: kw("try"),
-      _var: kw("var"),
-      _const: kw("const"),
-      _while: kw("while", { isLoop: true }),
-      _with: kw("with"),
-      _new: kw("new", { beforeExpr: true, startsExpr: true }),
-      _this: kw("this", startsExpr),
-      _super: kw("super", startsExpr),
-      _class: kw("class", startsExpr),
-      _extends: kw("extends", beforeExpr),
-      _export: kw("export"),
-      _import: kw("import", startsExpr),
-      _null: kw("null", startsExpr),
-      _true: kw("true", startsExpr),
-      _false: kw("false", startsExpr),
-      _in: kw("in", { beforeExpr: true, binop: 7 }),
-      _instanceof: kw("instanceof", { beforeExpr: true, binop: 7 }),
-      _typeof: kw("typeof", { beforeExpr: true, prefix: true, startsExpr: true }),
-      _void: kw("void", { beforeExpr: true, prefix: true, startsExpr: true }),
-      _delete: kw("delete", { beforeExpr: true, prefix: true, startsExpr: true })
-    };
-    lineBreak = /\r\n?|\n|\u2028|\u2029/;
-    lineBreakG = new RegExp(lineBreak.source, "g");
-    nonASCIIwhitespace = /[\u1680\u2000-\u200a\u202f\u205f\u3000\ufeff]/;
-    skipWhiteSpace = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/g;
-    ref = Object.prototype;
-    hasOwnProperty2 = ref.hasOwnProperty;
-    toString4 = ref.toString;
-    hasOwn = Object.hasOwn || (function(obj, propName) {
-      return hasOwnProperty2.call(obj, propName);
-    });
-    isArray2 = Array.isArray || (function(obj) {
-      return toString4.call(obj) === "[object Array]";
-    });
-    regexpCache = /* @__PURE__ */ Object.create(null);
-    loneSurrogate = /(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?:[^\uD800-\uDBFF]|^)[\uDC00-\uDFFF])/;
-    Position = function Position2(line, col) {
-      this.line = line;
-      this.column = col;
-    };
-    Position.prototype.offset = function offset(n) {
-      return new Position(this.line, this.column + n);
-    };
-    SourceLocation = function SourceLocation2(p, start, end) {
-      this.start = start;
-      this.end = end;
-      if (p.sourceFile !== null) {
-        this.source = p.sourceFile;
-      }
-    };
-    defaultOptions = {
-      // `ecmaVersion` indicates the ECMAScript version to parse. Must be
-      // either 3, 5, 6 (or 2015), 7 (2016), 8 (2017), 9 (2018), 10
-      // (2019), 11 (2020), 12 (2021), 13 (2022), 14 (2023), or `"latest"`
-      // (the latest version the library supports). This influences
-      // support for strict mode, the set of reserved words, and support
-      // for new syntax features.
-      ecmaVersion: null,
-      // `sourceType` indicates the mode the code should be parsed in.
-      // Can be either `"script"` or `"module"`. This influences global
-      // strict mode and parsing of `import` and `export` declarations.
-      sourceType: "script",
-      // `onInsertedSemicolon` can be a callback that will be called when
-      // a semicolon is automatically inserted. It will be passed the
-      // position of the inserted semicolon as an offset, and if
-      // `locations` is enabled, it is given the location as a `{line,
-      // column}` object as second argument.
-      onInsertedSemicolon: null,
-      // `onTrailingComma` is similar to `onInsertedSemicolon`, but for
-      // trailing commas.
-      onTrailingComma: null,
-      // By default, reserved words are only enforced if ecmaVersion >= 5.
-      // Set `allowReserved` to a boolean value to explicitly turn this on
-      // an off. When this option has the value "never", reserved words
-      // and keywords can also not be used as property names.
-      allowReserved: null,
-      // When enabled, a return at the top level is not considered an
-      // error.
-      allowReturnOutsideFunction: false,
-      // When enabled, import/export statements are not constrained to
-      // appearing at the top of the program, and an import.meta expression
-      // in a script isn't considered an error.
-      allowImportExportEverywhere: false,
-      // By default, await identifiers are allowed to appear at the top-level scope only if ecmaVersion >= 2022.
-      // When enabled, await identifiers are allowed to appear at the top-level scope,
-      // but they are still not allowed in non-async functions.
-      allowAwaitOutsideFunction: null,
-      // When enabled, super identifiers are not constrained to
-      // appearing in methods and do not raise an error when they appear elsewhere.
-      allowSuperOutsideMethod: null,
-      // When enabled, hashbang directive in the beginning of file is
-      // allowed and treated as a line comment. Enabled by default when
-      // `ecmaVersion` >= 2023.
-      allowHashBang: false,
-      // By default, the parser will verify that private properties are
-      // only used in places where they are valid and have been declared.
-      // Set this to false to turn such checks off.
-      checkPrivateFields: true,
-      // When `locations` is on, `loc` properties holding objects with
-      // `start` and `end` properties in `{line, column}` form (with
-      // line being 1-based and column 0-based) will be attached to the
-      // nodes.
-      locations: false,
-      // A function can be passed as `onToken` option, which will
-      // cause Acorn to call that function with object in the same
-      // format as tokens returned from `tokenizer().getToken()`. Note
-      // that you are not allowed to call the parser from the
-      // callback—that will corrupt its internal state.
-      onToken: null,
-      // A function can be passed as `onComment` option, which will
-      // cause Acorn to call that function with `(block, text, start,
-      // end)` parameters whenever a comment is skipped. `block` is a
-      // boolean indicating whether this is a block (`/* */`) comment,
-      // `text` is the content of the comment, and `start` and `end` are
-      // character offsets that denote the start and end of the comment.
-      // When the `locations` option is on, two more parameters are
-      // passed, the full `{line, column}` locations of the start and
-      // end of the comments. Note that you are not allowed to call the
-      // parser from the callback—that will corrupt its internal state.
-      // When this option has an array as value, objects representing the
-      // comments are pushed to it.
-      onComment: null,
-      // Nodes have their start and end characters offsets recorded in
-      // `start` and `end` properties (directly on the node, rather than
-      // the `loc` object, which holds line/column data. To also add a
-      // [semi-standardized][range] `range` property holding a `[start,
-      // end]` array with the same numbers, set the `ranges` option to
-      // `true`.
-      //
-      // [range]: https://bugzilla.mozilla.org/show_bug.cgi?id=745678
-      ranges: false,
-      // It is possible to parse multiple files into a single AST by
-      // passing the tree produced by parsing the first file as
-      // `program` option in subsequent parses. This will add the
-      // toplevel forms of the parsed file to the `Program` (top) node
-      // of an existing parse tree.
-      program: null,
-      // When `locations` is on, you can pass this to record the source
-      // file in every node's `loc` object.
-      sourceFile: null,
-      // This value, if given, is stored in every node, whether
-      // `locations` is on or off.
-      directSourceFile: null,
-      // When enabled, parenthesized expressions are represented by
-      // (non-standard) ParenthesizedExpression nodes
-      preserveParens: false
-    };
-    warnedAboutEcmaVersion = false;
-    SCOPE_TOP = 1;
-    SCOPE_FUNCTION = 2;
-    SCOPE_ASYNC = 4;
-    SCOPE_GENERATOR = 8;
-    SCOPE_ARROW = 16;
-    SCOPE_SIMPLE_CATCH = 32;
-    SCOPE_SUPER = 64;
-    SCOPE_DIRECT_SUPER = 128;
-    SCOPE_CLASS_STATIC_BLOCK = 256;
-    SCOPE_CLASS_FIELD_INIT = 512;
-    SCOPE_VAR = SCOPE_TOP | SCOPE_FUNCTION | SCOPE_CLASS_STATIC_BLOCK;
-    BIND_NONE = 0;
-    BIND_VAR = 1;
-    BIND_LEXICAL = 2;
-    BIND_FUNCTION = 3;
-    BIND_SIMPLE_CATCH = 4;
-    BIND_OUTSIDE = 5;
-    Parser = function Parser2(options, input, startPos) {
-      this.options = options = getOptions(options);
-      this.sourceFile = options.sourceFile;
-      this.keywords = wordsRegexp(keywords$1[options.ecmaVersion >= 6 ? 6 : options.sourceType === "module" ? "5module" : 5]);
-      var reserved = "";
-      if (options.allowReserved !== true) {
-        reserved = reservedWords[options.ecmaVersion >= 6 ? 6 : options.ecmaVersion === 5 ? 5 : 3];
-        if (options.sourceType === "module") {
-          reserved += " await";
-        }
-      }
-      this.reservedWords = wordsRegexp(reserved);
-      var reservedStrict = (reserved ? reserved + " " : "") + reservedWords.strict;
-      this.reservedWordsStrict = wordsRegexp(reservedStrict);
-      this.reservedWordsStrictBind = wordsRegexp(reservedStrict + " " + reservedWords.strictBind);
-      this.input = String(input);
-      this.containsEsc = false;
-      if (startPos) {
-        this.pos = startPos;
-        this.lineStart = this.input.lastIndexOf("\n", startPos - 1) + 1;
-        this.curLine = this.input.slice(0, this.lineStart).split(lineBreak).length;
-      } else {
-        this.pos = this.lineStart = 0;
-        this.curLine = 1;
-      }
-      this.type = types$1.eof;
-      this.value = null;
-      this.start = this.end = this.pos;
-      this.startLoc = this.endLoc = this.curPosition();
-      this.lastTokEndLoc = this.lastTokStartLoc = null;
-      this.lastTokStart = this.lastTokEnd = this.pos;
-      this.context = this.initialContext();
-      this.exprAllowed = true;
-      this.inModule = options.sourceType === "module";
-      this.strict = this.inModule || this.strictDirective(this.pos);
-      this.potentialArrowAt = -1;
-      this.potentialArrowInForAwait = false;
-      this.yieldPos = this.awaitPos = this.awaitIdentPos = 0;
-      this.labels = [];
-      this.undefinedExports = /* @__PURE__ */ Object.create(null);
-      if (this.pos === 0 && options.allowHashBang && this.input.slice(0, 2) === "#!") {
-        this.skipLineComment(2);
-      }
-      this.scopeStack = [];
-      this.enterScope(SCOPE_TOP);
-      this.regexpState = null;
-      this.privateNameStack = [];
-    };
-    prototypeAccessors = { inFunction: { configurable: true }, inGenerator: { configurable: true }, inAsync: { configurable: true }, canAwait: { configurable: true }, allowSuper: { configurable: true }, allowDirectSuper: { configurable: true }, treatFunctionsAsVar: { configurable: true }, allowNewDotTarget: { configurable: true }, inClassStaticBlock: { configurable: true } };
-    Parser.prototype.parse = function parse() {
-      var node = this.options.program || this.startNode();
-      this.nextToken();
-      return this.parseTopLevel(node);
-    };
-    prototypeAccessors.inFunction.get = function() {
-      return (this.currentVarScope().flags & SCOPE_FUNCTION) > 0;
-    };
-    prototypeAccessors.inGenerator.get = function() {
-      return (this.currentVarScope().flags & SCOPE_GENERATOR) > 0;
-    };
-    prototypeAccessors.inAsync.get = function() {
-      return (this.currentVarScope().flags & SCOPE_ASYNC) > 0;
-    };
-    prototypeAccessors.canAwait.get = function() {
-      for (var i = this.scopeStack.length - 1; i >= 0; i--) {
-        var ref2 = this.scopeStack[i];
-        var flags = ref2.flags;
-        if (flags & (SCOPE_CLASS_STATIC_BLOCK | SCOPE_CLASS_FIELD_INIT)) {
-          return false;
-        }
-        if (flags & SCOPE_FUNCTION) {
-          return (flags & SCOPE_ASYNC) > 0;
-        }
-      }
-      return this.inModule && this.options.ecmaVersion >= 13 || this.options.allowAwaitOutsideFunction;
-    };
-    prototypeAccessors.allowSuper.get = function() {
-      var ref2 = this.currentThisScope();
-      var flags = ref2.flags;
-      return (flags & SCOPE_SUPER) > 0 || this.options.allowSuperOutsideMethod;
-    };
-    prototypeAccessors.allowDirectSuper.get = function() {
-      return (this.currentThisScope().flags & SCOPE_DIRECT_SUPER) > 0;
-    };
-    prototypeAccessors.treatFunctionsAsVar.get = function() {
-      return this.treatFunctionsAsVarInScope(this.currentScope());
-    };
-    prototypeAccessors.allowNewDotTarget.get = function() {
-      for (var i = this.scopeStack.length - 1; i >= 0; i--) {
-        var ref2 = this.scopeStack[i];
-        var flags = ref2.flags;
-        if (flags & (SCOPE_CLASS_STATIC_BLOCK | SCOPE_CLASS_FIELD_INIT) || flags & SCOPE_FUNCTION && !(flags & SCOPE_ARROW)) {
-          return true;
-        }
-      }
-      return false;
-    };
-    prototypeAccessors.inClassStaticBlock.get = function() {
-      return (this.currentVarScope().flags & SCOPE_CLASS_STATIC_BLOCK) > 0;
-    };
-    Parser.extend = function extend4() {
-      var plugins = [], len = arguments.length;
-      while (len--) plugins[len] = arguments[len];
-      var cls = this;
-      for (var i = 0; i < plugins.length; i++) {
-        cls = plugins[i](cls);
-      }
-      return cls;
-    };
-    Parser.parse = function parse2(input, options) {
-      return new this(options, input).parse();
-    };
-    Parser.parseExpressionAt = function parseExpressionAt(input, pos, options) {
-      var parser = new this(options, input, pos);
-      parser.nextToken();
-      return parser.parseExpression();
-    };
-    Parser.tokenizer = function tokenizer(input, options) {
-      return new this(options, input);
-    };
-    Object.defineProperties(Parser.prototype, prototypeAccessors);
-    pp$9 = Parser.prototype;
-    literal = /^(?:'((?:\\[^]|[^'\\])*?)'|"((?:\\[^]|[^"\\])*?)")/;
-    pp$9.strictDirective = function(start) {
-      if (this.options.ecmaVersion < 5) {
-        return false;
-      }
-      for (; ; ) {
-        skipWhiteSpace.lastIndex = start;
-        start += skipWhiteSpace.exec(this.input)[0].length;
-        var match = literal.exec(this.input.slice(start));
-        if (!match) {
-          return false;
-        }
-        if ((match[1] || match[2]) === "use strict") {
-          skipWhiteSpace.lastIndex = start + match[0].length;
-          var spaceAfter = skipWhiteSpace.exec(this.input), end = spaceAfter.index + spaceAfter[0].length;
-          var next = this.input.charAt(end);
-          return next === ";" || next === "}" || lineBreak.test(spaceAfter[0]) && !(/[(`.[+\-/*%<>=,?^&]/.test(next) || next === "!" && this.input.charAt(end + 1) === "=");
-        }
-        start += match[0].length;
-        skipWhiteSpace.lastIndex = start;
-        start += skipWhiteSpace.exec(this.input)[0].length;
-        if (this.input[start] === ";") {
-          start++;
-        }
-      }
-    };
-    pp$9.eat = function(type2) {
-      if (this.type === type2) {
-        this.next();
-        return true;
-      } else {
-        return false;
-      }
-    };
-    pp$9.isContextual = function(name) {
-      return this.type === types$1.name && this.value === name && !this.containsEsc;
-    };
-    pp$9.eatContextual = function(name) {
-      if (!this.isContextual(name)) {
-        return false;
-      }
-      this.next();
-      return true;
-    };
-    pp$9.expectContextual = function(name) {
-      if (!this.eatContextual(name)) {
-        this.unexpected();
-      }
-    };
-    pp$9.canInsertSemicolon = function() {
-      return this.type === types$1.eof || this.type === types$1.braceR || lineBreak.test(this.input.slice(this.lastTokEnd, this.start));
-    };
-    pp$9.insertSemicolon = function() {
-      if (this.canInsertSemicolon()) {
-        if (this.options.onInsertedSemicolon) {
-          this.options.onInsertedSemicolon(this.lastTokEnd, this.lastTokEndLoc);
-        }
-        return true;
-      }
-    };
-    pp$9.semicolon = function() {
-      if (!this.eat(types$1.semi) && !this.insertSemicolon()) {
-        this.unexpected();
-      }
-    };
-    pp$9.afterTrailingComma = function(tokType, notNext) {
-      if (this.type === tokType) {
-        if (this.options.onTrailingComma) {
-          this.options.onTrailingComma(this.lastTokStart, this.lastTokStartLoc);
-        }
-        if (!notNext) {
-          this.next();
-        }
-        return true;
-      }
-    };
-    pp$9.expect = function(type2) {
-      this.eat(type2) || this.unexpected();
-    };
-    pp$9.unexpected = function(pos) {
-      this.raise(pos != null ? pos : this.start, "Unexpected token");
-    };
-    DestructuringErrors = function DestructuringErrors2() {
-      this.shorthandAssign = this.trailingComma = this.parenthesizedAssign = this.parenthesizedBind = this.doubleProto = -1;
-    };
-    pp$9.checkPatternErrors = function(refDestructuringErrors, isAssign) {
-      if (!refDestructuringErrors) {
-        return;
-      }
-      if (refDestructuringErrors.trailingComma > -1) {
-        this.raiseRecoverable(refDestructuringErrors.trailingComma, "Comma is not permitted after the rest element");
-      }
-      var parens = isAssign ? refDestructuringErrors.parenthesizedAssign : refDestructuringErrors.parenthesizedBind;
-      if (parens > -1) {
-        this.raiseRecoverable(parens, isAssign ? "Assigning to rvalue" : "Parenthesized pattern");
-      }
-    };
-    pp$9.checkExpressionErrors = function(refDestructuringErrors, andThrow) {
-      if (!refDestructuringErrors) {
-        return false;
-      }
-      var shorthandAssign = refDestructuringErrors.shorthandAssign;
-      var doubleProto = refDestructuringErrors.doubleProto;
-      if (!andThrow) {
-        return shorthandAssign >= 0 || doubleProto >= 0;
-      }
-      if (shorthandAssign >= 0) {
-        this.raise(shorthandAssign, "Shorthand property assignments are valid only in destructuring patterns");
-      }
-      if (doubleProto >= 0) {
-        this.raiseRecoverable(doubleProto, "Redefinition of __proto__ property");
-      }
-    };
-    pp$9.checkYieldAwaitInDefaultParams = function() {
-      if (this.yieldPos && (!this.awaitPos || this.yieldPos < this.awaitPos)) {
-        this.raise(this.yieldPos, "Yield expression cannot be a default value");
-      }
-      if (this.awaitPos) {
-        this.raise(this.awaitPos, "Await expression cannot be a default value");
-      }
-    };
-    pp$9.isSimpleAssignTarget = function(expr) {
-      if (expr.type === "ParenthesizedExpression") {
-        return this.isSimpleAssignTarget(expr.expression);
-      }
-      return expr.type === "Identifier" || expr.type === "MemberExpression";
-    };
-    pp$8 = Parser.prototype;
-    pp$8.parseTopLevel = function(node) {
-      var exports = /* @__PURE__ */ Object.create(null);
-      if (!node.body) {
-        node.body = [];
-      }
-      while (this.type !== types$1.eof) {
-        var stmt = this.parseStatement(null, true, exports);
-        node.body.push(stmt);
-      }
-      if (this.inModule) {
-        for (var i = 0, list = Object.keys(this.undefinedExports); i < list.length; i += 1) {
-          var name = list[i];
-          this.raiseRecoverable(this.undefinedExports[name].start, "Export '" + name + "' is not defined");
-        }
-      }
-      this.adaptDirectivePrologue(node.body);
-      this.next();
-      node.sourceType = this.options.sourceType;
-      return this.finishNode(node, "Program");
-    };
-    loopLabel = { kind: "loop" };
-    switchLabel = { kind: "switch" };
-    pp$8.isLet = function(context) {
-      if (this.options.ecmaVersion < 6 || !this.isContextual("let")) {
-        return false;
-      }
-      skipWhiteSpace.lastIndex = this.pos;
-      var skip = skipWhiteSpace.exec(this.input);
-      var next = this.pos + skip[0].length, nextCh = this.input.charCodeAt(next);
-      if (nextCh === 91 || nextCh === 92) {
-        return true;
-      }
-      if (context) {
-        return false;
-      }
-      if (nextCh === 123 || nextCh > 55295 && nextCh < 56320) {
-        return true;
-      }
-      if (isIdentifierStart(nextCh, true)) {
-        var pos = next + 1;
-        while (isIdentifierChar(nextCh = this.input.charCodeAt(pos), true)) {
-          ++pos;
-        }
-        if (nextCh === 92 || nextCh > 55295 && nextCh < 56320) {
-          return true;
-        }
-        var ident = this.input.slice(next, pos);
-        if (!keywordRelationalOperator.test(ident)) {
-          return true;
-        }
-      }
-      return false;
-    };
-    pp$8.isAsyncFunction = function() {
-      if (this.options.ecmaVersion < 8 || !this.isContextual("async")) {
-        return false;
-      }
-      skipWhiteSpace.lastIndex = this.pos;
-      var skip = skipWhiteSpace.exec(this.input);
-      var next = this.pos + skip[0].length, after;
-      return !lineBreak.test(this.input.slice(this.pos, next)) && this.input.slice(next, next + 8) === "function" && (next + 8 === this.input.length || !(isIdentifierChar(after = this.input.charCodeAt(next + 8)) || after > 55295 && after < 56320));
-    };
-    pp$8.isUsingKeyword = function(isAwaitUsing, isFor) {
-      if (this.options.ecmaVersion < 17 || !this.isContextual(isAwaitUsing ? "await" : "using")) {
-        return false;
-      }
-      skipWhiteSpace.lastIndex = this.pos;
-      var skip = skipWhiteSpace.exec(this.input);
-      var next = this.pos + skip[0].length;
-      if (lineBreak.test(this.input.slice(this.pos, next))) {
-        return false;
-      }
-      if (isAwaitUsing) {
-        var awaitEndPos = next + 5, after;
-        if (this.input.slice(next, awaitEndPos) !== "using" || awaitEndPos === this.input.length || isIdentifierChar(after = this.input.charCodeAt(awaitEndPos)) || after > 55295 && after < 56320) {
-          return false;
-        }
-        skipWhiteSpace.lastIndex = awaitEndPos;
-        var skipAfterUsing = skipWhiteSpace.exec(this.input);
-        if (skipAfterUsing && lineBreak.test(this.input.slice(awaitEndPos, awaitEndPos + skipAfterUsing[0].length))) {
-          return false;
-        }
-      }
-      if (isFor) {
-        var ofEndPos = next + 2, after$1;
-        if (this.input.slice(next, ofEndPos) === "of") {
-          if (ofEndPos === this.input.length || !isIdentifierChar(after$1 = this.input.charCodeAt(ofEndPos)) && !(after$1 > 55295 && after$1 < 56320)) {
-            return false;
-          }
-        }
-      }
-      var ch = this.input.charCodeAt(next);
-      return isIdentifierStart(ch, true) || ch === 92;
-    };
-    pp$8.isAwaitUsing = function(isFor) {
-      return this.isUsingKeyword(true, isFor);
-    };
-    pp$8.isUsing = function(isFor) {
-      return this.isUsingKeyword(false, isFor);
-    };
-    pp$8.parseStatement = function(context, topLevel, exports) {
-      var starttype = this.type, node = this.startNode(), kind;
-      if (this.isLet(context)) {
-        starttype = types$1._var;
-        kind = "let";
-      }
-      switch (starttype) {
-        case types$1._break:
-        case types$1._continue:
-          return this.parseBreakContinueStatement(node, starttype.keyword);
-        case types$1._debugger:
-          return this.parseDebuggerStatement(node);
-        case types$1._do:
-          return this.parseDoStatement(node);
-        case types$1._for:
-          return this.parseForStatement(node);
-        case types$1._function:
-          if (context && (this.strict || context !== "if" && context !== "label") && this.options.ecmaVersion >= 6) {
-            this.unexpected();
-          }
-          return this.parseFunctionStatement(node, false, !context);
-        case types$1._class:
-          if (context) {
-            this.unexpected();
-          }
-          return this.parseClass(node, true);
-        case types$1._if:
-          return this.parseIfStatement(node);
-        case types$1._return:
-          return this.parseReturnStatement(node);
-        case types$1._switch:
-          return this.parseSwitchStatement(node);
-        case types$1._throw:
-          return this.parseThrowStatement(node);
-        case types$1._try:
-          return this.parseTryStatement(node);
-        case types$1._const:
-        case types$1._var:
-          kind = kind || this.value;
-          if (context && kind !== "var") {
-            this.unexpected();
-          }
-          return this.parseVarStatement(node, kind);
-        case types$1._while:
-          return this.parseWhileStatement(node);
-        case types$1._with:
-          return this.parseWithStatement(node);
-        case types$1.braceL:
-          return this.parseBlock(true, node);
-        case types$1.semi:
-          return this.parseEmptyStatement(node);
-        case types$1._export:
-        case types$1._import:
-          if (this.options.ecmaVersion > 10 && starttype === types$1._import) {
-            skipWhiteSpace.lastIndex = this.pos;
-            var skip = skipWhiteSpace.exec(this.input);
-            var next = this.pos + skip[0].length, nextCh = this.input.charCodeAt(next);
-            if (nextCh === 40 || nextCh === 46) {
-              return this.parseExpressionStatement(node, this.parseExpression());
-            }
-          }
-          if (!this.options.allowImportExportEverywhere) {
-            if (!topLevel) {
-              this.raise(this.start, "'import' and 'export' may only appear at the top level");
-            }
-            if (!this.inModule) {
-              this.raise(this.start, "'import' and 'export' may appear only with 'sourceType: module'");
-            }
-          }
-          return starttype === types$1._import ? this.parseImport(node) : this.parseExport(node, exports);
-        // If the statement does not start with a statement keyword or a
-        // brace, it's an ExpressionStatement or LabeledStatement. We
-        // simply start parsing an expression, and afterwards, if the
-        // next token is a colon and the expression was a simple
-        // Identifier node, we switch to interpreting it as a label.
-        default:
-          if (this.isAsyncFunction()) {
-            if (context) {
-              this.unexpected();
-            }
-            this.next();
-            return this.parseFunctionStatement(node, true, !context);
-          }
-          var usingKind = this.isAwaitUsing(false) ? "await using" : this.isUsing(false) ? "using" : null;
-          if (usingKind) {
-            if (topLevel && this.options.sourceType === "script") {
-              this.raise(this.start, "Using declaration cannot appear in the top level when source type is `script`");
-            }
-            if (usingKind === "await using") {
-              if (!this.canAwait) {
-                this.raise(this.start, "Await using cannot appear outside of async function");
-              }
-              this.next();
-            }
-            this.next();
-            this.parseVar(node, false, usingKind);
-            this.semicolon();
-            return this.finishNode(node, "VariableDeclaration");
-          }
-          var maybeName = this.value, expr = this.parseExpression();
-          if (starttype === types$1.name && expr.type === "Identifier" && this.eat(types$1.colon)) {
-            return this.parseLabeledStatement(node, maybeName, expr, context);
-          } else {
-            return this.parseExpressionStatement(node, expr);
-          }
-      }
-    };
-    pp$8.parseBreakContinueStatement = function(node, keyword) {
-      var isBreak = keyword === "break";
-      this.next();
-      if (this.eat(types$1.semi) || this.insertSemicolon()) {
-        node.label = null;
-      } else if (this.type !== types$1.name) {
-        this.unexpected();
-      } else {
-        node.label = this.parseIdent();
-        this.semicolon();
-      }
-      var i = 0;
-      for (; i < this.labels.length; ++i) {
-        var lab = this.labels[i];
-        if (node.label == null || lab.name === node.label.name) {
-          if (lab.kind != null && (isBreak || lab.kind === "loop")) {
-            break;
-          }
-          if (node.label && isBreak) {
-            break;
-          }
-        }
-      }
-      if (i === this.labels.length) {
-        this.raise(node.start, "Unsyntactic " + keyword);
-      }
-      return this.finishNode(node, isBreak ? "BreakStatement" : "ContinueStatement");
-    };
-    pp$8.parseDebuggerStatement = function(node) {
-      this.next();
-      this.semicolon();
-      return this.finishNode(node, "DebuggerStatement");
-    };
-    pp$8.parseDoStatement = function(node) {
-      this.next();
-      this.labels.push(loopLabel);
-      node.body = this.parseStatement("do");
-      this.labels.pop();
-      this.expect(types$1._while);
-      node.test = this.parseParenExpression();
-      if (this.options.ecmaVersion >= 6) {
-        this.eat(types$1.semi);
-      } else {
-        this.semicolon();
-      }
-      return this.finishNode(node, "DoWhileStatement");
-    };
-    pp$8.parseForStatement = function(node) {
-      this.next();
-      var awaitAt = this.options.ecmaVersion >= 9 && this.canAwait && this.eatContextual("await") ? this.lastTokStart : -1;
-      this.labels.push(loopLabel);
-      this.enterScope(0);
-      this.expect(types$1.parenL);
-      if (this.type === types$1.semi) {
-        if (awaitAt > -1) {
-          this.unexpected(awaitAt);
-        }
-        return this.parseFor(node, null);
-      }
-      var isLet = this.isLet();
-      if (this.type === types$1._var || this.type === types$1._const || isLet) {
-        var init$1 = this.startNode(), kind = isLet ? "let" : this.value;
-        this.next();
-        this.parseVar(init$1, true, kind);
-        this.finishNode(init$1, "VariableDeclaration");
-        return this.parseForAfterInit(node, init$1, awaitAt);
-      }
-      var startsWithLet = this.isContextual("let"), isForOf = false;
-      var usingKind = this.isUsing(true) ? "using" : this.isAwaitUsing(true) ? "await using" : null;
-      if (usingKind) {
-        var init$2 = this.startNode();
-        this.next();
-        if (usingKind === "await using") {
-          this.next();
-        }
-        this.parseVar(init$2, true, usingKind);
-        this.finishNode(init$2, "VariableDeclaration");
-        return this.parseForAfterInit(node, init$2, awaitAt);
-      }
-      var containsEsc = this.containsEsc;
-      var refDestructuringErrors = new DestructuringErrors();
-      var initPos = this.start;
-      var init = awaitAt > -1 ? this.parseExprSubscripts(refDestructuringErrors, "await") : this.parseExpression(true, refDestructuringErrors);
-      if (this.type === types$1._in || (isForOf = this.options.ecmaVersion >= 6 && this.isContextual("of"))) {
-        if (awaitAt > -1) {
-          if (this.type === types$1._in) {
-            this.unexpected(awaitAt);
-          }
-          node.await = true;
-        } else if (isForOf && this.options.ecmaVersion >= 8) {
-          if (init.start === initPos && !containsEsc && init.type === "Identifier" && init.name === "async") {
-            this.unexpected();
-          } else if (this.options.ecmaVersion >= 9) {
-            node.await = false;
-          }
-        }
-        if (startsWithLet && isForOf) {
-          this.raise(init.start, "The left-hand side of a for-of loop may not start with 'let'.");
-        }
-        this.toAssignable(init, false, refDestructuringErrors);
-        this.checkLValPattern(init);
-        return this.parseForIn(node, init);
-      } else {
-        this.checkExpressionErrors(refDestructuringErrors, true);
-      }
-      if (awaitAt > -1) {
-        this.unexpected(awaitAt);
-      }
-      return this.parseFor(node, init);
-    };
-    pp$8.parseForAfterInit = function(node, init, awaitAt) {
-      if ((this.type === types$1._in || this.options.ecmaVersion >= 6 && this.isContextual("of")) && init.declarations.length === 1) {
-        if (this.options.ecmaVersion >= 9) {
-          if (this.type === types$1._in) {
-            if (awaitAt > -1) {
-              this.unexpected(awaitAt);
-            }
-          } else {
-            node.await = awaitAt > -1;
-          }
-        }
-        return this.parseForIn(node, init);
-      }
-      if (awaitAt > -1) {
-        this.unexpected(awaitAt);
-      }
-      return this.parseFor(node, init);
-    };
-    pp$8.parseFunctionStatement = function(node, isAsync2, declarationPosition) {
-      this.next();
-      return this.parseFunction(node, FUNC_STATEMENT | (declarationPosition ? 0 : FUNC_HANGING_STATEMENT), false, isAsync2);
-    };
-    pp$8.parseIfStatement = function(node) {
-      this.next();
-      node.test = this.parseParenExpression();
-      node.consequent = this.parseStatement("if");
-      node.alternate = this.eat(types$1._else) ? this.parseStatement("if") : null;
-      return this.finishNode(node, "IfStatement");
-    };
-    pp$8.parseReturnStatement = function(node) {
-      if (!this.inFunction && !this.options.allowReturnOutsideFunction) {
-        this.raise(this.start, "'return' outside of function");
-      }
-      this.next();
-      if (this.eat(types$1.semi) || this.insertSemicolon()) {
-        node.argument = null;
-      } else {
-        node.argument = this.parseExpression();
-        this.semicolon();
-      }
-      return this.finishNode(node, "ReturnStatement");
-    };
-    pp$8.parseSwitchStatement = function(node) {
-      this.next();
-      node.discriminant = this.parseParenExpression();
-      node.cases = [];
-      this.expect(types$1.braceL);
-      this.labels.push(switchLabel);
-      this.enterScope(0);
-      var cur;
-      for (var sawDefault = false; this.type !== types$1.braceR; ) {
-        if (this.type === types$1._case || this.type === types$1._default) {
-          var isCase = this.type === types$1._case;
-          if (cur) {
-            this.finishNode(cur, "SwitchCase");
-          }
-          node.cases.push(cur = this.startNode());
-          cur.consequent = [];
-          this.next();
-          if (isCase) {
-            cur.test = this.parseExpression();
-          } else {
-            if (sawDefault) {
-              this.raiseRecoverable(this.lastTokStart, "Multiple default clauses");
-            }
-            sawDefault = true;
-            cur.test = null;
-          }
-          this.expect(types$1.colon);
-        } else {
-          if (!cur) {
-            this.unexpected();
-          }
-          cur.consequent.push(this.parseStatement(null));
-        }
-      }
-      this.exitScope();
-      if (cur) {
-        this.finishNode(cur, "SwitchCase");
-      }
-      this.next();
-      this.labels.pop();
-      return this.finishNode(node, "SwitchStatement");
-    };
-    pp$8.parseThrowStatement = function(node) {
-      this.next();
-      if (lineBreak.test(this.input.slice(this.lastTokEnd, this.start))) {
-        this.raise(this.lastTokEnd, "Illegal newline after throw");
-      }
-      node.argument = this.parseExpression();
-      this.semicolon();
-      return this.finishNode(node, "ThrowStatement");
-    };
-    empty$1 = [];
-    pp$8.parseCatchClauseParam = function() {
-      var param = this.parseBindingAtom();
-      var simple = param.type === "Identifier";
-      this.enterScope(simple ? SCOPE_SIMPLE_CATCH : 0);
-      this.checkLValPattern(param, simple ? BIND_SIMPLE_CATCH : BIND_LEXICAL);
-      this.expect(types$1.parenR);
-      return param;
-    };
-    pp$8.parseTryStatement = function(node) {
-      this.next();
-      node.block = this.parseBlock();
-      node.handler = null;
-      if (this.type === types$1._catch) {
-        var clause = this.startNode();
-        this.next();
-        if (this.eat(types$1.parenL)) {
-          clause.param = this.parseCatchClauseParam();
-        } else {
-          if (this.options.ecmaVersion < 10) {
-            this.unexpected();
-          }
-          clause.param = null;
-          this.enterScope(0);
-        }
-        clause.body = this.parseBlock(false);
-        this.exitScope();
-        node.handler = this.finishNode(clause, "CatchClause");
-      }
-      node.finalizer = this.eat(types$1._finally) ? this.parseBlock() : null;
-      if (!node.handler && !node.finalizer) {
-        this.raise(node.start, "Missing catch or finally clause");
-      }
-      return this.finishNode(node, "TryStatement");
-    };
-    pp$8.parseVarStatement = function(node, kind, allowMissingInitializer) {
-      this.next();
-      this.parseVar(node, false, kind, allowMissingInitializer);
-      this.semicolon();
-      return this.finishNode(node, "VariableDeclaration");
-    };
-    pp$8.parseWhileStatement = function(node) {
-      this.next();
-      node.test = this.parseParenExpression();
-      this.labels.push(loopLabel);
-      node.body = this.parseStatement("while");
-      this.labels.pop();
-      return this.finishNode(node, "WhileStatement");
-    };
-    pp$8.parseWithStatement = function(node) {
-      if (this.strict) {
-        this.raise(this.start, "'with' in strict mode");
-      }
-      this.next();
-      node.object = this.parseParenExpression();
-      node.body = this.parseStatement("with");
-      return this.finishNode(node, "WithStatement");
-    };
-    pp$8.parseEmptyStatement = function(node) {
-      this.next();
-      return this.finishNode(node, "EmptyStatement");
-    };
-    pp$8.parseLabeledStatement = function(node, maybeName, expr, context) {
-      for (var i$1 = 0, list = this.labels; i$1 < list.length; i$1 += 1) {
-        var label = list[i$1];
-        if (label.name === maybeName) {
-          this.raise(expr.start, "Label '" + maybeName + "' is already declared");
-        }
-      }
-      var kind = this.type.isLoop ? "loop" : this.type === types$1._switch ? "switch" : null;
-      for (var i = this.labels.length - 1; i >= 0; i--) {
-        var label$1 = this.labels[i];
-        if (label$1.statementStart === node.start) {
-          label$1.statementStart = this.start;
-          label$1.kind = kind;
-        } else {
-          break;
-        }
-      }
-      this.labels.push({ name: maybeName, kind, statementStart: this.start });
-      node.body = this.parseStatement(context ? context.indexOf("label") === -1 ? context + "label" : context : "label");
-      this.labels.pop();
-      node.label = expr;
-      return this.finishNode(node, "LabeledStatement");
-    };
-    pp$8.parseExpressionStatement = function(node, expr) {
-      node.expression = expr;
-      this.semicolon();
-      return this.finishNode(node, "ExpressionStatement");
-    };
-    pp$8.parseBlock = function(createNewLexicalScope, node, exitStrict) {
-      if (createNewLexicalScope === void 0) createNewLexicalScope = true;
-      if (node === void 0) node = this.startNode();
-      node.body = [];
-      this.expect(types$1.braceL);
-      if (createNewLexicalScope) {
-        this.enterScope(0);
-      }
-      while (this.type !== types$1.braceR) {
-        var stmt = this.parseStatement(null);
-        node.body.push(stmt);
-      }
-      if (exitStrict) {
-        this.strict = false;
-      }
-      this.next();
-      if (createNewLexicalScope) {
-        this.exitScope();
-      }
-      return this.finishNode(node, "BlockStatement");
-    };
-    pp$8.parseFor = function(node, init) {
-      node.init = init;
-      this.expect(types$1.semi);
-      node.test = this.type === types$1.semi ? null : this.parseExpression();
-      this.expect(types$1.semi);
-      node.update = this.type === types$1.parenR ? null : this.parseExpression();
-      this.expect(types$1.parenR);
-      node.body = this.parseStatement("for");
-      this.exitScope();
-      this.labels.pop();
-      return this.finishNode(node, "ForStatement");
-    };
-    pp$8.parseForIn = function(node, init) {
-      var isForIn = this.type === types$1._in;
-      this.next();
-      if (init.type === "VariableDeclaration" && init.declarations[0].init != null && (!isForIn || this.options.ecmaVersion < 8 || this.strict || init.kind !== "var" || init.declarations[0].id.type !== "Identifier")) {
-        this.raise(
-          init.start,
-          (isForIn ? "for-in" : "for-of") + " loop variable declaration may not have an initializer"
-        );
-      }
-      node.left = init;
-      node.right = isForIn ? this.parseExpression() : this.parseMaybeAssign();
-      this.expect(types$1.parenR);
-      node.body = this.parseStatement("for");
-      this.exitScope();
-      this.labels.pop();
-      return this.finishNode(node, isForIn ? "ForInStatement" : "ForOfStatement");
-    };
-    pp$8.parseVar = function(node, isFor, kind, allowMissingInitializer) {
-      node.declarations = [];
-      node.kind = kind;
-      for (; ; ) {
-        var decl = this.startNode();
-        this.parseVarId(decl, kind);
-        if (this.eat(types$1.eq)) {
-          decl.init = this.parseMaybeAssign(isFor);
-        } else if (!allowMissingInitializer && kind === "const" && !(this.type === types$1._in || this.options.ecmaVersion >= 6 && this.isContextual("of"))) {
-          this.unexpected();
-        } else if (!allowMissingInitializer && (kind === "using" || kind === "await using") && this.options.ecmaVersion >= 17 && this.type !== types$1._in && !this.isContextual("of")) {
-          this.raise(this.lastTokEnd, "Missing initializer in " + kind + " declaration");
-        } else if (!allowMissingInitializer && decl.id.type !== "Identifier" && !(isFor && (this.type === types$1._in || this.isContextual("of")))) {
-          this.raise(this.lastTokEnd, "Complex binding patterns require an initialization value");
-        } else {
-          decl.init = null;
-        }
-        node.declarations.push(this.finishNode(decl, "VariableDeclarator"));
-        if (!this.eat(types$1.comma)) {
-          break;
-        }
-      }
-      return node;
-    };
-    pp$8.parseVarId = function(decl, kind) {
-      decl.id = kind === "using" || kind === "await using" ? this.parseIdent() : this.parseBindingAtom();
-      this.checkLValPattern(decl.id, kind === "var" ? BIND_VAR : BIND_LEXICAL, false);
-    };
-    FUNC_STATEMENT = 1;
-    FUNC_HANGING_STATEMENT = 2;
-    FUNC_NULLABLE_ID = 4;
-    pp$8.parseFunction = function(node, statement, allowExpressionBody, isAsync2, forInit) {
-      this.initFunction(node);
-      if (this.options.ecmaVersion >= 9 || this.options.ecmaVersion >= 6 && !isAsync2) {
-        if (this.type === types$1.star && statement & FUNC_HANGING_STATEMENT) {
-          this.unexpected();
-        }
-        node.generator = this.eat(types$1.star);
-      }
-      if (this.options.ecmaVersion >= 8) {
-        node.async = !!isAsync2;
-      }
-      if (statement & FUNC_STATEMENT) {
-        node.id = statement & FUNC_NULLABLE_ID && this.type !== types$1.name ? null : this.parseIdent();
-        if (node.id && !(statement & FUNC_HANGING_STATEMENT)) {
-          this.checkLValSimple(node.id, this.strict || node.generator || node.async ? this.treatFunctionsAsVar ? BIND_VAR : BIND_LEXICAL : BIND_FUNCTION);
-        }
-      }
-      var oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
-      this.yieldPos = 0;
-      this.awaitPos = 0;
-      this.awaitIdentPos = 0;
-      this.enterScope(functionFlags(node.async, node.generator));
-      if (!(statement & FUNC_STATEMENT)) {
-        node.id = this.type === types$1.name ? this.parseIdent() : null;
-      }
-      this.parseFunctionParams(node);
-      this.parseFunctionBody(node, allowExpressionBody, false, forInit);
-      this.yieldPos = oldYieldPos;
-      this.awaitPos = oldAwaitPos;
-      this.awaitIdentPos = oldAwaitIdentPos;
-      return this.finishNode(node, statement & FUNC_STATEMENT ? "FunctionDeclaration" : "FunctionExpression");
-    };
-    pp$8.parseFunctionParams = function(node) {
-      this.expect(types$1.parenL);
-      node.params = this.parseBindingList(types$1.parenR, false, this.options.ecmaVersion >= 8);
-      this.checkYieldAwaitInDefaultParams();
-    };
-    pp$8.parseClass = function(node, isStatement) {
-      this.next();
-      var oldStrict = this.strict;
-      this.strict = true;
-      this.parseClassId(node, isStatement);
-      this.parseClassSuper(node);
-      var privateNameMap = this.enterClassBody();
-      var classBody = this.startNode();
-      var hadConstructor = false;
-      classBody.body = [];
-      this.expect(types$1.braceL);
-      while (this.type !== types$1.braceR) {
-        var element = this.parseClassElement(node.superClass !== null);
-        if (element) {
-          classBody.body.push(element);
-          if (element.type === "MethodDefinition" && element.kind === "constructor") {
-            if (hadConstructor) {
-              this.raiseRecoverable(element.start, "Duplicate constructor in the same class");
-            }
-            hadConstructor = true;
-          } else if (element.key && element.key.type === "PrivateIdentifier" && isPrivateNameConflicted(privateNameMap, element)) {
-            this.raiseRecoverable(element.key.start, "Identifier '#" + element.key.name + "' has already been declared");
-          }
-        }
-      }
-      this.strict = oldStrict;
-      this.next();
-      node.body = this.finishNode(classBody, "ClassBody");
-      this.exitClassBody();
-      return this.finishNode(node, isStatement ? "ClassDeclaration" : "ClassExpression");
-    };
-    pp$8.parseClassElement = function(constructorAllowsSuper) {
-      if (this.eat(types$1.semi)) {
-        return null;
-      }
-      var ecmaVersion = this.options.ecmaVersion;
-      var node = this.startNode();
-      var keyName = "";
-      var isGenerator = false;
-      var isAsync2 = false;
-      var kind = "method";
-      var isStatic = false;
-      if (this.eatContextual("static")) {
-        if (ecmaVersion >= 13 && this.eat(types$1.braceL)) {
-          this.parseClassStaticBlock(node);
-          return node;
-        }
-        if (this.isClassElementNameStart() || this.type === types$1.star) {
-          isStatic = true;
-        } else {
-          keyName = "static";
-        }
-      }
-      node.static = isStatic;
-      if (!keyName && ecmaVersion >= 8 && this.eatContextual("async")) {
-        if ((this.isClassElementNameStart() || this.type === types$1.star) && !this.canInsertSemicolon()) {
-          isAsync2 = true;
-        } else {
-          keyName = "async";
-        }
-      }
-      if (!keyName && (ecmaVersion >= 9 || !isAsync2) && this.eat(types$1.star)) {
-        isGenerator = true;
-      }
-      if (!keyName && !isAsync2 && !isGenerator) {
-        var lastValue = this.value;
-        if (this.eatContextual("get") || this.eatContextual("set")) {
-          if (this.isClassElementNameStart()) {
-            kind = lastValue;
-          } else {
-            keyName = lastValue;
-          }
-        }
-      }
-      if (keyName) {
-        node.computed = false;
-        node.key = this.startNodeAt(this.lastTokStart, this.lastTokStartLoc);
-        node.key.name = keyName;
-        this.finishNode(node.key, "Identifier");
-      } else {
-        this.parseClassElementName(node);
-      }
-      if (ecmaVersion < 13 || this.type === types$1.parenL || kind !== "method" || isGenerator || isAsync2) {
-        var isConstructor = !node.static && checkKeyName(node, "constructor");
-        var allowsDirectSuper = isConstructor && constructorAllowsSuper;
-        if (isConstructor && kind !== "method") {
-          this.raise(node.key.start, "Constructor can't have get/set modifier");
-        }
-        node.kind = isConstructor ? "constructor" : kind;
-        this.parseClassMethod(node, isGenerator, isAsync2, allowsDirectSuper);
-      } else {
-        this.parseClassField(node);
-      }
-      return node;
-    };
-    pp$8.isClassElementNameStart = function() {
-      return this.type === types$1.name || this.type === types$1.privateId || this.type === types$1.num || this.type === types$1.string || this.type === types$1.bracketL || this.type.keyword;
-    };
-    pp$8.parseClassElementName = function(element) {
-      if (this.type === types$1.privateId) {
-        if (this.value === "constructor") {
-          this.raise(this.start, "Classes can't have an element named '#constructor'");
-        }
-        element.computed = false;
-        element.key = this.parsePrivateIdent();
-      } else {
-        this.parsePropertyName(element);
-      }
-    };
-    pp$8.parseClassMethod = function(method, isGenerator, isAsync2, allowsDirectSuper) {
-      var key = method.key;
-      if (method.kind === "constructor") {
-        if (isGenerator) {
-          this.raise(key.start, "Constructor can't be a generator");
-        }
-        if (isAsync2) {
-          this.raise(key.start, "Constructor can't be an async method");
-        }
-      } else if (method.static && checkKeyName(method, "prototype")) {
-        this.raise(key.start, "Classes may not have a static property named prototype");
-      }
-      var value = method.value = this.parseMethod(isGenerator, isAsync2, allowsDirectSuper);
-      if (method.kind === "get" && value.params.length !== 0) {
-        this.raiseRecoverable(value.start, "getter should have no params");
-      }
-      if (method.kind === "set" && value.params.length !== 1) {
-        this.raiseRecoverable(value.start, "setter should have exactly one param");
-      }
-      if (method.kind === "set" && value.params[0].type === "RestElement") {
-        this.raiseRecoverable(value.params[0].start, "Setter cannot use rest params");
-      }
-      return this.finishNode(method, "MethodDefinition");
-    };
-    pp$8.parseClassField = function(field) {
-      if (checkKeyName(field, "constructor")) {
-        this.raise(field.key.start, "Classes can't have a field named 'constructor'");
-      } else if (field.static && checkKeyName(field, "prototype")) {
-        this.raise(field.key.start, "Classes can't have a static field named 'prototype'");
-      }
-      if (this.eat(types$1.eq)) {
-        this.enterScope(SCOPE_CLASS_FIELD_INIT | SCOPE_SUPER);
-        field.value = this.parseMaybeAssign();
-        this.exitScope();
-      } else {
-        field.value = null;
-      }
-      this.semicolon();
-      return this.finishNode(field, "PropertyDefinition");
-    };
-    pp$8.parseClassStaticBlock = function(node) {
-      node.body = [];
-      var oldLabels = this.labels;
-      this.labels = [];
-      this.enterScope(SCOPE_CLASS_STATIC_BLOCK | SCOPE_SUPER);
-      while (this.type !== types$1.braceR) {
-        var stmt = this.parseStatement(null);
-        node.body.push(stmt);
-      }
-      this.next();
-      this.exitScope();
-      this.labels = oldLabels;
-      return this.finishNode(node, "StaticBlock");
-    };
-    pp$8.parseClassId = function(node, isStatement) {
-      if (this.type === types$1.name) {
-        node.id = this.parseIdent();
-        if (isStatement) {
-          this.checkLValSimple(node.id, BIND_LEXICAL, false);
-        }
-      } else {
-        if (isStatement === true) {
-          this.unexpected();
-        }
-        node.id = null;
-      }
-    };
-    pp$8.parseClassSuper = function(node) {
-      node.superClass = this.eat(types$1._extends) ? this.parseExprSubscripts(null, false) : null;
-    };
-    pp$8.enterClassBody = function() {
-      var element = { declared: /* @__PURE__ */ Object.create(null), used: [] };
-      this.privateNameStack.push(element);
-      return element.declared;
-    };
-    pp$8.exitClassBody = function() {
-      var ref2 = this.privateNameStack.pop();
-      var declared = ref2.declared;
-      var used = ref2.used;
-      if (!this.options.checkPrivateFields) {
-        return;
-      }
-      var len = this.privateNameStack.length;
-      var parent = len === 0 ? null : this.privateNameStack[len - 1];
-      for (var i = 0; i < used.length; ++i) {
-        var id = used[i];
-        if (!hasOwn(declared, id.name)) {
-          if (parent) {
-            parent.used.push(id);
-          } else {
-            this.raiseRecoverable(id.start, "Private field '#" + id.name + "' must be declared in an enclosing class");
-          }
-        }
-      }
-    };
-    pp$8.parseExportAllDeclaration = function(node, exports) {
-      if (this.options.ecmaVersion >= 11) {
-        if (this.eatContextual("as")) {
-          node.exported = this.parseModuleExportName();
-          this.checkExport(exports, node.exported, this.lastTokStart);
-        } else {
-          node.exported = null;
-        }
-      }
-      this.expectContextual("from");
-      if (this.type !== types$1.string) {
-        this.unexpected();
-      }
-      node.source = this.parseExprAtom();
-      if (this.options.ecmaVersion >= 16) {
-        node.attributes = this.parseWithClause();
-      }
-      this.semicolon();
-      return this.finishNode(node, "ExportAllDeclaration");
-    };
-    pp$8.parseExport = function(node, exports) {
-      this.next();
-      if (this.eat(types$1.star)) {
-        return this.parseExportAllDeclaration(node, exports);
-      }
-      if (this.eat(types$1._default)) {
-        this.checkExport(exports, "default", this.lastTokStart);
-        node.declaration = this.parseExportDefaultDeclaration();
-        return this.finishNode(node, "ExportDefaultDeclaration");
-      }
-      if (this.shouldParseExportStatement()) {
-        node.declaration = this.parseExportDeclaration(node);
-        if (node.declaration.type === "VariableDeclaration") {
-          this.checkVariableExport(exports, node.declaration.declarations);
-        } else {
-          this.checkExport(exports, node.declaration.id, node.declaration.id.start);
-        }
-        node.specifiers = [];
-        node.source = null;
-        if (this.options.ecmaVersion >= 16) {
-          node.attributes = [];
-        }
-      } else {
-        node.declaration = null;
-        node.specifiers = this.parseExportSpecifiers(exports);
-        if (this.eatContextual("from")) {
-          if (this.type !== types$1.string) {
-            this.unexpected();
-          }
-          node.source = this.parseExprAtom();
-          if (this.options.ecmaVersion >= 16) {
-            node.attributes = this.parseWithClause();
-          }
-        } else {
-          for (var i = 0, list = node.specifiers; i < list.length; i += 1) {
-            var spec = list[i];
-            this.checkUnreserved(spec.local);
-            this.checkLocalExport(spec.local);
-            if (spec.local.type === "Literal") {
-              this.raise(spec.local.start, "A string literal cannot be used as an exported binding without `from`.");
-            }
-          }
-          node.source = null;
-          if (this.options.ecmaVersion >= 16) {
-            node.attributes = [];
-          }
-        }
-        this.semicolon();
-      }
-      return this.finishNode(node, "ExportNamedDeclaration");
-    };
-    pp$8.parseExportDeclaration = function(node) {
-      return this.parseStatement(null);
-    };
-    pp$8.parseExportDefaultDeclaration = function() {
-      var isAsync2;
-      if (this.type === types$1._function || (isAsync2 = this.isAsyncFunction())) {
-        var fNode = this.startNode();
-        this.next();
-        if (isAsync2) {
-          this.next();
-        }
-        return this.parseFunction(fNode, FUNC_STATEMENT | FUNC_NULLABLE_ID, false, isAsync2);
-      } else if (this.type === types$1._class) {
-        var cNode = this.startNode();
-        return this.parseClass(cNode, "nullableID");
-      } else {
-        var declaration = this.parseMaybeAssign();
-        this.semicolon();
-        return declaration;
-      }
-    };
-    pp$8.checkExport = function(exports, name, pos) {
-      if (!exports) {
-        return;
-      }
-      if (typeof name !== "string") {
-        name = name.type === "Identifier" ? name.name : name.value;
-      }
-      if (hasOwn(exports, name)) {
-        this.raiseRecoverable(pos, "Duplicate export '" + name + "'");
-      }
-      exports[name] = true;
-    };
-    pp$8.checkPatternExport = function(exports, pat) {
-      var type2 = pat.type;
-      if (type2 === "Identifier") {
-        this.checkExport(exports, pat, pat.start);
-      } else if (type2 === "ObjectPattern") {
-        for (var i = 0, list = pat.properties; i < list.length; i += 1) {
-          var prop = list[i];
-          this.checkPatternExport(exports, prop);
-        }
-      } else if (type2 === "ArrayPattern") {
-        for (var i$1 = 0, list$1 = pat.elements; i$1 < list$1.length; i$1 += 1) {
-          var elt = list$1[i$1];
-          if (elt) {
-            this.checkPatternExport(exports, elt);
-          }
-        }
-      } else if (type2 === "Property") {
-        this.checkPatternExport(exports, pat.value);
-      } else if (type2 === "AssignmentPattern") {
-        this.checkPatternExport(exports, pat.left);
-      } else if (type2 === "RestElement") {
-        this.checkPatternExport(exports, pat.argument);
-      }
-    };
-    pp$8.checkVariableExport = function(exports, decls) {
-      if (!exports) {
-        return;
-      }
-      for (var i = 0, list = decls; i < list.length; i += 1) {
-        var decl = list[i];
-        this.checkPatternExport(exports, decl.id);
-      }
-    };
-    pp$8.shouldParseExportStatement = function() {
-      return this.type.keyword === "var" || this.type.keyword === "const" || this.type.keyword === "class" || this.type.keyword === "function" || this.isLet() || this.isAsyncFunction();
-    };
-    pp$8.parseExportSpecifier = function(exports) {
-      var node = this.startNode();
-      node.local = this.parseModuleExportName();
-      node.exported = this.eatContextual("as") ? this.parseModuleExportName() : node.local;
-      this.checkExport(
-        exports,
-        node.exported,
-        node.exported.start
-      );
-      return this.finishNode(node, "ExportSpecifier");
-    };
-    pp$8.parseExportSpecifiers = function(exports) {
-      var nodes = [], first = true;
-      this.expect(types$1.braceL);
-      while (!this.eat(types$1.braceR)) {
-        if (!first) {
-          this.expect(types$1.comma);
-          if (this.afterTrailingComma(types$1.braceR)) {
-            break;
-          }
-        } else {
-          first = false;
-        }
-        nodes.push(this.parseExportSpecifier(exports));
-      }
-      return nodes;
-    };
-    pp$8.parseImport = function(node) {
-      this.next();
-      if (this.type === types$1.string) {
-        node.specifiers = empty$1;
-        node.source = this.parseExprAtom();
-      } else {
-        node.specifiers = this.parseImportSpecifiers();
-        this.expectContextual("from");
-        node.source = this.type === types$1.string ? this.parseExprAtom() : this.unexpected();
-      }
-      if (this.options.ecmaVersion >= 16) {
-        node.attributes = this.parseWithClause();
-      }
-      this.semicolon();
-      return this.finishNode(node, "ImportDeclaration");
-    };
-    pp$8.parseImportSpecifier = function() {
-      var node = this.startNode();
-      node.imported = this.parseModuleExportName();
-      if (this.eatContextual("as")) {
-        node.local = this.parseIdent();
-      } else {
-        this.checkUnreserved(node.imported);
-        node.local = node.imported;
-      }
-      this.checkLValSimple(node.local, BIND_LEXICAL);
-      return this.finishNode(node, "ImportSpecifier");
-    };
-    pp$8.parseImportDefaultSpecifier = function() {
-      var node = this.startNode();
-      node.local = this.parseIdent();
-      this.checkLValSimple(node.local, BIND_LEXICAL);
-      return this.finishNode(node, "ImportDefaultSpecifier");
-    };
-    pp$8.parseImportNamespaceSpecifier = function() {
-      var node = this.startNode();
-      this.next();
-      this.expectContextual("as");
-      node.local = this.parseIdent();
-      this.checkLValSimple(node.local, BIND_LEXICAL);
-      return this.finishNode(node, "ImportNamespaceSpecifier");
-    };
-    pp$8.parseImportSpecifiers = function() {
-      var nodes = [], first = true;
-      if (this.type === types$1.name) {
-        nodes.push(this.parseImportDefaultSpecifier());
-        if (!this.eat(types$1.comma)) {
-          return nodes;
-        }
-      }
-      if (this.type === types$1.star) {
-        nodes.push(this.parseImportNamespaceSpecifier());
-        return nodes;
-      }
-      this.expect(types$1.braceL);
-      while (!this.eat(types$1.braceR)) {
-        if (!first) {
-          this.expect(types$1.comma);
-          if (this.afterTrailingComma(types$1.braceR)) {
-            break;
-          }
-        } else {
-          first = false;
-        }
-        nodes.push(this.parseImportSpecifier());
-      }
-      return nodes;
-    };
-    pp$8.parseWithClause = function() {
-      var nodes = [];
-      if (!this.eat(types$1._with)) {
-        return nodes;
-      }
-      this.expect(types$1.braceL);
-      var attributeKeys = {};
-      var first = true;
-      while (!this.eat(types$1.braceR)) {
-        if (!first) {
-          this.expect(types$1.comma);
-          if (this.afterTrailingComma(types$1.braceR)) {
-            break;
-          }
-        } else {
-          first = false;
-        }
-        var attr = this.parseImportAttribute();
-        var keyName = attr.key.type === "Identifier" ? attr.key.name : attr.key.value;
-        if (hasOwn(attributeKeys, keyName)) {
-          this.raiseRecoverable(attr.key.start, "Duplicate attribute key '" + keyName + "'");
-        }
-        attributeKeys[keyName] = true;
-        nodes.push(attr);
-      }
-      return nodes;
-    };
-    pp$8.parseImportAttribute = function() {
-      var node = this.startNode();
-      node.key = this.type === types$1.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never");
-      this.expect(types$1.colon);
-      if (this.type !== types$1.string) {
-        this.unexpected();
-      }
-      node.value = this.parseExprAtom();
-      return this.finishNode(node, "ImportAttribute");
-    };
-    pp$8.parseModuleExportName = function() {
-      if (this.options.ecmaVersion >= 13 && this.type === types$1.string) {
-        var stringLiteral = this.parseLiteral(this.value);
-        if (loneSurrogate.test(stringLiteral.value)) {
-          this.raise(stringLiteral.start, "An export name cannot include a lone surrogate.");
-        }
-        return stringLiteral;
-      }
-      return this.parseIdent(true);
-    };
-    pp$8.adaptDirectivePrologue = function(statements) {
-      for (var i = 0; i < statements.length && this.isDirectiveCandidate(statements[i]); ++i) {
-        statements[i].directive = statements[i].expression.raw.slice(1, -1);
-      }
-    };
-    pp$8.isDirectiveCandidate = function(statement) {
-      return this.options.ecmaVersion >= 5 && statement.type === "ExpressionStatement" && statement.expression.type === "Literal" && typeof statement.expression.value === "string" && // Reject parenthesized strings.
-      (this.input[statement.start] === '"' || this.input[statement.start] === "'");
-    };
-    pp$7 = Parser.prototype;
-    pp$7.toAssignable = function(node, isBinding, refDestructuringErrors) {
-      if (this.options.ecmaVersion >= 6 && node) {
-        switch (node.type) {
-          case "Identifier":
-            if (this.inAsync && node.name === "await") {
-              this.raise(node.start, "Cannot use 'await' as identifier inside an async function");
-            }
-            break;
-          case "ObjectPattern":
-          case "ArrayPattern":
-          case "AssignmentPattern":
-          case "RestElement":
-            break;
-          case "ObjectExpression":
-            node.type = "ObjectPattern";
-            if (refDestructuringErrors) {
-              this.checkPatternErrors(refDestructuringErrors, true);
-            }
-            for (var i = 0, list = node.properties; i < list.length; i += 1) {
-              var prop = list[i];
-              this.toAssignable(prop, isBinding);
-              if (prop.type === "RestElement" && (prop.argument.type === "ArrayPattern" || prop.argument.type === "ObjectPattern")) {
-                this.raise(prop.argument.start, "Unexpected token");
-              }
-            }
-            break;
-          case "Property":
-            if (node.kind !== "init") {
-              this.raise(node.key.start, "Object pattern can't contain getter or setter");
-            }
-            this.toAssignable(node.value, isBinding);
-            break;
-          case "ArrayExpression":
-            node.type = "ArrayPattern";
-            if (refDestructuringErrors) {
-              this.checkPatternErrors(refDestructuringErrors, true);
-            }
-            this.toAssignableList(node.elements, isBinding);
-            break;
-          case "SpreadElement":
-            node.type = "RestElement";
-            this.toAssignable(node.argument, isBinding);
-            if (node.argument.type === "AssignmentPattern") {
-              this.raise(node.argument.start, "Rest elements cannot have a default value");
-            }
-            break;
-          case "AssignmentExpression":
-            if (node.operator !== "=") {
-              this.raise(node.left.end, "Only '=' operator can be used for specifying default value.");
-            }
-            node.type = "AssignmentPattern";
-            delete node.operator;
-            this.toAssignable(node.left, isBinding);
-            break;
-          case "ParenthesizedExpression":
-            this.toAssignable(node.expression, isBinding, refDestructuringErrors);
-            break;
-          case "ChainExpression":
-            this.raiseRecoverable(node.start, "Optional chaining cannot appear in left-hand side");
-            break;
-          case "MemberExpression":
-            if (!isBinding) {
-              break;
-            }
-          default:
-            this.raise(node.start, "Assigning to rvalue");
-        }
-      } else if (refDestructuringErrors) {
-        this.checkPatternErrors(refDestructuringErrors, true);
-      }
-      return node;
-    };
-    pp$7.toAssignableList = function(exprList, isBinding) {
-      var end = exprList.length;
-      for (var i = 0; i < end; i++) {
-        var elt = exprList[i];
-        if (elt) {
-          this.toAssignable(elt, isBinding);
-        }
-      }
-      if (end) {
-        var last = exprList[end - 1];
-        if (this.options.ecmaVersion === 6 && isBinding && last && last.type === "RestElement" && last.argument.type !== "Identifier") {
-          this.unexpected(last.argument.start);
-        }
-      }
-      return exprList;
-    };
-    pp$7.parseSpread = function(refDestructuringErrors) {
-      var node = this.startNode();
-      this.next();
-      node.argument = this.parseMaybeAssign(false, refDestructuringErrors);
-      return this.finishNode(node, "SpreadElement");
-    };
-    pp$7.parseRestBinding = function() {
-      var node = this.startNode();
-      this.next();
-      if (this.options.ecmaVersion === 6 && this.type !== types$1.name) {
-        this.unexpected();
-      }
-      node.argument = this.parseBindingAtom();
-      return this.finishNode(node, "RestElement");
-    };
-    pp$7.parseBindingAtom = function() {
-      if (this.options.ecmaVersion >= 6) {
-        switch (this.type) {
-          case types$1.bracketL:
-            var node = this.startNode();
-            this.next();
-            node.elements = this.parseBindingList(types$1.bracketR, true, true);
-            return this.finishNode(node, "ArrayPattern");
-          case types$1.braceL:
-            return this.parseObj(true);
-        }
-      }
-      return this.parseIdent();
-    };
-    pp$7.parseBindingList = function(close, allowEmpty, allowTrailingComma, allowModifiers) {
-      var elts = [], first = true;
-      while (!this.eat(close)) {
-        if (first) {
-          first = false;
-        } else {
-          this.expect(types$1.comma);
-        }
-        if (allowEmpty && this.type === types$1.comma) {
-          elts.push(null);
-        } else if (allowTrailingComma && this.afterTrailingComma(close)) {
-          break;
-        } else if (this.type === types$1.ellipsis) {
-          var rest = this.parseRestBinding();
-          this.parseBindingListItem(rest);
-          elts.push(rest);
-          if (this.type === types$1.comma) {
-            this.raiseRecoverable(this.start, "Comma is not permitted after the rest element");
-          }
-          this.expect(close);
-          break;
-        } else {
-          elts.push(this.parseAssignableListItem(allowModifiers));
-        }
-      }
-      return elts;
-    };
-    pp$7.parseAssignableListItem = function(allowModifiers) {
-      var elem = this.parseMaybeDefault(this.start, this.startLoc);
-      this.parseBindingListItem(elem);
-      return elem;
-    };
-    pp$7.parseBindingListItem = function(param) {
-      return param;
-    };
-    pp$7.parseMaybeDefault = function(startPos, startLoc, left) {
-      left = left || this.parseBindingAtom();
-      if (this.options.ecmaVersion < 6 || !this.eat(types$1.eq)) {
-        return left;
-      }
-      var node = this.startNodeAt(startPos, startLoc);
-      node.left = left;
-      node.right = this.parseMaybeAssign();
-      return this.finishNode(node, "AssignmentPattern");
-    };
-    pp$7.checkLValSimple = function(expr, bindingType, checkClashes) {
-      if (bindingType === void 0) bindingType = BIND_NONE;
-      var isBind = bindingType !== BIND_NONE;
-      switch (expr.type) {
-        case "Identifier":
-          if (this.strict && this.reservedWordsStrictBind.test(expr.name)) {
-            this.raiseRecoverable(expr.start, (isBind ? "Binding " : "Assigning to ") + expr.name + " in strict mode");
-          }
-          if (isBind) {
-            if (bindingType === BIND_LEXICAL && expr.name === "let") {
-              this.raiseRecoverable(expr.start, "let is disallowed as a lexically bound name");
-            }
-            if (checkClashes) {
-              if (hasOwn(checkClashes, expr.name)) {
-                this.raiseRecoverable(expr.start, "Argument name clash");
-              }
-              checkClashes[expr.name] = true;
-            }
-            if (bindingType !== BIND_OUTSIDE) {
-              this.declareName(expr.name, bindingType, expr.start);
-            }
-          }
-          break;
-        case "ChainExpression":
-          this.raiseRecoverable(expr.start, "Optional chaining cannot appear in left-hand side");
-          break;
-        case "MemberExpression":
-          if (isBind) {
-            this.raiseRecoverable(expr.start, "Binding member expression");
-          }
-          break;
-        case "ParenthesizedExpression":
-          if (isBind) {
-            this.raiseRecoverable(expr.start, "Binding parenthesized expression");
-          }
-          return this.checkLValSimple(expr.expression, bindingType, checkClashes);
-        default:
-          this.raise(expr.start, (isBind ? "Binding" : "Assigning to") + " rvalue");
-      }
-    };
-    pp$7.checkLValPattern = function(expr, bindingType, checkClashes) {
-      if (bindingType === void 0) bindingType = BIND_NONE;
-      switch (expr.type) {
-        case "ObjectPattern":
-          for (var i = 0, list = expr.properties; i < list.length; i += 1) {
-            var prop = list[i];
-            this.checkLValInnerPattern(prop, bindingType, checkClashes);
-          }
-          break;
-        case "ArrayPattern":
-          for (var i$1 = 0, list$1 = expr.elements; i$1 < list$1.length; i$1 += 1) {
-            var elem = list$1[i$1];
-            if (elem) {
-              this.checkLValInnerPattern(elem, bindingType, checkClashes);
-            }
-          }
-          break;
-        default:
-          this.checkLValSimple(expr, bindingType, checkClashes);
-      }
-    };
-    pp$7.checkLValInnerPattern = function(expr, bindingType, checkClashes) {
-      if (bindingType === void 0) bindingType = BIND_NONE;
-      switch (expr.type) {
-        case "Property":
-          this.checkLValInnerPattern(expr.value, bindingType, checkClashes);
-          break;
-        case "AssignmentPattern":
-          this.checkLValPattern(expr.left, bindingType, checkClashes);
-          break;
-        case "RestElement":
-          this.checkLValPattern(expr.argument, bindingType, checkClashes);
-          break;
-        default:
-          this.checkLValPattern(expr, bindingType, checkClashes);
-      }
-    };
-    TokContext = function TokContext2(token, isExpr, preserveSpace, override, generator) {
-      this.token = token;
-      this.isExpr = !!isExpr;
-      this.preserveSpace = !!preserveSpace;
-      this.override = override;
-      this.generator = !!generator;
-    };
-    types2 = {
-      b_stat: new TokContext("{", false),
-      b_expr: new TokContext("{", true),
-      b_tmpl: new TokContext("${", false),
-      p_stat: new TokContext("(", false),
-      p_expr: new TokContext("(", true),
-      q_tmpl: new TokContext("`", true, true, function(p) {
-        return p.tryReadTemplateToken();
-      }),
-      f_stat: new TokContext("function", false),
-      f_expr: new TokContext("function", true),
-      f_expr_gen: new TokContext("function", true, false, null, true),
-      f_gen: new TokContext("function", false, false, null, true)
-    };
-    pp$6 = Parser.prototype;
-    pp$6.initialContext = function() {
-      return [types2.b_stat];
-    };
-    pp$6.curContext = function() {
-      return this.context[this.context.length - 1];
-    };
-    pp$6.braceIsBlock = function(prevType) {
-      var parent = this.curContext();
-      if (parent === types2.f_expr || parent === types2.f_stat) {
-        return true;
-      }
-      if (prevType === types$1.colon && (parent === types2.b_stat || parent === types2.b_expr)) {
-        return !parent.isExpr;
-      }
-      if (prevType === types$1._return || prevType === types$1.name && this.exprAllowed) {
-        return lineBreak.test(this.input.slice(this.lastTokEnd, this.start));
-      }
-      if (prevType === types$1._else || prevType === types$1.semi || prevType === types$1.eof || prevType === types$1.parenR || prevType === types$1.arrow) {
-        return true;
-      }
-      if (prevType === types$1.braceL) {
-        return parent === types2.b_stat;
-      }
-      if (prevType === types$1._var || prevType === types$1._const || prevType === types$1.name) {
-        return false;
-      }
-      return !this.exprAllowed;
-    };
-    pp$6.inGeneratorContext = function() {
-      for (var i = this.context.length - 1; i >= 1; i--) {
-        var context = this.context[i];
-        if (context.token === "function") {
-          return context.generator;
-        }
-      }
-      return false;
-    };
-    pp$6.updateContext = function(prevType) {
-      var update, type2 = this.type;
-      if (type2.keyword && prevType === types$1.dot) {
-        this.exprAllowed = false;
-      } else if (update = type2.updateContext) {
-        update.call(this, prevType);
-      } else {
-        this.exprAllowed = type2.beforeExpr;
-      }
-    };
-    pp$6.overrideContext = function(tokenCtx) {
-      if (this.curContext() !== tokenCtx) {
-        this.context[this.context.length - 1] = tokenCtx;
-      }
-    };
-    types$1.parenR.updateContext = types$1.braceR.updateContext = function() {
-      if (this.context.length === 1) {
-        this.exprAllowed = true;
-        return;
-      }
-      var out = this.context.pop();
-      if (out === types2.b_stat && this.curContext().token === "function") {
-        out = this.context.pop();
-      }
-      this.exprAllowed = !out.isExpr;
-    };
-    types$1.braceL.updateContext = function(prevType) {
-      this.context.push(this.braceIsBlock(prevType) ? types2.b_stat : types2.b_expr);
-      this.exprAllowed = true;
-    };
-    types$1.dollarBraceL.updateContext = function() {
-      this.context.push(types2.b_tmpl);
-      this.exprAllowed = true;
-    };
-    types$1.parenL.updateContext = function(prevType) {
-      var statementParens = prevType === types$1._if || prevType === types$1._for || prevType === types$1._with || prevType === types$1._while;
-      this.context.push(statementParens ? types2.p_stat : types2.p_expr);
-      this.exprAllowed = true;
-    };
-    types$1.incDec.updateContext = function() {
-    };
-    types$1._function.updateContext = types$1._class.updateContext = function(prevType) {
-      if (prevType.beforeExpr && prevType !== types$1._else && !(prevType === types$1.semi && this.curContext() !== types2.p_stat) && !(prevType === types$1._return && lineBreak.test(this.input.slice(this.lastTokEnd, this.start))) && !((prevType === types$1.colon || prevType === types$1.braceL) && this.curContext() === types2.b_stat)) {
-        this.context.push(types2.f_expr);
-      } else {
-        this.context.push(types2.f_stat);
-      }
-      this.exprAllowed = false;
-    };
-    types$1.colon.updateContext = function() {
-      if (this.curContext().token === "function") {
-        this.context.pop();
-      }
-      this.exprAllowed = true;
-    };
-    types$1.backQuote.updateContext = function() {
-      if (this.curContext() === types2.q_tmpl) {
-        this.context.pop();
-      } else {
-        this.context.push(types2.q_tmpl);
-      }
-      this.exprAllowed = false;
-    };
-    types$1.star.updateContext = function(prevType) {
-      if (prevType === types$1._function) {
-        var index = this.context.length - 1;
-        if (this.context[index] === types2.f_expr) {
-          this.context[index] = types2.f_expr_gen;
-        } else {
-          this.context[index] = types2.f_gen;
-        }
-      }
-      this.exprAllowed = true;
-    };
-    types$1.name.updateContext = function(prevType) {
-      var allowed = false;
-      if (this.options.ecmaVersion >= 6 && prevType !== types$1.dot) {
-        if (this.value === "of" && !this.exprAllowed || this.value === "yield" && this.inGeneratorContext()) {
-          allowed = true;
-        }
-      }
-      this.exprAllowed = allowed;
-    };
-    pp$5 = Parser.prototype;
-    pp$5.checkPropClash = function(prop, propHash, refDestructuringErrors) {
-      if (this.options.ecmaVersion >= 9 && prop.type === "SpreadElement") {
-        return;
-      }
-      if (this.options.ecmaVersion >= 6 && (prop.computed || prop.method || prop.shorthand)) {
-        return;
-      }
-      var key = prop.key;
-      var name;
-      switch (key.type) {
-        case "Identifier":
-          name = key.name;
-          break;
-        case "Literal":
-          name = String(key.value);
-          break;
-        default:
-          return;
-      }
-      var kind = prop.kind;
-      if (this.options.ecmaVersion >= 6) {
-        if (name === "__proto__" && kind === "init") {
-          if (propHash.proto) {
-            if (refDestructuringErrors) {
-              if (refDestructuringErrors.doubleProto < 0) {
-                refDestructuringErrors.doubleProto = key.start;
-              }
-            } else {
-              this.raiseRecoverable(key.start, "Redefinition of __proto__ property");
-            }
-          }
-          propHash.proto = true;
-        }
-        return;
-      }
-      name = "$" + name;
-      var other = propHash[name];
-      if (other) {
-        var redefinition;
-        if (kind === "init") {
-          redefinition = this.strict && other.init || other.get || other.set;
-        } else {
-          redefinition = other.init || other[kind];
-        }
-        if (redefinition) {
-          this.raiseRecoverable(key.start, "Redefinition of property");
-        }
-      } else {
-        other = propHash[name] = {
-          init: false,
-          get: false,
-          set: false
-        };
-      }
-      other[kind] = true;
-    };
-    pp$5.parseExpression = function(forInit, refDestructuringErrors) {
-      var startPos = this.start, startLoc = this.startLoc;
-      var expr = this.parseMaybeAssign(forInit, refDestructuringErrors);
-      if (this.type === types$1.comma) {
-        var node = this.startNodeAt(startPos, startLoc);
-        node.expressions = [expr];
-        while (this.eat(types$1.comma)) {
-          node.expressions.push(this.parseMaybeAssign(forInit, refDestructuringErrors));
-        }
-        return this.finishNode(node, "SequenceExpression");
-      }
-      return expr;
-    };
-    pp$5.parseMaybeAssign = function(forInit, refDestructuringErrors, afterLeftParse) {
-      if (this.isContextual("yield")) {
-        if (this.inGenerator) {
-          return this.parseYield(forInit);
-        } else {
-          this.exprAllowed = false;
-        }
-      }
-      var ownDestructuringErrors = false, oldParenAssign = -1, oldTrailingComma = -1, oldDoubleProto = -1;
-      if (refDestructuringErrors) {
-        oldParenAssign = refDestructuringErrors.parenthesizedAssign;
-        oldTrailingComma = refDestructuringErrors.trailingComma;
-        oldDoubleProto = refDestructuringErrors.doubleProto;
-        refDestructuringErrors.parenthesizedAssign = refDestructuringErrors.trailingComma = -1;
-      } else {
-        refDestructuringErrors = new DestructuringErrors();
-        ownDestructuringErrors = true;
-      }
-      var startPos = this.start, startLoc = this.startLoc;
-      if (this.type === types$1.parenL || this.type === types$1.name) {
-        this.potentialArrowAt = this.start;
-        this.potentialArrowInForAwait = forInit === "await";
-      }
-      var left = this.parseMaybeConditional(forInit, refDestructuringErrors);
-      if (afterLeftParse) {
-        left = afterLeftParse.call(this, left, startPos, startLoc);
-      }
-      if (this.type.isAssign) {
-        var node = this.startNodeAt(startPos, startLoc);
-        node.operator = this.value;
-        if (this.type === types$1.eq) {
-          left = this.toAssignable(left, false, refDestructuringErrors);
-        }
-        if (!ownDestructuringErrors) {
-          refDestructuringErrors.parenthesizedAssign = refDestructuringErrors.trailingComma = refDestructuringErrors.doubleProto = -1;
-        }
-        if (refDestructuringErrors.shorthandAssign >= left.start) {
-          refDestructuringErrors.shorthandAssign = -1;
-        }
-        if (this.type === types$1.eq) {
-          this.checkLValPattern(left);
-        } else {
-          this.checkLValSimple(left);
-        }
-        node.left = left;
-        this.next();
-        node.right = this.parseMaybeAssign(forInit);
-        if (oldDoubleProto > -1) {
-          refDestructuringErrors.doubleProto = oldDoubleProto;
-        }
-        return this.finishNode(node, "AssignmentExpression");
-      } else {
-        if (ownDestructuringErrors) {
-          this.checkExpressionErrors(refDestructuringErrors, true);
-        }
-      }
-      if (oldParenAssign > -1) {
-        refDestructuringErrors.parenthesizedAssign = oldParenAssign;
-      }
-      if (oldTrailingComma > -1) {
-        refDestructuringErrors.trailingComma = oldTrailingComma;
-      }
-      return left;
-    };
-    pp$5.parseMaybeConditional = function(forInit, refDestructuringErrors) {
-      var startPos = this.start, startLoc = this.startLoc;
-      var expr = this.parseExprOps(forInit, refDestructuringErrors);
-      if (this.checkExpressionErrors(refDestructuringErrors)) {
-        return expr;
-      }
-      if (this.eat(types$1.question)) {
-        var node = this.startNodeAt(startPos, startLoc);
-        node.test = expr;
-        node.consequent = this.parseMaybeAssign();
-        this.expect(types$1.colon);
-        node.alternate = this.parseMaybeAssign(forInit);
-        return this.finishNode(node, "ConditionalExpression");
-      }
-      return expr;
-    };
-    pp$5.parseExprOps = function(forInit, refDestructuringErrors) {
-      var startPos = this.start, startLoc = this.startLoc;
-      var expr = this.parseMaybeUnary(refDestructuringErrors, false, false, forInit);
-      if (this.checkExpressionErrors(refDestructuringErrors)) {
-        return expr;
-      }
-      return expr.start === startPos && expr.type === "ArrowFunctionExpression" ? expr : this.parseExprOp(expr, startPos, startLoc, -1, forInit);
-    };
-    pp$5.parseExprOp = function(left, leftStartPos, leftStartLoc, minPrec, forInit) {
-      var prec = this.type.binop;
-      if (prec != null && (!forInit || this.type !== types$1._in)) {
-        if (prec > minPrec) {
-          var logical = this.type === types$1.logicalOR || this.type === types$1.logicalAND;
-          var coalesce = this.type === types$1.coalesce;
-          if (coalesce) {
-            prec = types$1.logicalAND.binop;
-          }
-          var op = this.value;
-          this.next();
-          var startPos = this.start, startLoc = this.startLoc;
-          var right = this.parseExprOp(this.parseMaybeUnary(null, false, false, forInit), startPos, startLoc, prec, forInit);
-          var node = this.buildBinary(leftStartPos, leftStartLoc, left, right, op, logical || coalesce);
-          if (logical && this.type === types$1.coalesce || coalesce && (this.type === types$1.logicalOR || this.type === types$1.logicalAND)) {
-            this.raiseRecoverable(this.start, "Logical expressions and coalesce expressions cannot be mixed. Wrap either by parentheses");
-          }
-          return this.parseExprOp(node, leftStartPos, leftStartLoc, minPrec, forInit);
-        }
-      }
-      return left;
-    };
-    pp$5.buildBinary = function(startPos, startLoc, left, right, op, logical) {
-      if (right.type === "PrivateIdentifier") {
-        this.raise(right.start, "Private identifier can only be left side of binary expression");
-      }
-      var node = this.startNodeAt(startPos, startLoc);
-      node.left = left;
-      node.operator = op;
-      node.right = right;
-      return this.finishNode(node, logical ? "LogicalExpression" : "BinaryExpression");
-    };
-    pp$5.parseMaybeUnary = function(refDestructuringErrors, sawUnary, incDec, forInit) {
-      var startPos = this.start, startLoc = this.startLoc, expr;
-      if (this.isContextual("await") && this.canAwait) {
-        expr = this.parseAwait(forInit);
-        sawUnary = true;
-      } else if (this.type.prefix) {
-        var node = this.startNode(), update = this.type === types$1.incDec;
-        node.operator = this.value;
-        node.prefix = true;
-        this.next();
-        node.argument = this.parseMaybeUnary(null, true, update, forInit);
-        this.checkExpressionErrors(refDestructuringErrors, true);
-        if (update) {
-          this.checkLValSimple(node.argument);
-        } else if (this.strict && node.operator === "delete" && isLocalVariableAccess(node.argument)) {
-          this.raiseRecoverable(node.start, "Deleting local variable in strict mode");
-        } else if (node.operator === "delete" && isPrivateFieldAccess(node.argument)) {
-          this.raiseRecoverable(node.start, "Private fields can not be deleted");
-        } else {
-          sawUnary = true;
-        }
-        expr = this.finishNode(node, update ? "UpdateExpression" : "UnaryExpression");
-      } else if (!sawUnary && this.type === types$1.privateId) {
-        if ((forInit || this.privateNameStack.length === 0) && this.options.checkPrivateFields) {
-          this.unexpected();
-        }
-        expr = this.parsePrivateIdent();
-        if (this.type !== types$1._in) {
-          this.unexpected();
-        }
-      } else {
-        expr = this.parseExprSubscripts(refDestructuringErrors, forInit);
-        if (this.checkExpressionErrors(refDestructuringErrors)) {
-          return expr;
-        }
-        while (this.type.postfix && !this.canInsertSemicolon()) {
-          var node$1 = this.startNodeAt(startPos, startLoc);
-          node$1.operator = this.value;
-          node$1.prefix = false;
-          node$1.argument = expr;
-          this.checkLValSimple(expr);
-          this.next();
-          expr = this.finishNode(node$1, "UpdateExpression");
-        }
-      }
-      if (!incDec && this.eat(types$1.starstar)) {
-        if (sawUnary) {
-          this.unexpected(this.lastTokStart);
-        } else {
-          return this.buildBinary(startPos, startLoc, expr, this.parseMaybeUnary(null, false, false, forInit), "**", false);
-        }
-      } else {
-        return expr;
-      }
-    };
-    pp$5.parseExprSubscripts = function(refDestructuringErrors, forInit) {
-      var startPos = this.start, startLoc = this.startLoc;
-      var expr = this.parseExprAtom(refDestructuringErrors, forInit);
-      if (expr.type === "ArrowFunctionExpression" && this.input.slice(this.lastTokStart, this.lastTokEnd) !== ")") {
-        return expr;
-      }
-      var result = this.parseSubscripts(expr, startPos, startLoc, false, forInit);
-      if (refDestructuringErrors && result.type === "MemberExpression") {
-        if (refDestructuringErrors.parenthesizedAssign >= result.start) {
-          refDestructuringErrors.parenthesizedAssign = -1;
-        }
-        if (refDestructuringErrors.parenthesizedBind >= result.start) {
-          refDestructuringErrors.parenthesizedBind = -1;
-        }
-        if (refDestructuringErrors.trailingComma >= result.start) {
-          refDestructuringErrors.trailingComma = -1;
-        }
-      }
-      return result;
-    };
-    pp$5.parseSubscripts = function(base, startPos, startLoc, noCalls, forInit) {
-      var maybeAsyncArrow = this.options.ecmaVersion >= 8 && base.type === "Identifier" && base.name === "async" && this.lastTokEnd === base.end && !this.canInsertSemicolon() && base.end - base.start === 5 && this.potentialArrowAt === base.start;
-      var optionalChained = false;
-      while (true) {
-        var element = this.parseSubscript(base, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit);
-        if (element.optional) {
-          optionalChained = true;
-        }
-        if (element === base || element.type === "ArrowFunctionExpression") {
-          if (optionalChained) {
-            var chainNode = this.startNodeAt(startPos, startLoc);
-            chainNode.expression = element;
-            element = this.finishNode(chainNode, "ChainExpression");
-          }
-          return element;
-        }
-        base = element;
-      }
-    };
-    pp$5.shouldParseAsyncArrow = function() {
-      return !this.canInsertSemicolon() && this.eat(types$1.arrow);
-    };
-    pp$5.parseSubscriptAsyncArrow = function(startPos, startLoc, exprList, forInit) {
-      return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), exprList, true, forInit);
-    };
-    pp$5.parseSubscript = function(base, startPos, startLoc, noCalls, maybeAsyncArrow, optionalChained, forInit) {
-      var optionalSupported = this.options.ecmaVersion >= 11;
-      var optional = optionalSupported && this.eat(types$1.questionDot);
-      if (noCalls && optional) {
-        this.raise(this.lastTokStart, "Optional chaining cannot appear in the callee of new expressions");
-      }
-      var computed = this.eat(types$1.bracketL);
-      if (computed || optional && this.type !== types$1.parenL && this.type !== types$1.backQuote || this.eat(types$1.dot)) {
-        var node = this.startNodeAt(startPos, startLoc);
-        node.object = base;
-        if (computed) {
-          node.property = this.parseExpression();
-          this.expect(types$1.bracketR);
-        } else if (this.type === types$1.privateId && base.type !== "Super") {
-          node.property = this.parsePrivateIdent();
-        } else {
-          node.property = this.parseIdent(this.options.allowReserved !== "never");
-        }
-        node.computed = !!computed;
-        if (optionalSupported) {
-          node.optional = optional;
-        }
-        base = this.finishNode(node, "MemberExpression");
-      } else if (!noCalls && this.eat(types$1.parenL)) {
-        var refDestructuringErrors = new DestructuringErrors(), oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
-        this.yieldPos = 0;
-        this.awaitPos = 0;
-        this.awaitIdentPos = 0;
-        var exprList = this.parseExprList(types$1.parenR, this.options.ecmaVersion >= 8, false, refDestructuringErrors);
-        if (maybeAsyncArrow && !optional && this.shouldParseAsyncArrow()) {
-          this.checkPatternErrors(refDestructuringErrors, false);
-          this.checkYieldAwaitInDefaultParams();
-          if (this.awaitIdentPos > 0) {
-            this.raise(this.awaitIdentPos, "Cannot use 'await' as identifier inside an async function");
-          }
-          this.yieldPos = oldYieldPos;
-          this.awaitPos = oldAwaitPos;
-          this.awaitIdentPos = oldAwaitIdentPos;
-          return this.parseSubscriptAsyncArrow(startPos, startLoc, exprList, forInit);
-        }
-        this.checkExpressionErrors(refDestructuringErrors, true);
-        this.yieldPos = oldYieldPos || this.yieldPos;
-        this.awaitPos = oldAwaitPos || this.awaitPos;
-        this.awaitIdentPos = oldAwaitIdentPos || this.awaitIdentPos;
-        var node$1 = this.startNodeAt(startPos, startLoc);
-        node$1.callee = base;
-        node$1.arguments = exprList;
-        if (optionalSupported) {
-          node$1.optional = optional;
-        }
-        base = this.finishNode(node$1, "CallExpression");
-      } else if (this.type === types$1.backQuote) {
-        if (optional || optionalChained) {
-          this.raise(this.start, "Optional chaining cannot appear in the tag of tagged template expressions");
-        }
-        var node$2 = this.startNodeAt(startPos, startLoc);
-        node$2.tag = base;
-        node$2.quasi = this.parseTemplate({ isTagged: true });
-        base = this.finishNode(node$2, "TaggedTemplateExpression");
-      }
-      return base;
-    };
-    pp$5.parseExprAtom = function(refDestructuringErrors, forInit, forNew) {
-      if (this.type === types$1.slash) {
-        this.readRegexp();
-      }
-      var node, canBeArrow = this.potentialArrowAt === this.start;
-      switch (this.type) {
-        case types$1._super:
-          if (!this.allowSuper) {
-            this.raise(this.start, "'super' keyword outside a method");
-          }
-          node = this.startNode();
-          this.next();
-          if (this.type === types$1.parenL && !this.allowDirectSuper) {
-            this.raise(node.start, "super() call outside constructor of a subclass");
-          }
-          if (this.type !== types$1.dot && this.type !== types$1.bracketL && this.type !== types$1.parenL) {
-            this.unexpected();
-          }
-          return this.finishNode(node, "Super");
-        case types$1._this:
-          node = this.startNode();
-          this.next();
-          return this.finishNode(node, "ThisExpression");
-        case types$1.name:
-          var startPos = this.start, startLoc = this.startLoc, containsEsc = this.containsEsc;
-          var id = this.parseIdent(false);
-          if (this.options.ecmaVersion >= 8 && !containsEsc && id.name === "async" && !this.canInsertSemicolon() && this.eat(types$1._function)) {
-            this.overrideContext(types2.f_expr);
-            return this.parseFunction(this.startNodeAt(startPos, startLoc), 0, false, true, forInit);
-          }
-          if (canBeArrow && !this.canInsertSemicolon()) {
-            if (this.eat(types$1.arrow)) {
-              return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id], false, forInit);
-            }
-            if (this.options.ecmaVersion >= 8 && id.name === "async" && this.type === types$1.name && !containsEsc && (!this.potentialArrowInForAwait || this.value !== "of" || this.containsEsc)) {
-              id = this.parseIdent(false);
-              if (this.canInsertSemicolon() || !this.eat(types$1.arrow)) {
-                this.unexpected();
-              }
-              return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), [id], true, forInit);
-            }
-          }
-          return id;
-        case types$1.regexp:
-          var value = this.value;
-          node = this.parseLiteral(value.value);
-          node.regex = { pattern: value.pattern, flags: value.flags };
-          return node;
-        case types$1.num:
-        case types$1.string:
-          return this.parseLiteral(this.value);
-        case types$1._null:
-        case types$1._true:
-        case types$1._false:
-          node = this.startNode();
-          node.value = this.type === types$1._null ? null : this.type === types$1._true;
-          node.raw = this.type.keyword;
-          this.next();
-          return this.finishNode(node, "Literal");
-        case types$1.parenL:
-          var start = this.start, expr = this.parseParenAndDistinguishExpression(canBeArrow, forInit);
-          if (refDestructuringErrors) {
-            if (refDestructuringErrors.parenthesizedAssign < 0 && !this.isSimpleAssignTarget(expr)) {
-              refDestructuringErrors.parenthesizedAssign = start;
-            }
-            if (refDestructuringErrors.parenthesizedBind < 0) {
-              refDestructuringErrors.parenthesizedBind = start;
-            }
-          }
-          return expr;
-        case types$1.bracketL:
-          node = this.startNode();
-          this.next();
-          node.elements = this.parseExprList(types$1.bracketR, true, true, refDestructuringErrors);
-          return this.finishNode(node, "ArrayExpression");
-        case types$1.braceL:
-          this.overrideContext(types2.b_expr);
-          return this.parseObj(false, refDestructuringErrors);
-        case types$1._function:
-          node = this.startNode();
-          this.next();
-          return this.parseFunction(node, 0);
-        case types$1._class:
-          return this.parseClass(this.startNode(), false);
-        case types$1._new:
-          return this.parseNew();
-        case types$1.backQuote:
-          return this.parseTemplate();
-        case types$1._import:
-          if (this.options.ecmaVersion >= 11) {
-            return this.parseExprImport(forNew);
-          } else {
-            return this.unexpected();
-          }
-        default:
-          return this.parseExprAtomDefault();
-      }
-    };
-    pp$5.parseExprAtomDefault = function() {
-      this.unexpected();
-    };
-    pp$5.parseExprImport = function(forNew) {
-      var node = this.startNode();
-      if (this.containsEsc) {
-        this.raiseRecoverable(this.start, "Escape sequence in keyword import");
-      }
-      this.next();
-      if (this.type === types$1.parenL && !forNew) {
-        return this.parseDynamicImport(node);
-      } else if (this.type === types$1.dot) {
-        var meta = this.startNodeAt(node.start, node.loc && node.loc.start);
-        meta.name = "import";
-        node.meta = this.finishNode(meta, "Identifier");
-        return this.parseImportMeta(node);
-      } else {
-        this.unexpected();
-      }
-    };
-    pp$5.parseDynamicImport = function(node) {
-      this.next();
-      node.source = this.parseMaybeAssign();
-      if (this.options.ecmaVersion >= 16) {
-        if (!this.eat(types$1.parenR)) {
-          this.expect(types$1.comma);
-          if (!this.afterTrailingComma(types$1.parenR)) {
-            node.options = this.parseMaybeAssign();
-            if (!this.eat(types$1.parenR)) {
-              this.expect(types$1.comma);
-              if (!this.afterTrailingComma(types$1.parenR)) {
-                this.unexpected();
-              }
-            }
-          } else {
-            node.options = null;
-          }
-        } else {
-          node.options = null;
-        }
-      } else {
-        if (!this.eat(types$1.parenR)) {
-          var errorPos = this.start;
-          if (this.eat(types$1.comma) && this.eat(types$1.parenR)) {
-            this.raiseRecoverable(errorPos, "Trailing comma is not allowed in import()");
-          } else {
-            this.unexpected(errorPos);
-          }
-        }
-      }
-      return this.finishNode(node, "ImportExpression");
-    };
-    pp$5.parseImportMeta = function(node) {
-      this.next();
-      var containsEsc = this.containsEsc;
-      node.property = this.parseIdent(true);
-      if (node.property.name !== "meta") {
-        this.raiseRecoverable(node.property.start, "The only valid meta property for import is 'import.meta'");
-      }
-      if (containsEsc) {
-        this.raiseRecoverable(node.start, "'import.meta' must not contain escaped characters");
-      }
-      if (this.options.sourceType !== "module" && !this.options.allowImportExportEverywhere) {
-        this.raiseRecoverable(node.start, "Cannot use 'import.meta' outside a module");
-      }
-      return this.finishNode(node, "MetaProperty");
-    };
-    pp$5.parseLiteral = function(value) {
-      var node = this.startNode();
-      node.value = value;
-      node.raw = this.input.slice(this.start, this.end);
-      if (node.raw.charCodeAt(node.raw.length - 1) === 110) {
-        node.bigint = node.value != null ? node.value.toString() : node.raw.slice(0, -1).replace(/_/g, "");
-      }
-      this.next();
-      return this.finishNode(node, "Literal");
-    };
-    pp$5.parseParenExpression = function() {
-      this.expect(types$1.parenL);
-      var val = this.parseExpression();
-      this.expect(types$1.parenR);
-      return val;
-    };
-    pp$5.shouldParseArrow = function(exprList) {
-      return !this.canInsertSemicolon();
-    };
-    pp$5.parseParenAndDistinguishExpression = function(canBeArrow, forInit) {
-      var startPos = this.start, startLoc = this.startLoc, val, allowTrailingComma = this.options.ecmaVersion >= 8;
-      if (this.options.ecmaVersion >= 6) {
-        this.next();
-        var innerStartPos = this.start, innerStartLoc = this.startLoc;
-        var exprList = [], first = true, lastIsComma = false;
-        var refDestructuringErrors = new DestructuringErrors(), oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, spreadStart;
-        this.yieldPos = 0;
-        this.awaitPos = 0;
-        while (this.type !== types$1.parenR) {
-          first ? first = false : this.expect(types$1.comma);
-          if (allowTrailingComma && this.afterTrailingComma(types$1.parenR, true)) {
-            lastIsComma = true;
-            break;
-          } else if (this.type === types$1.ellipsis) {
-            spreadStart = this.start;
-            exprList.push(this.parseParenItem(this.parseRestBinding()));
-            if (this.type === types$1.comma) {
-              this.raiseRecoverable(
-                this.start,
-                "Comma is not permitted after the rest element"
-              );
-            }
-            break;
-          } else {
-            exprList.push(this.parseMaybeAssign(false, refDestructuringErrors, this.parseParenItem));
-          }
-        }
-        var innerEndPos = this.lastTokEnd, innerEndLoc = this.lastTokEndLoc;
-        this.expect(types$1.parenR);
-        if (canBeArrow && this.shouldParseArrow(exprList) && this.eat(types$1.arrow)) {
-          this.checkPatternErrors(refDestructuringErrors, false);
-          this.checkYieldAwaitInDefaultParams();
-          this.yieldPos = oldYieldPos;
-          this.awaitPos = oldAwaitPos;
-          return this.parseParenArrowList(startPos, startLoc, exprList, forInit);
-        }
-        if (!exprList.length || lastIsComma) {
-          this.unexpected(this.lastTokStart);
-        }
-        if (spreadStart) {
-          this.unexpected(spreadStart);
-        }
-        this.checkExpressionErrors(refDestructuringErrors, true);
-        this.yieldPos = oldYieldPos || this.yieldPos;
-        this.awaitPos = oldAwaitPos || this.awaitPos;
-        if (exprList.length > 1) {
-          val = this.startNodeAt(innerStartPos, innerStartLoc);
-          val.expressions = exprList;
-          this.finishNodeAt(val, "SequenceExpression", innerEndPos, innerEndLoc);
-        } else {
-          val = exprList[0];
-        }
-      } else {
-        val = this.parseParenExpression();
-      }
-      if (this.options.preserveParens) {
-        var par = this.startNodeAt(startPos, startLoc);
-        par.expression = val;
-        return this.finishNode(par, "ParenthesizedExpression");
-      } else {
-        return val;
-      }
-    };
-    pp$5.parseParenItem = function(item) {
-      return item;
-    };
-    pp$5.parseParenArrowList = function(startPos, startLoc, exprList, forInit) {
-      return this.parseArrowExpression(this.startNodeAt(startPos, startLoc), exprList, false, forInit);
-    };
-    empty = [];
-    pp$5.parseNew = function() {
-      if (this.containsEsc) {
-        this.raiseRecoverable(this.start, "Escape sequence in keyword new");
-      }
-      var node = this.startNode();
-      this.next();
-      if (this.options.ecmaVersion >= 6 && this.type === types$1.dot) {
-        var meta = this.startNodeAt(node.start, node.loc && node.loc.start);
-        meta.name = "new";
-        node.meta = this.finishNode(meta, "Identifier");
-        this.next();
-        var containsEsc = this.containsEsc;
-        node.property = this.parseIdent(true);
-        if (node.property.name !== "target") {
-          this.raiseRecoverable(node.property.start, "The only valid meta property for new is 'new.target'");
-        }
-        if (containsEsc) {
-          this.raiseRecoverable(node.start, "'new.target' must not contain escaped characters");
-        }
-        if (!this.allowNewDotTarget) {
-          this.raiseRecoverable(node.start, "'new.target' can only be used in functions and class static block");
-        }
-        return this.finishNode(node, "MetaProperty");
-      }
-      var startPos = this.start, startLoc = this.startLoc;
-      node.callee = this.parseSubscripts(this.parseExprAtom(null, false, true), startPos, startLoc, true, false);
-      if (this.eat(types$1.parenL)) {
-        node.arguments = this.parseExprList(types$1.parenR, this.options.ecmaVersion >= 8, false);
-      } else {
-        node.arguments = empty;
-      }
-      return this.finishNode(node, "NewExpression");
-    };
-    pp$5.parseTemplateElement = function(ref2) {
-      var isTagged = ref2.isTagged;
-      var elem = this.startNode();
-      if (this.type === types$1.invalidTemplate) {
-        if (!isTagged) {
-          this.raiseRecoverable(this.start, "Bad escape sequence in untagged template literal");
-        }
-        elem.value = {
-          raw: this.value.replace(/\r\n?/g, "\n"),
-          cooked: null
-        };
-      } else {
-        elem.value = {
-          raw: this.input.slice(this.start, this.end).replace(/\r\n?/g, "\n"),
-          cooked: this.value
-        };
-      }
-      this.next();
-      elem.tail = this.type === types$1.backQuote;
-      return this.finishNode(elem, "TemplateElement");
-    };
-    pp$5.parseTemplate = function(ref2) {
-      if (ref2 === void 0) ref2 = {};
-      var isTagged = ref2.isTagged;
-      if (isTagged === void 0) isTagged = false;
-      var node = this.startNode();
-      this.next();
-      node.expressions = [];
-      var curElt = this.parseTemplateElement({ isTagged });
-      node.quasis = [curElt];
-      while (!curElt.tail) {
-        if (this.type === types$1.eof) {
-          this.raise(this.pos, "Unterminated template literal");
-        }
-        this.expect(types$1.dollarBraceL);
-        node.expressions.push(this.parseExpression());
-        this.expect(types$1.braceR);
-        node.quasis.push(curElt = this.parseTemplateElement({ isTagged }));
-      }
-      this.next();
-      return this.finishNode(node, "TemplateLiteral");
-    };
-    pp$5.isAsyncProp = function(prop) {
-      return !prop.computed && prop.key.type === "Identifier" && prop.key.name === "async" && (this.type === types$1.name || this.type === types$1.num || this.type === types$1.string || this.type === types$1.bracketL || this.type.keyword || this.options.ecmaVersion >= 9 && this.type === types$1.star) && !lineBreak.test(this.input.slice(this.lastTokEnd, this.start));
-    };
-    pp$5.parseObj = function(isPattern, refDestructuringErrors) {
-      var node = this.startNode(), first = true, propHash = {};
-      node.properties = [];
-      this.next();
-      while (!this.eat(types$1.braceR)) {
-        if (!first) {
-          this.expect(types$1.comma);
-          if (this.options.ecmaVersion >= 5 && this.afterTrailingComma(types$1.braceR)) {
-            break;
-          }
-        } else {
-          first = false;
-        }
-        var prop = this.parseProperty(isPattern, refDestructuringErrors);
-        if (!isPattern) {
-          this.checkPropClash(prop, propHash, refDestructuringErrors);
-        }
-        node.properties.push(prop);
-      }
-      return this.finishNode(node, isPattern ? "ObjectPattern" : "ObjectExpression");
-    };
-    pp$5.parseProperty = function(isPattern, refDestructuringErrors) {
-      var prop = this.startNode(), isGenerator, isAsync2, startPos, startLoc;
-      if (this.options.ecmaVersion >= 9 && this.eat(types$1.ellipsis)) {
-        if (isPattern) {
-          prop.argument = this.parseIdent(false);
-          if (this.type === types$1.comma) {
-            this.raiseRecoverable(this.start, "Comma is not permitted after the rest element");
-          }
-          return this.finishNode(prop, "RestElement");
-        }
-        prop.argument = this.parseMaybeAssign(false, refDestructuringErrors);
-        if (this.type === types$1.comma && refDestructuringErrors && refDestructuringErrors.trailingComma < 0) {
-          refDestructuringErrors.trailingComma = this.start;
-        }
-        return this.finishNode(prop, "SpreadElement");
-      }
-      if (this.options.ecmaVersion >= 6) {
-        prop.method = false;
-        prop.shorthand = false;
-        if (isPattern || refDestructuringErrors) {
-          startPos = this.start;
-          startLoc = this.startLoc;
-        }
-        if (!isPattern) {
-          isGenerator = this.eat(types$1.star);
-        }
-      }
-      var containsEsc = this.containsEsc;
-      this.parsePropertyName(prop);
-      if (!isPattern && !containsEsc && this.options.ecmaVersion >= 8 && !isGenerator && this.isAsyncProp(prop)) {
-        isAsync2 = true;
-        isGenerator = this.options.ecmaVersion >= 9 && this.eat(types$1.star);
-        this.parsePropertyName(prop);
-      } else {
-        isAsync2 = false;
-      }
-      this.parsePropertyValue(prop, isPattern, isGenerator, isAsync2, startPos, startLoc, refDestructuringErrors, containsEsc);
-      return this.finishNode(prop, "Property");
-    };
-    pp$5.parseGetterSetter = function(prop) {
-      var kind = prop.key.name;
-      this.parsePropertyName(prop);
-      prop.value = this.parseMethod(false);
-      prop.kind = kind;
-      var paramCount = prop.kind === "get" ? 0 : 1;
-      if (prop.value.params.length !== paramCount) {
-        var start = prop.value.start;
-        if (prop.kind === "get") {
-          this.raiseRecoverable(start, "getter should have no params");
-        } else {
-          this.raiseRecoverable(start, "setter should have exactly one param");
-        }
-      } else {
-        if (prop.kind === "set" && prop.value.params[0].type === "RestElement") {
-          this.raiseRecoverable(prop.value.params[0].start, "Setter cannot use rest params");
-        }
-      }
-    };
-    pp$5.parsePropertyValue = function(prop, isPattern, isGenerator, isAsync2, startPos, startLoc, refDestructuringErrors, containsEsc) {
-      if ((isGenerator || isAsync2) && this.type === types$1.colon) {
-        this.unexpected();
-      }
-      if (this.eat(types$1.colon)) {
-        prop.value = isPattern ? this.parseMaybeDefault(this.start, this.startLoc) : this.parseMaybeAssign(false, refDestructuringErrors);
-        prop.kind = "init";
-      } else if (this.options.ecmaVersion >= 6 && this.type === types$1.parenL) {
-        if (isPattern) {
-          this.unexpected();
-        }
-        prop.method = true;
-        prop.value = this.parseMethod(isGenerator, isAsync2);
-        prop.kind = "init";
-      } else if (!isPattern && !containsEsc && this.options.ecmaVersion >= 5 && !prop.computed && prop.key.type === "Identifier" && (prop.key.name === "get" || prop.key.name === "set") && (this.type !== types$1.comma && this.type !== types$1.braceR && this.type !== types$1.eq)) {
-        if (isGenerator || isAsync2) {
-          this.unexpected();
-        }
-        this.parseGetterSetter(prop);
-      } else if (this.options.ecmaVersion >= 6 && !prop.computed && prop.key.type === "Identifier") {
-        if (isGenerator || isAsync2) {
-          this.unexpected();
-        }
-        this.checkUnreserved(prop.key);
-        if (prop.key.name === "await" && !this.awaitIdentPos) {
-          this.awaitIdentPos = startPos;
-        }
-        if (isPattern) {
-          prop.value = this.parseMaybeDefault(startPos, startLoc, this.copyNode(prop.key));
-        } else if (this.type === types$1.eq && refDestructuringErrors) {
-          if (refDestructuringErrors.shorthandAssign < 0) {
-            refDestructuringErrors.shorthandAssign = this.start;
-          }
-          prop.value = this.parseMaybeDefault(startPos, startLoc, this.copyNode(prop.key));
-        } else {
-          prop.value = this.copyNode(prop.key);
-        }
-        prop.kind = "init";
-        prop.shorthand = true;
-      } else {
-        this.unexpected();
-      }
-    };
-    pp$5.parsePropertyName = function(prop) {
-      if (this.options.ecmaVersion >= 6) {
-        if (this.eat(types$1.bracketL)) {
-          prop.computed = true;
-          prop.key = this.parseMaybeAssign();
-          this.expect(types$1.bracketR);
-          return prop.key;
-        } else {
-          prop.computed = false;
-        }
-      }
-      return prop.key = this.type === types$1.num || this.type === types$1.string ? this.parseExprAtom() : this.parseIdent(this.options.allowReserved !== "never");
-    };
-    pp$5.initFunction = function(node) {
-      node.id = null;
-      if (this.options.ecmaVersion >= 6) {
-        node.generator = node.expression = false;
-      }
-      if (this.options.ecmaVersion >= 8) {
-        node.async = false;
-      }
-    };
-    pp$5.parseMethod = function(isGenerator, isAsync2, allowDirectSuper) {
-      var node = this.startNode(), oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
-      this.initFunction(node);
-      if (this.options.ecmaVersion >= 6) {
-        node.generator = isGenerator;
-      }
-      if (this.options.ecmaVersion >= 8) {
-        node.async = !!isAsync2;
-      }
-      this.yieldPos = 0;
-      this.awaitPos = 0;
-      this.awaitIdentPos = 0;
-      this.enterScope(functionFlags(isAsync2, node.generator) | SCOPE_SUPER | (allowDirectSuper ? SCOPE_DIRECT_SUPER : 0));
-      this.expect(types$1.parenL);
-      node.params = this.parseBindingList(types$1.parenR, false, this.options.ecmaVersion >= 8);
-      this.checkYieldAwaitInDefaultParams();
-      this.parseFunctionBody(node, false, true, false);
-      this.yieldPos = oldYieldPos;
-      this.awaitPos = oldAwaitPos;
-      this.awaitIdentPos = oldAwaitIdentPos;
-      return this.finishNode(node, "FunctionExpression");
-    };
-    pp$5.parseArrowExpression = function(node, params, isAsync2, forInit) {
-      var oldYieldPos = this.yieldPos, oldAwaitPos = this.awaitPos, oldAwaitIdentPos = this.awaitIdentPos;
-      this.enterScope(functionFlags(isAsync2, false) | SCOPE_ARROW);
-      this.initFunction(node);
-      if (this.options.ecmaVersion >= 8) {
-        node.async = !!isAsync2;
-      }
-      this.yieldPos = 0;
-      this.awaitPos = 0;
-      this.awaitIdentPos = 0;
-      node.params = this.toAssignableList(params, true);
-      this.parseFunctionBody(node, true, false, forInit);
-      this.yieldPos = oldYieldPos;
-      this.awaitPos = oldAwaitPos;
-      this.awaitIdentPos = oldAwaitIdentPos;
-      return this.finishNode(node, "ArrowFunctionExpression");
-    };
-    pp$5.parseFunctionBody = function(node, isArrowFunction, isMethod, forInit) {
-      var isExpression = isArrowFunction && this.type !== types$1.braceL;
-      var oldStrict = this.strict, useStrict = false;
-      if (isExpression) {
-        node.body = this.parseMaybeAssign(forInit);
-        node.expression = true;
-        this.checkParams(node, false);
-      } else {
-        var nonSimple = this.options.ecmaVersion >= 7 && !this.isSimpleParamList(node.params);
-        if (!oldStrict || nonSimple) {
-          useStrict = this.strictDirective(this.end);
-          if (useStrict && nonSimple) {
-            this.raiseRecoverable(node.start, "Illegal 'use strict' directive in function with non-simple parameter list");
-          }
-        }
-        var oldLabels = this.labels;
-        this.labels = [];
-        if (useStrict) {
-          this.strict = true;
-        }
-        this.checkParams(node, !oldStrict && !useStrict && !isArrowFunction && !isMethod && this.isSimpleParamList(node.params));
-        if (this.strict && node.id) {
-          this.checkLValSimple(node.id, BIND_OUTSIDE);
-        }
-        node.body = this.parseBlock(false, void 0, useStrict && !oldStrict);
-        node.expression = false;
-        this.adaptDirectivePrologue(node.body.body);
-        this.labels = oldLabels;
-      }
-      this.exitScope();
-    };
-    pp$5.isSimpleParamList = function(params) {
-      for (var i = 0, list = params; i < list.length; i += 1) {
-        var param = list[i];
-        if (param.type !== "Identifier") {
-          return false;
-        }
-      }
-      return true;
-    };
-    pp$5.checkParams = function(node, allowDuplicates) {
-      var nameHash = /* @__PURE__ */ Object.create(null);
-      for (var i = 0, list = node.params; i < list.length; i += 1) {
-        var param = list[i];
-        this.checkLValInnerPattern(param, BIND_VAR, allowDuplicates ? null : nameHash);
-      }
-    };
-    pp$5.parseExprList = function(close, allowTrailingComma, allowEmpty, refDestructuringErrors) {
-      var elts = [], first = true;
-      while (!this.eat(close)) {
-        if (!first) {
-          this.expect(types$1.comma);
-          if (allowTrailingComma && this.afterTrailingComma(close)) {
-            break;
-          }
-        } else {
-          first = false;
-        }
-        var elt = void 0;
-        if (allowEmpty && this.type === types$1.comma) {
-          elt = null;
-        } else if (this.type === types$1.ellipsis) {
-          elt = this.parseSpread(refDestructuringErrors);
-          if (refDestructuringErrors && this.type === types$1.comma && refDestructuringErrors.trailingComma < 0) {
-            refDestructuringErrors.trailingComma = this.start;
-          }
-        } else {
-          elt = this.parseMaybeAssign(false, refDestructuringErrors);
-        }
-        elts.push(elt);
-      }
-      return elts;
-    };
-    pp$5.checkUnreserved = function(ref2) {
-      var start = ref2.start;
-      var end = ref2.end;
-      var name = ref2.name;
-      if (this.inGenerator && name === "yield") {
-        this.raiseRecoverable(start, "Cannot use 'yield' as identifier inside a generator");
-      }
-      if (this.inAsync && name === "await") {
-        this.raiseRecoverable(start, "Cannot use 'await' as identifier inside an async function");
-      }
-      if (!(this.currentThisScope().flags & SCOPE_VAR) && name === "arguments") {
-        this.raiseRecoverable(start, "Cannot use 'arguments' in class field initializer");
-      }
-      if (this.inClassStaticBlock && (name === "arguments" || name === "await")) {
-        this.raise(start, "Cannot use " + name + " in class static initialization block");
-      }
-      if (this.keywords.test(name)) {
-        this.raise(start, "Unexpected keyword '" + name + "'");
-      }
-      if (this.options.ecmaVersion < 6 && this.input.slice(start, end).indexOf("\\") !== -1) {
-        return;
-      }
-      var re = this.strict ? this.reservedWordsStrict : this.reservedWords;
-      if (re.test(name)) {
-        if (!this.inAsync && name === "await") {
-          this.raiseRecoverable(start, "Cannot use keyword 'await' outside an async function");
-        }
-        this.raiseRecoverable(start, "The keyword '" + name + "' is reserved");
-      }
-    };
-    pp$5.parseIdent = function(liberal) {
-      var node = this.parseIdentNode();
-      this.next(!!liberal);
-      this.finishNode(node, "Identifier");
-      if (!liberal) {
-        this.checkUnreserved(node);
-        if (node.name === "await" && !this.awaitIdentPos) {
-          this.awaitIdentPos = node.start;
-        }
-      }
-      return node;
-    };
-    pp$5.parseIdentNode = function() {
-      var node = this.startNode();
-      if (this.type === types$1.name) {
-        node.name = this.value;
-      } else if (this.type.keyword) {
-        node.name = this.type.keyword;
-        if ((node.name === "class" || node.name === "function") && (this.lastTokEnd !== this.lastTokStart + 1 || this.input.charCodeAt(this.lastTokStart) !== 46)) {
-          this.context.pop();
-        }
-        this.type = types$1.name;
-      } else {
-        this.unexpected();
-      }
-      return node;
-    };
-    pp$5.parsePrivateIdent = function() {
-      var node = this.startNode();
-      if (this.type === types$1.privateId) {
-        node.name = this.value;
-      } else {
-        this.unexpected();
-      }
-      this.next();
-      this.finishNode(node, "PrivateIdentifier");
-      if (this.options.checkPrivateFields) {
-        if (this.privateNameStack.length === 0) {
-          this.raise(node.start, "Private field '#" + node.name + "' must be declared in an enclosing class");
-        } else {
-          this.privateNameStack[this.privateNameStack.length - 1].used.push(node);
-        }
-      }
-      return node;
-    };
-    pp$5.parseYield = function(forInit) {
-      if (!this.yieldPos) {
-        this.yieldPos = this.start;
-      }
-      var node = this.startNode();
-      this.next();
-      if (this.type === types$1.semi || this.canInsertSemicolon() || this.type !== types$1.star && !this.type.startsExpr) {
-        node.delegate = false;
-        node.argument = null;
-      } else {
-        node.delegate = this.eat(types$1.star);
-        node.argument = this.parseMaybeAssign(forInit);
-      }
-      return this.finishNode(node, "YieldExpression");
-    };
-    pp$5.parseAwait = function(forInit) {
-      if (!this.awaitPos) {
-        this.awaitPos = this.start;
-      }
-      var node = this.startNode();
-      this.next();
-      node.argument = this.parseMaybeUnary(null, true, false, forInit);
-      return this.finishNode(node, "AwaitExpression");
-    };
-    pp$4 = Parser.prototype;
-    pp$4.raise = function(pos, message) {
-      var loc = getLineInfo(this.input, pos);
-      message += " (" + loc.line + ":" + loc.column + ")";
-      if (this.sourceFile) {
-        message += " in " + this.sourceFile;
-      }
-      var err = new SyntaxError(message);
-      err.pos = pos;
-      err.loc = loc;
-      err.raisedAt = this.pos;
-      throw err;
-    };
-    pp$4.raiseRecoverable = pp$4.raise;
-    pp$4.curPosition = function() {
-      if (this.options.locations) {
-        return new Position(this.curLine, this.pos - this.lineStart);
-      }
-    };
-    pp$3 = Parser.prototype;
-    Scope = function Scope2(flags) {
-      this.flags = flags;
-      this.var = [];
-      this.lexical = [];
-      this.functions = [];
-    };
-    pp$3.enterScope = function(flags) {
-      this.scopeStack.push(new Scope(flags));
-    };
-    pp$3.exitScope = function() {
-      this.scopeStack.pop();
-    };
-    pp$3.treatFunctionsAsVarInScope = function(scope) {
-      return scope.flags & SCOPE_FUNCTION || !this.inModule && scope.flags & SCOPE_TOP;
-    };
-    pp$3.declareName = function(name, bindingType, pos) {
-      var redeclared = false;
-      if (bindingType === BIND_LEXICAL) {
-        var scope = this.currentScope();
-        redeclared = scope.lexical.indexOf(name) > -1 || scope.functions.indexOf(name) > -1 || scope.var.indexOf(name) > -1;
-        scope.lexical.push(name);
-        if (this.inModule && scope.flags & SCOPE_TOP) {
-          delete this.undefinedExports[name];
-        }
-      } else if (bindingType === BIND_SIMPLE_CATCH) {
-        var scope$1 = this.currentScope();
-        scope$1.lexical.push(name);
-      } else if (bindingType === BIND_FUNCTION) {
-        var scope$2 = this.currentScope();
-        if (this.treatFunctionsAsVar) {
-          redeclared = scope$2.lexical.indexOf(name) > -1;
-        } else {
-          redeclared = scope$2.lexical.indexOf(name) > -1 || scope$2.var.indexOf(name) > -1;
-        }
-        scope$2.functions.push(name);
-      } else {
-        for (var i = this.scopeStack.length - 1; i >= 0; --i) {
-          var scope$3 = this.scopeStack[i];
-          if (scope$3.lexical.indexOf(name) > -1 && !(scope$3.flags & SCOPE_SIMPLE_CATCH && scope$3.lexical[0] === name) || !this.treatFunctionsAsVarInScope(scope$3) && scope$3.functions.indexOf(name) > -1) {
-            redeclared = true;
-            break;
-          }
-          scope$3.var.push(name);
-          if (this.inModule && scope$3.flags & SCOPE_TOP) {
-            delete this.undefinedExports[name];
-          }
-          if (scope$3.flags & SCOPE_VAR) {
-            break;
-          }
-        }
-      }
-      if (redeclared) {
-        this.raiseRecoverable(pos, "Identifier '" + name + "' has already been declared");
-      }
-    };
-    pp$3.checkLocalExport = function(id) {
-      if (this.scopeStack[0].lexical.indexOf(id.name) === -1 && this.scopeStack[0].var.indexOf(id.name) === -1) {
-        this.undefinedExports[id.name] = id;
-      }
-    };
-    pp$3.currentScope = function() {
-      return this.scopeStack[this.scopeStack.length - 1];
-    };
-    pp$3.currentVarScope = function() {
-      for (var i = this.scopeStack.length - 1; ; i--) {
-        var scope = this.scopeStack[i];
-        if (scope.flags & (SCOPE_VAR | SCOPE_CLASS_FIELD_INIT | SCOPE_CLASS_STATIC_BLOCK)) {
-          return scope;
-        }
-      }
-    };
-    pp$3.currentThisScope = function() {
-      for (var i = this.scopeStack.length - 1; ; i--) {
-        var scope = this.scopeStack[i];
-        if (scope.flags & (SCOPE_VAR | SCOPE_CLASS_FIELD_INIT | SCOPE_CLASS_STATIC_BLOCK) && !(scope.flags & SCOPE_ARROW)) {
-          return scope;
-        }
-      }
-    };
-    Node = function Node2(parser, pos, loc) {
-      this.type = "";
-      this.start = pos;
-      this.end = 0;
-      if (parser.options.locations) {
-        this.loc = new SourceLocation(parser, loc);
-      }
-      if (parser.options.directSourceFile) {
-        this.sourceFile = parser.options.directSourceFile;
-      }
-      if (parser.options.ranges) {
-        this.range = [pos, 0];
-      }
-    };
-    pp$2 = Parser.prototype;
-    pp$2.startNode = function() {
-      return new Node(this, this.start, this.startLoc);
-    };
-    pp$2.startNodeAt = function(pos, loc) {
-      return new Node(this, pos, loc);
-    };
-    pp$2.finishNode = function(node, type2) {
-      return finishNodeAt.call(this, node, type2, this.lastTokEnd, this.lastTokEndLoc);
-    };
-    pp$2.finishNodeAt = function(node, type2, pos, loc) {
-      return finishNodeAt.call(this, node, type2, pos, loc);
-    };
-    pp$2.copyNode = function(node) {
-      var newNode = new Node(this, node.start, this.startLoc);
-      for (var prop in node) {
-        newNode[prop] = node[prop];
-      }
-      return newNode;
-    };
-    scriptValuesAddedInUnicode = "Gara Garay Gukh Gurung_Khema Hrkt Katakana_Or_Hiragana Kawi Kirat_Rai Krai Nag_Mundari Nagm Ol_Onal Onao Sunu Sunuwar Todhri Todr Tulu_Tigalari Tutg Unknown Zzzz";
-    ecma9BinaryProperties = "ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component Emoji_Modifier Emoji_Modifier_Base Emoji_Presentation Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST ID_Continue IDC ID_Start IDS Ideographic Ideo Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS";
-    ecma10BinaryProperties = ecma9BinaryProperties + " Extended_Pictographic";
-    ecma11BinaryProperties = ecma10BinaryProperties;
-    ecma12BinaryProperties = ecma11BinaryProperties + " EBase EComp EMod EPres ExtPict";
-    ecma13BinaryProperties = ecma12BinaryProperties;
-    ecma14BinaryProperties = ecma13BinaryProperties;
-    unicodeBinaryProperties = {
-      9: ecma9BinaryProperties,
-      10: ecma10BinaryProperties,
-      11: ecma11BinaryProperties,
-      12: ecma12BinaryProperties,
-      13: ecma13BinaryProperties,
-      14: ecma14BinaryProperties
-    };
-    ecma14BinaryPropertiesOfStrings = "Basic_Emoji Emoji_Keycap_Sequence RGI_Emoji_Modifier_Sequence RGI_Emoji_Flag_Sequence RGI_Emoji_Tag_Sequence RGI_Emoji_ZWJ_Sequence RGI_Emoji";
-    unicodeBinaryPropertiesOfStrings = {
-      9: "",
-      10: "",
-      11: "",
-      12: "",
-      13: "",
-      14: ecma14BinaryPropertiesOfStrings
-    };
-    unicodeGeneralCategoryValues = "Cased_Letter LC Close_Punctuation Pe Connector_Punctuation Pc Control Cc cntrl Currency_Symbol Sc Dash_Punctuation Pd Decimal_Number Nd digit Enclosing_Mark Me Final_Punctuation Pf Format Cf Initial_Punctuation Pi Letter L Letter_Number Nl Line_Separator Zl Lowercase_Letter Ll Mark M Combining_Mark Math_Symbol Sm Modifier_Letter Lm Modifier_Symbol Sk Nonspacing_Mark Mn Number N Open_Punctuation Ps Other C Other_Letter Lo Other_Number No Other_Punctuation Po Other_Symbol So Paragraph_Separator Zp Private_Use Co Punctuation P punct Separator Z Space_Separator Zs Spacing_Mark Mc Surrogate Cs Symbol S Titlecase_Letter Lt Unassigned Cn Uppercase_Letter Lu";
-    ecma9ScriptValues = "Adlam Adlm Ahom Anatolian_Hieroglyphs Hluw Arabic Arab Armenian Armn Avestan Avst Balinese Bali Bamum Bamu Bassa_Vah Bass Batak Batk Bengali Beng Bhaiksuki Bhks Bopomofo Bopo Brahmi Brah Braille Brai Buginese Bugi Buhid Buhd Canadian_Aboriginal Cans Carian Cari Caucasian_Albanian Aghb Chakma Cakm Cham Cham Cherokee Cher Common Zyyy Coptic Copt Qaac Cuneiform Xsux Cypriot Cprt Cyrillic Cyrl Deseret Dsrt Devanagari Deva Duployan Dupl Egyptian_Hieroglyphs Egyp Elbasan Elba Ethiopic Ethi Georgian Geor Glagolitic Glag Gothic Goth Grantha Gran Greek Grek Gujarati Gujr Gurmukhi Guru Han Hani Hangul Hang Hanunoo Hano Hatran Hatr Hebrew Hebr Hiragana Hira Imperial_Aramaic Armi Inherited Zinh Qaai Inscriptional_Pahlavi Phli Inscriptional_Parthian Prti Javanese Java Kaithi Kthi Kannada Knda Katakana Kana Kayah_Li Kali Kharoshthi Khar Khmer Khmr Khojki Khoj Khudawadi Sind Lao Laoo Latin Latn Lepcha Lepc Limbu Limb Linear_A Lina Linear_B Linb Lisu Lisu Lycian Lyci Lydian Lydi Mahajani Mahj Malayalam Mlym Mandaic Mand Manichaean Mani Marchen Marc Masaram_Gondi Gonm Meetei_Mayek Mtei Mende_Kikakui Mend Meroitic_Cursive Merc Meroitic_Hieroglyphs Mero Miao Plrd Modi Mongolian Mong Mro Mroo Multani Mult Myanmar Mymr Nabataean Nbat New_Tai_Lue Talu Newa Newa Nko Nkoo Nushu Nshu Ogham Ogam Ol_Chiki Olck Old_Hungarian Hung Old_Italic Ital Old_North_Arabian Narb Old_Permic Perm Old_Persian Xpeo Old_South_Arabian Sarb Old_Turkic Orkh Oriya Orya Osage Osge Osmanya Osma Pahawh_Hmong Hmng Palmyrene Palm Pau_Cin_Hau Pauc Phags_Pa Phag Phoenician Phnx Psalter_Pahlavi Phlp Rejang Rjng Runic Runr Samaritan Samr Saurashtra Saur Sharada Shrd Shavian Shaw Siddham Sidd SignWriting Sgnw Sinhala Sinh Sora_Sompeng Sora Soyombo Soyo Sundanese Sund Syloti_Nagri Sylo Syriac Syrc Tagalog Tglg Tagbanwa Tagb Tai_Le Tale Tai_Tham Lana Tai_Viet Tavt Takri Takr Tamil Taml Tangut Tang Telugu Telu Thaana Thaa Thai Thai Tibetan Tibt Tifinagh Tfng Tirhuta Tirh Ugaritic Ugar Vai Vaii Warang_Citi Wara Yi Yiii Zanabazar_Square Zanb";
-    ecma10ScriptValues = ecma9ScriptValues + " Dogra Dogr Gunjala_Gondi Gong Hanifi_Rohingya Rohg Makasar Maka Medefaidrin Medf Old_Sogdian Sogo Sogdian Sogd";
-    ecma11ScriptValues = ecma10ScriptValues + " Elymaic Elym Nandinagari Nand Nyiakeng_Puachue_Hmong Hmnp Wancho Wcho";
-    ecma12ScriptValues = ecma11ScriptValues + " Chorasmian Chrs Diak Dives_Akuru Khitan_Small_Script Kits Yezi Yezidi";
-    ecma13ScriptValues = ecma12ScriptValues + " Cypro_Minoan Cpmn Old_Uyghur Ougr Tangsa Tnsa Toto Vithkuqi Vith";
-    ecma14ScriptValues = ecma13ScriptValues + " " + scriptValuesAddedInUnicode;
-    unicodeScriptValues = {
-      9: ecma9ScriptValues,
-      10: ecma10ScriptValues,
-      11: ecma11ScriptValues,
-      12: ecma12ScriptValues,
-      13: ecma13ScriptValues,
-      14: ecma14ScriptValues
-    };
-    data = {};
-    for (i = 0, list = [9, 10, 11, 12, 13, 14]; i < list.length; i += 1) {
-      ecmaVersion = list[i];
-      buildUnicodeData(ecmaVersion);
-    }
-    pp$1 = Parser.prototype;
-    BranchID = function BranchID2(parent, base) {
-      this.parent = parent;
-      this.base = base || this;
-    };
-    BranchID.prototype.separatedFrom = function separatedFrom(alt) {
-      for (var self2 = this; self2; self2 = self2.parent) {
-        for (var other = alt; other; other = other.parent) {
-          if (self2.base === other.base && self2 !== other) {
-            return true;
-          }
-        }
-      }
-      return false;
-    };
-    BranchID.prototype.sibling = function sibling() {
-      return new BranchID(this.parent, this.base);
-    };
-    RegExpValidationState = function RegExpValidationState2(parser) {
-      this.parser = parser;
-      this.validFlags = "gim" + (parser.options.ecmaVersion >= 6 ? "uy" : "") + (parser.options.ecmaVersion >= 9 ? "s" : "") + (parser.options.ecmaVersion >= 13 ? "d" : "") + (parser.options.ecmaVersion >= 15 ? "v" : "");
-      this.unicodeProperties = data[parser.options.ecmaVersion >= 14 ? 14 : parser.options.ecmaVersion];
-      this.source = "";
-      this.flags = "";
-      this.start = 0;
-      this.switchU = false;
-      this.switchV = false;
-      this.switchN = false;
-      this.pos = 0;
-      this.lastIntValue = 0;
-      this.lastStringValue = "";
-      this.lastAssertionIsQuantifiable = false;
-      this.numCapturingParens = 0;
-      this.maxBackReference = 0;
-      this.groupNames = /* @__PURE__ */ Object.create(null);
-      this.backReferenceNames = [];
-      this.branchID = null;
-    };
-    RegExpValidationState.prototype.reset = function reset(start, pattern, flags) {
-      var unicodeSets = flags.indexOf("v") !== -1;
-      var unicode = flags.indexOf("u") !== -1;
-      this.start = start | 0;
-      this.source = pattern + "";
-      this.flags = flags;
-      if (unicodeSets && this.parser.options.ecmaVersion >= 15) {
-        this.switchU = true;
-        this.switchV = true;
-        this.switchN = true;
-      } else {
-        this.switchU = unicode && this.parser.options.ecmaVersion >= 6;
-        this.switchV = false;
-        this.switchN = unicode && this.parser.options.ecmaVersion >= 9;
-      }
-    };
-    RegExpValidationState.prototype.raise = function raise(message) {
-      this.parser.raiseRecoverable(this.start, "Invalid regular expression: /" + this.source + "/: " + message);
-    };
-    RegExpValidationState.prototype.at = function at(i, forceU) {
-      if (forceU === void 0) forceU = false;
-      var s = this.source;
-      var l = s.length;
-      if (i >= l) {
-        return -1;
-      }
-      var c = s.charCodeAt(i);
-      if (!(forceU || this.switchU) || c <= 55295 || c >= 57344 || i + 1 >= l) {
-        return c;
-      }
-      var next = s.charCodeAt(i + 1);
-      return next >= 56320 && next <= 57343 ? (c << 10) + next - 56613888 : c;
-    };
-    RegExpValidationState.prototype.nextIndex = function nextIndex(i, forceU) {
-      if (forceU === void 0) forceU = false;
-      var s = this.source;
-      var l = s.length;
-      if (i >= l) {
-        return l;
-      }
-      var c = s.charCodeAt(i), next;
-      if (!(forceU || this.switchU) || c <= 55295 || c >= 57344 || i + 1 >= l || (next = s.charCodeAt(i + 1)) < 56320 || next > 57343) {
-        return i + 1;
-      }
-      return i + 2;
-    };
-    RegExpValidationState.prototype.current = function current(forceU) {
-      if (forceU === void 0) forceU = false;
-      return this.at(this.pos, forceU);
-    };
-    RegExpValidationState.prototype.lookahead = function lookahead(forceU) {
-      if (forceU === void 0) forceU = false;
-      return this.at(this.nextIndex(this.pos, forceU), forceU);
-    };
-    RegExpValidationState.prototype.advance = function advance(forceU) {
-      if (forceU === void 0) forceU = false;
-      this.pos = this.nextIndex(this.pos, forceU);
-    };
-    RegExpValidationState.prototype.eat = function eat(ch, forceU) {
-      if (forceU === void 0) forceU = false;
-      if (this.current(forceU) === ch) {
-        this.advance(forceU);
-        return true;
-      }
-      return false;
-    };
-    RegExpValidationState.prototype.eatChars = function eatChars(chs, forceU) {
-      if (forceU === void 0) forceU = false;
-      var pos = this.pos;
-      for (var i = 0, list = chs; i < list.length; i += 1) {
-        var ch = list[i];
-        var current2 = this.at(pos, forceU);
-        if (current2 === -1 || current2 !== ch) {
-          return false;
-        }
-        pos = this.nextIndex(pos, forceU);
-      }
-      this.pos = pos;
-      return true;
-    };
-    pp$1.validateRegExpFlags = function(state) {
-      var validFlags = state.validFlags;
-      var flags = state.flags;
-      var u = false;
-      var v = false;
-      for (var i = 0; i < flags.length; i++) {
-        var flag = flags.charAt(i);
-        if (validFlags.indexOf(flag) === -1) {
-          this.raise(state.start, "Invalid regular expression flag");
-        }
-        if (flags.indexOf(flag, i + 1) > -1) {
-          this.raise(state.start, "Duplicate regular expression flag");
-        }
-        if (flag === "u") {
-          u = true;
-        }
-        if (flag === "v") {
-          v = true;
-        }
-      }
-      if (this.options.ecmaVersion >= 15 && u && v) {
-        this.raise(state.start, "Invalid regular expression flag");
-      }
-    };
-    pp$1.validateRegExpPattern = function(state) {
-      this.regexp_pattern(state);
-      if (!state.switchN && this.options.ecmaVersion >= 9 && hasProp(state.groupNames)) {
-        state.switchN = true;
-        this.regexp_pattern(state);
-      }
-    };
-    pp$1.regexp_pattern = function(state) {
-      state.pos = 0;
-      state.lastIntValue = 0;
-      state.lastStringValue = "";
-      state.lastAssertionIsQuantifiable = false;
-      state.numCapturingParens = 0;
-      state.maxBackReference = 0;
-      state.groupNames = /* @__PURE__ */ Object.create(null);
-      state.backReferenceNames.length = 0;
-      state.branchID = null;
-      this.regexp_disjunction(state);
-      if (state.pos !== state.source.length) {
-        if (state.eat(
-          41
-          /* ) */
-        )) {
-          state.raise("Unmatched ')'");
-        }
-        if (state.eat(
-          93
-          /* ] */
-        ) || state.eat(
-          125
-          /* } */
-        )) {
-          state.raise("Lone quantifier brackets");
-        }
-      }
-      if (state.maxBackReference > state.numCapturingParens) {
-        state.raise("Invalid escape");
-      }
-      for (var i = 0, list = state.backReferenceNames; i < list.length; i += 1) {
-        var name = list[i];
-        if (!state.groupNames[name]) {
-          state.raise("Invalid named capture referenced");
-        }
-      }
-    };
-    pp$1.regexp_disjunction = function(state) {
-      var trackDisjunction = this.options.ecmaVersion >= 16;
-      if (trackDisjunction) {
-        state.branchID = new BranchID(state.branchID, null);
-      }
-      this.regexp_alternative(state);
-      while (state.eat(
-        124
-        /* | */
-      )) {
-        if (trackDisjunction) {
-          state.branchID = state.branchID.sibling();
-        }
-        this.regexp_alternative(state);
-      }
-      if (trackDisjunction) {
-        state.branchID = state.branchID.parent;
-      }
-      if (this.regexp_eatQuantifier(state, true)) {
-        state.raise("Nothing to repeat");
-      }
-      if (state.eat(
-        123
-        /* { */
-      )) {
-        state.raise("Lone quantifier brackets");
-      }
-    };
-    pp$1.regexp_alternative = function(state) {
-      while (state.pos < state.source.length && this.regexp_eatTerm(state)) {
-      }
-    };
-    pp$1.regexp_eatTerm = function(state) {
-      if (this.regexp_eatAssertion(state)) {
-        if (state.lastAssertionIsQuantifiable && this.regexp_eatQuantifier(state)) {
-          if (state.switchU) {
-            state.raise("Invalid quantifier");
-          }
-        }
-        return true;
-      }
-      if (state.switchU ? this.regexp_eatAtom(state) : this.regexp_eatExtendedAtom(state)) {
-        this.regexp_eatQuantifier(state);
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatAssertion = function(state) {
-      var start = state.pos;
-      state.lastAssertionIsQuantifiable = false;
-      if (state.eat(
-        94
-        /* ^ */
-      ) || state.eat(
-        36
-        /* $ */
-      )) {
-        return true;
-      }
-      if (state.eat(
-        92
-        /* \ */
-      )) {
-        if (state.eat(
-          66
-          /* B */
-        ) || state.eat(
-          98
-          /* b */
-        )) {
-          return true;
-        }
-        state.pos = start;
-      }
-      if (state.eat(
-        40
-        /* ( */
-      ) && state.eat(
-        63
-        /* ? */
-      )) {
-        var lookbehind = false;
-        if (this.options.ecmaVersion >= 9) {
-          lookbehind = state.eat(
-            60
-            /* < */
-          );
-        }
-        if (state.eat(
-          61
-          /* = */
-        ) || state.eat(
-          33
-          /* ! */
-        )) {
-          this.regexp_disjunction(state);
-          if (!state.eat(
-            41
-            /* ) */
-          )) {
-            state.raise("Unterminated group");
-          }
-          state.lastAssertionIsQuantifiable = !lookbehind;
-          return true;
-        }
-      }
-      state.pos = start;
-      return false;
-    };
-    pp$1.regexp_eatQuantifier = function(state, noError) {
-      if (noError === void 0) noError = false;
-      if (this.regexp_eatQuantifierPrefix(state, noError)) {
-        state.eat(
-          63
-          /* ? */
-        );
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatQuantifierPrefix = function(state, noError) {
-      return state.eat(
-        42
-        /* * */
-      ) || state.eat(
-        43
-        /* + */
-      ) || state.eat(
-        63
-        /* ? */
-      ) || this.regexp_eatBracedQuantifier(state, noError);
-    };
-    pp$1.regexp_eatBracedQuantifier = function(state, noError) {
-      var start = state.pos;
-      if (state.eat(
-        123
-        /* { */
-      )) {
-        var min = 0, max = -1;
-        if (this.regexp_eatDecimalDigits(state)) {
-          min = state.lastIntValue;
-          if (state.eat(
-            44
-            /* , */
-          ) && this.regexp_eatDecimalDigits(state)) {
-            max = state.lastIntValue;
-          }
-          if (state.eat(
-            125
-            /* } */
-          )) {
-            if (max !== -1 && max < min && !noError) {
-              state.raise("numbers out of order in {} quantifier");
-            }
-            return true;
-          }
-        }
-        if (state.switchU && !noError) {
-          state.raise("Incomplete quantifier");
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatAtom = function(state) {
-      return this.regexp_eatPatternCharacters(state) || state.eat(
-        46
-        /* . */
-      ) || this.regexp_eatReverseSolidusAtomEscape(state) || this.regexp_eatCharacterClass(state) || this.regexp_eatUncapturingGroup(state) || this.regexp_eatCapturingGroup(state);
-    };
-    pp$1.regexp_eatReverseSolidusAtomEscape = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        92
-        /* \ */
-      )) {
-        if (this.regexp_eatAtomEscape(state)) {
-          return true;
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatUncapturingGroup = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        40
-        /* ( */
-      )) {
-        if (state.eat(
-          63
-          /* ? */
-        )) {
-          if (this.options.ecmaVersion >= 16) {
-            var addModifiers = this.regexp_eatModifiers(state);
-            var hasHyphen = state.eat(
-              45
-              /* - */
-            );
-            if (addModifiers || hasHyphen) {
-              for (var i = 0; i < addModifiers.length; i++) {
-                var modifier = addModifiers.charAt(i);
-                if (addModifiers.indexOf(modifier, i + 1) > -1) {
-                  state.raise("Duplicate regular expression modifiers");
-                }
-              }
-              if (hasHyphen) {
-                var removeModifiers = this.regexp_eatModifiers(state);
-                if (!addModifiers && !removeModifiers && state.current() === 58) {
-                  state.raise("Invalid regular expression modifiers");
-                }
-                for (var i$1 = 0; i$1 < removeModifiers.length; i$1++) {
-                  var modifier$1 = removeModifiers.charAt(i$1);
-                  if (removeModifiers.indexOf(modifier$1, i$1 + 1) > -1 || addModifiers.indexOf(modifier$1) > -1) {
-                    state.raise("Duplicate regular expression modifiers");
-                  }
-                }
-              }
-            }
-          }
-          if (state.eat(
-            58
-            /* : */
-          )) {
-            this.regexp_disjunction(state);
-            if (state.eat(
-              41
-              /* ) */
-            )) {
-              return true;
-            }
-            state.raise("Unterminated group");
-          }
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatCapturingGroup = function(state) {
-      if (state.eat(
-        40
-        /* ( */
-      )) {
-        if (this.options.ecmaVersion >= 9) {
-          this.regexp_groupSpecifier(state);
-        } else if (state.current() === 63) {
-          state.raise("Invalid group");
-        }
-        this.regexp_disjunction(state);
-        if (state.eat(
-          41
-          /* ) */
-        )) {
-          state.numCapturingParens += 1;
-          return true;
-        }
-        state.raise("Unterminated group");
-      }
-      return false;
-    };
-    pp$1.regexp_eatModifiers = function(state) {
-      var modifiers = "";
-      var ch = 0;
-      while ((ch = state.current()) !== -1 && isRegularExpressionModifier(ch)) {
-        modifiers += codePointToString(ch);
-        state.advance();
-      }
-      return modifiers;
-    };
-    pp$1.regexp_eatExtendedAtom = function(state) {
-      return state.eat(
-        46
-        /* . */
-      ) || this.regexp_eatReverseSolidusAtomEscape(state) || this.regexp_eatCharacterClass(state) || this.regexp_eatUncapturingGroup(state) || this.regexp_eatCapturingGroup(state) || this.regexp_eatInvalidBracedQuantifier(state) || this.regexp_eatExtendedPatternCharacter(state);
-    };
-    pp$1.regexp_eatInvalidBracedQuantifier = function(state) {
-      if (this.regexp_eatBracedQuantifier(state, true)) {
-        state.raise("Nothing to repeat");
-      }
-      return false;
-    };
-    pp$1.regexp_eatSyntaxCharacter = function(state) {
-      var ch = state.current();
-      if (isSyntaxCharacter(ch)) {
-        state.lastIntValue = ch;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatPatternCharacters = function(state) {
-      var start = state.pos;
-      var ch = 0;
-      while ((ch = state.current()) !== -1 && !isSyntaxCharacter(ch)) {
-        state.advance();
-      }
-      return state.pos !== start;
-    };
-    pp$1.regexp_eatExtendedPatternCharacter = function(state) {
-      var ch = state.current();
-      if (ch !== -1 && ch !== 36 && !(ch >= 40 && ch <= 43) && ch !== 46 && ch !== 63 && ch !== 91 && ch !== 94 && ch !== 124) {
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_groupSpecifier = function(state) {
-      if (state.eat(
-        63
-        /* ? */
-      )) {
-        if (!this.regexp_eatGroupName(state)) {
-          state.raise("Invalid group");
-        }
-        var trackDisjunction = this.options.ecmaVersion >= 16;
-        var known = state.groupNames[state.lastStringValue];
-        if (known) {
-          if (trackDisjunction) {
-            for (var i = 0, list = known; i < list.length; i += 1) {
-              var altID = list[i];
-              if (!altID.separatedFrom(state.branchID)) {
-                state.raise("Duplicate capture group name");
-              }
-            }
-          } else {
-            state.raise("Duplicate capture group name");
-          }
-        }
-        if (trackDisjunction) {
-          (known || (state.groupNames[state.lastStringValue] = [])).push(state.branchID);
-        } else {
-          state.groupNames[state.lastStringValue] = true;
-        }
-      }
-    };
-    pp$1.regexp_eatGroupName = function(state) {
-      state.lastStringValue = "";
-      if (state.eat(
-        60
-        /* < */
-      )) {
-        if (this.regexp_eatRegExpIdentifierName(state) && state.eat(
-          62
-          /* > */
-        )) {
-          return true;
-        }
-        state.raise("Invalid capture group name");
-      }
-      return false;
-    };
-    pp$1.regexp_eatRegExpIdentifierName = function(state) {
-      state.lastStringValue = "";
-      if (this.regexp_eatRegExpIdentifierStart(state)) {
-        state.lastStringValue += codePointToString(state.lastIntValue);
-        while (this.regexp_eatRegExpIdentifierPart(state)) {
-          state.lastStringValue += codePointToString(state.lastIntValue);
-        }
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatRegExpIdentifierStart = function(state) {
-      var start = state.pos;
-      var forceU = this.options.ecmaVersion >= 11;
-      var ch = state.current(forceU);
-      state.advance(forceU);
-      if (ch === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(state, forceU)) {
-        ch = state.lastIntValue;
-      }
-      if (isRegExpIdentifierStart(ch)) {
-        state.lastIntValue = ch;
-        return true;
-      }
-      state.pos = start;
-      return false;
-    };
-    pp$1.regexp_eatRegExpIdentifierPart = function(state) {
-      var start = state.pos;
-      var forceU = this.options.ecmaVersion >= 11;
-      var ch = state.current(forceU);
-      state.advance(forceU);
-      if (ch === 92 && this.regexp_eatRegExpUnicodeEscapeSequence(state, forceU)) {
-        ch = state.lastIntValue;
-      }
-      if (isRegExpIdentifierPart(ch)) {
-        state.lastIntValue = ch;
-        return true;
-      }
-      state.pos = start;
-      return false;
-    };
-    pp$1.regexp_eatAtomEscape = function(state) {
-      if (this.regexp_eatBackReference(state) || this.regexp_eatCharacterClassEscape(state) || this.regexp_eatCharacterEscape(state) || state.switchN && this.regexp_eatKGroupName(state)) {
-        return true;
-      }
-      if (state.switchU) {
-        if (state.current() === 99) {
-          state.raise("Invalid unicode escape");
-        }
-        state.raise("Invalid escape");
-      }
-      return false;
-    };
-    pp$1.regexp_eatBackReference = function(state) {
-      var start = state.pos;
-      if (this.regexp_eatDecimalEscape(state)) {
-        var n = state.lastIntValue;
-        if (state.switchU) {
-          if (n > state.maxBackReference) {
-            state.maxBackReference = n;
-          }
-          return true;
-        }
-        if (n <= state.numCapturingParens) {
-          return true;
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatKGroupName = function(state) {
-      if (state.eat(
-        107
-        /* k */
-      )) {
-        if (this.regexp_eatGroupName(state)) {
-          state.backReferenceNames.push(state.lastStringValue);
-          return true;
-        }
-        state.raise("Invalid named reference");
-      }
-      return false;
-    };
-    pp$1.regexp_eatCharacterEscape = function(state) {
-      return this.regexp_eatControlEscape(state) || this.regexp_eatCControlLetter(state) || this.regexp_eatZero(state) || this.regexp_eatHexEscapeSequence(state) || this.regexp_eatRegExpUnicodeEscapeSequence(state, false) || !state.switchU && this.regexp_eatLegacyOctalEscapeSequence(state) || this.regexp_eatIdentityEscape(state);
-    };
-    pp$1.regexp_eatCControlLetter = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        99
-        /* c */
-      )) {
-        if (this.regexp_eatControlLetter(state)) {
-          return true;
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatZero = function(state) {
-      if (state.current() === 48 && !isDecimalDigit(state.lookahead())) {
-        state.lastIntValue = 0;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatControlEscape = function(state) {
-      var ch = state.current();
-      if (ch === 116) {
-        state.lastIntValue = 9;
-        state.advance();
-        return true;
-      }
-      if (ch === 110) {
-        state.lastIntValue = 10;
-        state.advance();
-        return true;
-      }
-      if (ch === 118) {
-        state.lastIntValue = 11;
-        state.advance();
-        return true;
-      }
-      if (ch === 102) {
-        state.lastIntValue = 12;
-        state.advance();
-        return true;
-      }
-      if (ch === 114) {
-        state.lastIntValue = 13;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatControlLetter = function(state) {
-      var ch = state.current();
-      if (isControlLetter(ch)) {
-        state.lastIntValue = ch % 32;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatRegExpUnicodeEscapeSequence = function(state, forceU) {
-      if (forceU === void 0) forceU = false;
-      var start = state.pos;
-      var switchU = forceU || state.switchU;
-      if (state.eat(
-        117
-        /* u */
-      )) {
-        if (this.regexp_eatFixedHexDigits(state, 4)) {
-          var lead = state.lastIntValue;
-          if (switchU && lead >= 55296 && lead <= 56319) {
-            var leadSurrogateEnd = state.pos;
-            if (state.eat(
-              92
-              /* \ */
-            ) && state.eat(
-              117
-              /* u */
-            ) && this.regexp_eatFixedHexDigits(state, 4)) {
-              var trail = state.lastIntValue;
-              if (trail >= 56320 && trail <= 57343) {
-                state.lastIntValue = (lead - 55296) * 1024 + (trail - 56320) + 65536;
-                return true;
-              }
-            }
-            state.pos = leadSurrogateEnd;
-            state.lastIntValue = lead;
-          }
-          return true;
-        }
-        if (switchU && state.eat(
-          123
-          /* { */
-        ) && this.regexp_eatHexDigits(state) && state.eat(
-          125
-          /* } */
-        ) && isValidUnicode(state.lastIntValue)) {
-          return true;
-        }
-        if (switchU) {
-          state.raise("Invalid unicode escape");
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatIdentityEscape = function(state) {
-      if (state.switchU) {
-        if (this.regexp_eatSyntaxCharacter(state)) {
-          return true;
-        }
-        if (state.eat(
-          47
-          /* / */
-        )) {
-          state.lastIntValue = 47;
-          return true;
-        }
-        return false;
-      }
-      var ch = state.current();
-      if (ch !== 99 && (!state.switchN || ch !== 107)) {
-        state.lastIntValue = ch;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatDecimalEscape = function(state) {
-      state.lastIntValue = 0;
-      var ch = state.current();
-      if (ch >= 49 && ch <= 57) {
-        do {
-          state.lastIntValue = 10 * state.lastIntValue + (ch - 48);
-          state.advance();
-        } while ((ch = state.current()) >= 48 && ch <= 57);
-        return true;
-      }
-      return false;
-    };
-    CharSetNone = 0;
-    CharSetOk = 1;
-    CharSetString = 2;
-    pp$1.regexp_eatCharacterClassEscape = function(state) {
-      var ch = state.current();
-      if (isCharacterClassEscape(ch)) {
-        state.lastIntValue = -1;
-        state.advance();
-        return CharSetOk;
-      }
-      var negate = false;
-      if (state.switchU && this.options.ecmaVersion >= 9 && ((negate = ch === 80) || ch === 112)) {
-        state.lastIntValue = -1;
-        state.advance();
-        var result;
-        if (state.eat(
-          123
-          /* { */
-        ) && (result = this.regexp_eatUnicodePropertyValueExpression(state)) && state.eat(
-          125
-          /* } */
-        )) {
-          if (negate && result === CharSetString) {
-            state.raise("Invalid property name");
-          }
-          return result;
-        }
-        state.raise("Invalid property name");
-      }
-      return CharSetNone;
-    };
-    pp$1.regexp_eatUnicodePropertyValueExpression = function(state) {
-      var start = state.pos;
-      if (this.regexp_eatUnicodePropertyName(state) && state.eat(
-        61
-        /* = */
-      )) {
-        var name = state.lastStringValue;
-        if (this.regexp_eatUnicodePropertyValue(state)) {
-          var value = state.lastStringValue;
-          this.regexp_validateUnicodePropertyNameAndValue(state, name, value);
-          return CharSetOk;
-        }
-      }
-      state.pos = start;
-      if (this.regexp_eatLoneUnicodePropertyNameOrValue(state)) {
-        var nameOrValue = state.lastStringValue;
-        return this.regexp_validateUnicodePropertyNameOrValue(state, nameOrValue);
-      }
-      return CharSetNone;
-    };
-    pp$1.regexp_validateUnicodePropertyNameAndValue = function(state, name, value) {
-      if (!hasOwn(state.unicodeProperties.nonBinary, name)) {
-        state.raise("Invalid property name");
-      }
-      if (!state.unicodeProperties.nonBinary[name].test(value)) {
-        state.raise("Invalid property value");
-      }
-    };
-    pp$1.regexp_validateUnicodePropertyNameOrValue = function(state, nameOrValue) {
-      if (state.unicodeProperties.binary.test(nameOrValue)) {
-        return CharSetOk;
-      }
-      if (state.switchV && state.unicodeProperties.binaryOfStrings.test(nameOrValue)) {
-        return CharSetString;
-      }
-      state.raise("Invalid property name");
-    };
-    pp$1.regexp_eatUnicodePropertyName = function(state) {
-      var ch = 0;
-      state.lastStringValue = "";
-      while (isUnicodePropertyNameCharacter(ch = state.current())) {
-        state.lastStringValue += codePointToString(ch);
-        state.advance();
-      }
-      return state.lastStringValue !== "";
-    };
-    pp$1.regexp_eatUnicodePropertyValue = function(state) {
-      var ch = 0;
-      state.lastStringValue = "";
-      while (isUnicodePropertyValueCharacter(ch = state.current())) {
-        state.lastStringValue += codePointToString(ch);
-        state.advance();
-      }
-      return state.lastStringValue !== "";
-    };
-    pp$1.regexp_eatLoneUnicodePropertyNameOrValue = function(state) {
-      return this.regexp_eatUnicodePropertyValue(state);
-    };
-    pp$1.regexp_eatCharacterClass = function(state) {
-      if (state.eat(
-        91
-        /* [ */
-      )) {
-        var negate = state.eat(
-          94
-          /* ^ */
-        );
-        var result = this.regexp_classContents(state);
-        if (!state.eat(
-          93
-          /* ] */
-        )) {
-          state.raise("Unterminated character class");
-        }
-        if (negate && result === CharSetString) {
-          state.raise("Negated character class may contain strings");
-        }
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_classContents = function(state) {
-      if (state.current() === 93) {
-        return CharSetOk;
-      }
-      if (state.switchV) {
-        return this.regexp_classSetExpression(state);
-      }
-      this.regexp_nonEmptyClassRanges(state);
-      return CharSetOk;
-    };
-    pp$1.regexp_nonEmptyClassRanges = function(state) {
-      while (this.regexp_eatClassAtom(state)) {
-        var left = state.lastIntValue;
-        if (state.eat(
-          45
-          /* - */
-        ) && this.regexp_eatClassAtom(state)) {
-          var right = state.lastIntValue;
-          if (state.switchU && (left === -1 || right === -1)) {
-            state.raise("Invalid character class");
-          }
-          if (left !== -1 && right !== -1 && left > right) {
-            state.raise("Range out of order in character class");
-          }
-        }
-      }
-    };
-    pp$1.regexp_eatClassAtom = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        92
-        /* \ */
-      )) {
-        if (this.regexp_eatClassEscape(state)) {
-          return true;
-        }
-        if (state.switchU) {
-          var ch$1 = state.current();
-          if (ch$1 === 99 || isOctalDigit(ch$1)) {
-            state.raise("Invalid class escape");
-          }
-          state.raise("Invalid escape");
-        }
-        state.pos = start;
-      }
-      var ch = state.current();
-      if (ch !== 93) {
-        state.lastIntValue = ch;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatClassEscape = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        98
-        /* b */
-      )) {
-        state.lastIntValue = 8;
-        return true;
-      }
-      if (state.switchU && state.eat(
-        45
-        /* - */
-      )) {
-        state.lastIntValue = 45;
-        return true;
-      }
-      if (!state.switchU && state.eat(
-        99
-        /* c */
-      )) {
-        if (this.regexp_eatClassControlLetter(state)) {
-          return true;
-        }
-        state.pos = start;
-      }
-      return this.regexp_eatCharacterClassEscape(state) || this.regexp_eatCharacterEscape(state);
-    };
-    pp$1.regexp_classSetExpression = function(state) {
-      var result = CharSetOk, subResult;
-      if (this.regexp_eatClassSetRange(state)) ;
-      else if (subResult = this.regexp_eatClassSetOperand(state)) {
-        if (subResult === CharSetString) {
-          result = CharSetString;
-        }
-        var start = state.pos;
-        while (state.eatChars(
-          [38, 38]
-          /* && */
-        )) {
-          if (state.current() !== 38 && (subResult = this.regexp_eatClassSetOperand(state))) {
-            if (subResult !== CharSetString) {
-              result = CharSetOk;
-            }
-            continue;
-          }
-          state.raise("Invalid character in character class");
-        }
-        if (start !== state.pos) {
-          return result;
-        }
-        while (state.eatChars(
-          [45, 45]
-          /* -- */
-        )) {
-          if (this.regexp_eatClassSetOperand(state)) {
-            continue;
-          }
-          state.raise("Invalid character in character class");
-        }
-        if (start !== state.pos) {
-          return result;
-        }
-      } else {
-        state.raise("Invalid character in character class");
-      }
-      for (; ; ) {
-        if (this.regexp_eatClassSetRange(state)) {
-          continue;
-        }
-        subResult = this.regexp_eatClassSetOperand(state);
-        if (!subResult) {
-          return result;
-        }
-        if (subResult === CharSetString) {
-          result = CharSetString;
-        }
-      }
-    };
-    pp$1.regexp_eatClassSetRange = function(state) {
-      var start = state.pos;
-      if (this.regexp_eatClassSetCharacter(state)) {
-        var left = state.lastIntValue;
-        if (state.eat(
-          45
-          /* - */
-        ) && this.regexp_eatClassSetCharacter(state)) {
-          var right = state.lastIntValue;
-          if (left !== -1 && right !== -1 && left > right) {
-            state.raise("Range out of order in character class");
-          }
-          return true;
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatClassSetOperand = function(state) {
-      if (this.regexp_eatClassSetCharacter(state)) {
-        return CharSetOk;
-      }
-      return this.regexp_eatClassStringDisjunction(state) || this.regexp_eatNestedClass(state);
-    };
-    pp$1.regexp_eatNestedClass = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        91
-        /* [ */
-      )) {
-        var negate = state.eat(
-          94
-          /* ^ */
-        );
-        var result = this.regexp_classContents(state);
-        if (state.eat(
-          93
-          /* ] */
-        )) {
-          if (negate && result === CharSetString) {
-            state.raise("Negated character class may contain strings");
-          }
-          return result;
-        }
-        state.pos = start;
-      }
-      if (state.eat(
-        92
-        /* \ */
-      )) {
-        var result$1 = this.regexp_eatCharacterClassEscape(state);
-        if (result$1) {
-          return result$1;
-        }
-        state.pos = start;
-      }
-      return null;
-    };
-    pp$1.regexp_eatClassStringDisjunction = function(state) {
-      var start = state.pos;
-      if (state.eatChars(
-        [92, 113]
-        /* \q */
-      )) {
-        if (state.eat(
-          123
-          /* { */
-        )) {
-          var result = this.regexp_classStringDisjunctionContents(state);
-          if (state.eat(
-            125
-            /* } */
-          )) {
-            return result;
-          }
-        } else {
-          state.raise("Invalid escape");
-        }
-        state.pos = start;
-      }
-      return null;
-    };
-    pp$1.regexp_classStringDisjunctionContents = function(state) {
-      var result = this.regexp_classString(state);
-      while (state.eat(
-        124
-        /* | */
-      )) {
-        if (this.regexp_classString(state) === CharSetString) {
-          result = CharSetString;
-        }
-      }
-      return result;
-    };
-    pp$1.regexp_classString = function(state) {
-      var count = 0;
-      while (this.regexp_eatClassSetCharacter(state)) {
-        count++;
-      }
-      return count === 1 ? CharSetOk : CharSetString;
-    };
-    pp$1.regexp_eatClassSetCharacter = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        92
-        /* \ */
-      )) {
-        if (this.regexp_eatCharacterEscape(state) || this.regexp_eatClassSetReservedPunctuator(state)) {
-          return true;
-        }
-        if (state.eat(
-          98
-          /* b */
-        )) {
-          state.lastIntValue = 8;
-          return true;
-        }
-        state.pos = start;
-        return false;
-      }
-      var ch = state.current();
-      if (ch < 0 || ch === state.lookahead() && isClassSetReservedDoublePunctuatorCharacter(ch)) {
-        return false;
-      }
-      if (isClassSetSyntaxCharacter(ch)) {
-        return false;
-      }
-      state.advance();
-      state.lastIntValue = ch;
-      return true;
-    };
-    pp$1.regexp_eatClassSetReservedPunctuator = function(state) {
-      var ch = state.current();
-      if (isClassSetReservedPunctuator(ch)) {
-        state.lastIntValue = ch;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatClassControlLetter = function(state) {
-      var ch = state.current();
-      if (isDecimalDigit(ch) || ch === 95) {
-        state.lastIntValue = ch % 32;
-        state.advance();
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatHexEscapeSequence = function(state) {
-      var start = state.pos;
-      if (state.eat(
-        120
-        /* x */
-      )) {
-        if (this.regexp_eatFixedHexDigits(state, 2)) {
-          return true;
-        }
-        if (state.switchU) {
-          state.raise("Invalid escape");
-        }
-        state.pos = start;
-      }
-      return false;
-    };
-    pp$1.regexp_eatDecimalDigits = function(state) {
-      var start = state.pos;
-      var ch = 0;
-      state.lastIntValue = 0;
-      while (isDecimalDigit(ch = state.current())) {
-        state.lastIntValue = 10 * state.lastIntValue + (ch - 48);
-        state.advance();
-      }
-      return state.pos !== start;
-    };
-    pp$1.regexp_eatHexDigits = function(state) {
-      var start = state.pos;
-      var ch = 0;
-      state.lastIntValue = 0;
-      while (isHexDigit(ch = state.current())) {
-        state.lastIntValue = 16 * state.lastIntValue + hexToInt(ch);
-        state.advance();
-      }
-      return state.pos !== start;
-    };
-    pp$1.regexp_eatLegacyOctalEscapeSequence = function(state) {
-      if (this.regexp_eatOctalDigit(state)) {
-        var n1 = state.lastIntValue;
-        if (this.regexp_eatOctalDigit(state)) {
-          var n2 = state.lastIntValue;
-          if (n1 <= 3 && this.regexp_eatOctalDigit(state)) {
-            state.lastIntValue = n1 * 64 + n2 * 8 + state.lastIntValue;
-          } else {
-            state.lastIntValue = n1 * 8 + n2;
-          }
-        } else {
-          state.lastIntValue = n1;
-        }
-        return true;
-      }
-      return false;
-    };
-    pp$1.regexp_eatOctalDigit = function(state) {
-      var ch = state.current();
-      if (isOctalDigit(ch)) {
-        state.lastIntValue = ch - 48;
-        state.advance();
-        return true;
-      }
-      state.lastIntValue = 0;
-      return false;
-    };
-    pp$1.regexp_eatFixedHexDigits = function(state, length) {
-      var start = state.pos;
-      state.lastIntValue = 0;
-      for (var i = 0; i < length; ++i) {
-        var ch = state.current();
-        if (!isHexDigit(ch)) {
-          state.pos = start;
-          return false;
-        }
-        state.lastIntValue = 16 * state.lastIntValue + hexToInt(ch);
-        state.advance();
-      }
-      return true;
-    };
-    Token = function Token2(p) {
-      this.type = p.type;
-      this.value = p.value;
-      this.start = p.start;
-      this.end = p.end;
-      if (p.options.locations) {
-        this.loc = new SourceLocation(p, p.startLoc, p.endLoc);
-      }
-      if (p.options.ranges) {
-        this.range = [p.start, p.end];
-      }
-    };
-    pp = Parser.prototype;
-    pp.next = function(ignoreEscapeSequenceInKeyword) {
-      if (!ignoreEscapeSequenceInKeyword && this.type.keyword && this.containsEsc) {
-        this.raiseRecoverable(this.start, "Escape sequence in keyword " + this.type.keyword);
-      }
-      if (this.options.onToken) {
-        this.options.onToken(new Token(this));
-      }
-      this.lastTokEnd = this.end;
-      this.lastTokStart = this.start;
-      this.lastTokEndLoc = this.endLoc;
-      this.lastTokStartLoc = this.startLoc;
-      this.nextToken();
-    };
-    pp.getToken = function() {
-      this.next();
-      return new Token(this);
-    };
-    if (typeof Symbol !== "undefined") {
-      pp[Symbol.iterator] = function() {
-        var this$1$1 = this;
-        return {
-          next: function() {
-            var token = this$1$1.getToken();
-            return {
-              done: token.type === types$1.eof,
-              value: token
-            };
-          }
-        };
-      };
-    }
-    pp.nextToken = function() {
-      var curContext = this.curContext();
-      if (!curContext || !curContext.preserveSpace) {
-        this.skipSpace();
-      }
-      this.start = this.pos;
-      if (this.options.locations) {
-        this.startLoc = this.curPosition();
-      }
-      if (this.pos >= this.input.length) {
-        return this.finishToken(types$1.eof);
-      }
-      if (curContext.override) {
-        return curContext.override(this);
-      } else {
-        this.readToken(this.fullCharCodeAtPos());
-      }
-    };
-    pp.readToken = function(code) {
-      if (isIdentifierStart(code, this.options.ecmaVersion >= 6) || code === 92) {
-        return this.readWord();
-      }
-      return this.getTokenFromCode(code);
-    };
-    pp.fullCharCodeAtPos = function() {
-      var code = this.input.charCodeAt(this.pos);
-      if (code <= 55295 || code >= 56320) {
-        return code;
-      }
-      var next = this.input.charCodeAt(this.pos + 1);
-      return next <= 56319 || next >= 57344 ? code : (code << 10) + next - 56613888;
-    };
-    pp.skipBlockComment = function() {
-      var startLoc = this.options.onComment && this.curPosition();
-      var start = this.pos, end = this.input.indexOf("*/", this.pos += 2);
-      if (end === -1) {
-        this.raise(this.pos - 2, "Unterminated comment");
-      }
-      this.pos = end + 2;
-      if (this.options.locations) {
-        for (var nextBreak = void 0, pos = start; (nextBreak = nextLineBreak(this.input, pos, this.pos)) > -1; ) {
-          ++this.curLine;
-          pos = this.lineStart = nextBreak;
-        }
-      }
-      if (this.options.onComment) {
-        this.options.onComment(
-          true,
-          this.input.slice(start + 2, end),
-          start,
-          this.pos,
-          startLoc,
-          this.curPosition()
-        );
-      }
-    };
-    pp.skipLineComment = function(startSkip) {
-      var start = this.pos;
-      var startLoc = this.options.onComment && this.curPosition();
-      var ch = this.input.charCodeAt(this.pos += startSkip);
-      while (this.pos < this.input.length && !isNewLine(ch)) {
-        ch = this.input.charCodeAt(++this.pos);
-      }
-      if (this.options.onComment) {
-        this.options.onComment(
-          false,
-          this.input.slice(start + startSkip, this.pos),
-          start,
-          this.pos,
-          startLoc,
-          this.curPosition()
-        );
-      }
-    };
-    pp.skipSpace = function() {
-      loop: while (this.pos < this.input.length) {
-        var ch = this.input.charCodeAt(this.pos);
-        switch (ch) {
-          case 32:
-          case 160:
-            ++this.pos;
-            break;
-          case 13:
-            if (this.input.charCodeAt(this.pos + 1) === 10) {
-              ++this.pos;
-            }
-          case 10:
-          case 8232:
-          case 8233:
-            ++this.pos;
-            if (this.options.locations) {
-              ++this.curLine;
-              this.lineStart = this.pos;
-            }
-            break;
-          case 47:
-            switch (this.input.charCodeAt(this.pos + 1)) {
-              case 42:
-                this.skipBlockComment();
-                break;
-              case 47:
-                this.skipLineComment(2);
-                break;
-              default:
-                break loop;
-            }
-            break;
-          default:
-            if (ch > 8 && ch < 14 || ch >= 5760 && nonASCIIwhitespace.test(String.fromCharCode(ch))) {
-              ++this.pos;
-            } else {
-              break loop;
-            }
-        }
-      }
-    };
-    pp.finishToken = function(type2, val) {
-      this.end = this.pos;
-      if (this.options.locations) {
-        this.endLoc = this.curPosition();
-      }
-      var prevType = this.type;
-      this.type = type2;
-      this.value = val;
-      this.updateContext(prevType);
-    };
-    pp.readToken_dot = function() {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (next >= 48 && next <= 57) {
-        return this.readNumber(true);
-      }
-      var next2 = this.input.charCodeAt(this.pos + 2);
-      if (this.options.ecmaVersion >= 6 && next === 46 && next2 === 46) {
-        this.pos += 3;
-        return this.finishToken(types$1.ellipsis);
-      } else {
-        ++this.pos;
-        return this.finishToken(types$1.dot);
-      }
-    };
-    pp.readToken_slash = function() {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (this.exprAllowed) {
-        ++this.pos;
-        return this.readRegexp();
-      }
-      if (next === 61) {
-        return this.finishOp(types$1.assign, 2);
-      }
-      return this.finishOp(types$1.slash, 1);
-    };
-    pp.readToken_mult_modulo_exp = function(code) {
-      var next = this.input.charCodeAt(this.pos + 1);
-      var size = 1;
-      var tokentype = code === 42 ? types$1.star : types$1.modulo;
-      if (this.options.ecmaVersion >= 7 && code === 42 && next === 42) {
-        ++size;
-        tokentype = types$1.starstar;
-        next = this.input.charCodeAt(this.pos + 2);
-      }
-      if (next === 61) {
-        return this.finishOp(types$1.assign, size + 1);
-      }
-      return this.finishOp(tokentype, size);
-    };
-    pp.readToken_pipe_amp = function(code) {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (next === code) {
-        if (this.options.ecmaVersion >= 12) {
-          var next2 = this.input.charCodeAt(this.pos + 2);
-          if (next2 === 61) {
-            return this.finishOp(types$1.assign, 3);
-          }
-        }
-        return this.finishOp(code === 124 ? types$1.logicalOR : types$1.logicalAND, 2);
-      }
-      if (next === 61) {
-        return this.finishOp(types$1.assign, 2);
-      }
-      return this.finishOp(code === 124 ? types$1.bitwiseOR : types$1.bitwiseAND, 1);
-    };
-    pp.readToken_caret = function() {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (next === 61) {
-        return this.finishOp(types$1.assign, 2);
-      }
-      return this.finishOp(types$1.bitwiseXOR, 1);
-    };
-    pp.readToken_plus_min = function(code) {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (next === code) {
-        if (next === 45 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 62 && (this.lastTokEnd === 0 || lineBreak.test(this.input.slice(this.lastTokEnd, this.pos)))) {
-          this.skipLineComment(3);
-          this.skipSpace();
-          return this.nextToken();
-        }
-        return this.finishOp(types$1.incDec, 2);
-      }
-      if (next === 61) {
-        return this.finishOp(types$1.assign, 2);
-      }
-      return this.finishOp(types$1.plusMin, 1);
-    };
-    pp.readToken_lt_gt = function(code) {
-      var next = this.input.charCodeAt(this.pos + 1);
-      var size = 1;
-      if (next === code) {
-        size = code === 62 && this.input.charCodeAt(this.pos + 2) === 62 ? 3 : 2;
-        if (this.input.charCodeAt(this.pos + size) === 61) {
-          return this.finishOp(types$1.assign, size + 1);
-        }
-        return this.finishOp(types$1.bitShift, size);
-      }
-      if (next === 33 && code === 60 && !this.inModule && this.input.charCodeAt(this.pos + 2) === 45 && this.input.charCodeAt(this.pos + 3) === 45) {
-        this.skipLineComment(4);
-        this.skipSpace();
-        return this.nextToken();
-      }
-      if (next === 61) {
-        size = 2;
-      }
-      return this.finishOp(types$1.relational, size);
-    };
-    pp.readToken_eq_excl = function(code) {
-      var next = this.input.charCodeAt(this.pos + 1);
-      if (next === 61) {
-        return this.finishOp(types$1.equality, this.input.charCodeAt(this.pos + 2) === 61 ? 3 : 2);
-      }
-      if (code === 61 && next === 62 && this.options.ecmaVersion >= 6) {
-        this.pos += 2;
-        return this.finishToken(types$1.arrow);
-      }
-      return this.finishOp(code === 61 ? types$1.eq : types$1.prefix, 1);
-    };
-    pp.readToken_question = function() {
-      var ecmaVersion = this.options.ecmaVersion;
-      if (ecmaVersion >= 11) {
-        var next = this.input.charCodeAt(this.pos + 1);
-        if (next === 46) {
-          var next2 = this.input.charCodeAt(this.pos + 2);
-          if (next2 < 48 || next2 > 57) {
-            return this.finishOp(types$1.questionDot, 2);
-          }
-        }
-        if (next === 63) {
-          if (ecmaVersion >= 12) {
-            var next2$1 = this.input.charCodeAt(this.pos + 2);
-            if (next2$1 === 61) {
-              return this.finishOp(types$1.assign, 3);
-            }
-          }
-          return this.finishOp(types$1.coalesce, 2);
-        }
-      }
-      return this.finishOp(types$1.question, 1);
-    };
-    pp.readToken_numberSign = function() {
-      var ecmaVersion = this.options.ecmaVersion;
-      var code = 35;
-      if (ecmaVersion >= 13) {
-        ++this.pos;
-        code = this.fullCharCodeAtPos();
-        if (isIdentifierStart(code, true) || code === 92) {
-          return this.finishToken(types$1.privateId, this.readWord1());
-        }
-      }
-      this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'");
-    };
-    pp.getTokenFromCode = function(code) {
-      switch (code) {
-        // The interpretation of a dot depends on whether it is followed
-        // by a digit or another two dots.
-        case 46:
-          return this.readToken_dot();
-        // Punctuation tokens.
-        case 40:
-          ++this.pos;
-          return this.finishToken(types$1.parenL);
-        case 41:
-          ++this.pos;
-          return this.finishToken(types$1.parenR);
-        case 59:
-          ++this.pos;
-          return this.finishToken(types$1.semi);
-        case 44:
-          ++this.pos;
-          return this.finishToken(types$1.comma);
-        case 91:
-          ++this.pos;
-          return this.finishToken(types$1.bracketL);
-        case 93:
-          ++this.pos;
-          return this.finishToken(types$1.bracketR);
-        case 123:
-          ++this.pos;
-          return this.finishToken(types$1.braceL);
-        case 125:
-          ++this.pos;
-          return this.finishToken(types$1.braceR);
-        case 58:
-          ++this.pos;
-          return this.finishToken(types$1.colon);
-        case 96:
-          if (this.options.ecmaVersion < 6) {
-            break;
-          }
-          ++this.pos;
-          return this.finishToken(types$1.backQuote);
-        case 48:
-          var next = this.input.charCodeAt(this.pos + 1);
-          if (next === 120 || next === 88) {
-            return this.readRadixNumber(16);
-          }
-          if (this.options.ecmaVersion >= 6) {
-            if (next === 111 || next === 79) {
-              return this.readRadixNumber(8);
-            }
-            if (next === 98 || next === 66) {
-              return this.readRadixNumber(2);
-            }
-          }
-        // Anything else beginning with a digit is an integer, octal
-        // number, or float.
-        case 49:
-        case 50:
-        case 51:
-        case 52:
-        case 53:
-        case 54:
-        case 55:
-        case 56:
-        case 57:
-          return this.readNumber(false);
-        // Quotes produce strings.
-        case 34:
-        case 39:
-          return this.readString(code);
-        // Operators are parsed inline in tiny state machines. '=' (61) is
-        // often referred to. `finishOp` simply skips the amount of
-        // characters it is given as second argument, and returns a token
-        // of the type given by its first argument.
-        case 47:
-          return this.readToken_slash();
-        case 37:
-        case 42:
-          return this.readToken_mult_modulo_exp(code);
-        case 124:
-        case 38:
-          return this.readToken_pipe_amp(code);
-        case 94:
-          return this.readToken_caret();
-        case 43:
-        case 45:
-          return this.readToken_plus_min(code);
-        case 60:
-        case 62:
-          return this.readToken_lt_gt(code);
-        case 61:
-        case 33:
-          return this.readToken_eq_excl(code);
-        case 63:
-          return this.readToken_question();
-        case 126:
-          return this.finishOp(types$1.prefix, 1);
-        case 35:
-          return this.readToken_numberSign();
-      }
-      this.raise(this.pos, "Unexpected character '" + codePointToString(code) + "'");
-    };
-    pp.finishOp = function(type2, size) {
-      var str2 = this.input.slice(this.pos, this.pos + size);
-      this.pos += size;
-      return this.finishToken(type2, str2);
-    };
-    pp.readRegexp = function() {
-      var escaped, inClass, start = this.pos;
-      for (; ; ) {
-        if (this.pos >= this.input.length) {
-          this.raise(start, "Unterminated regular expression");
-        }
-        var ch = this.input.charAt(this.pos);
-        if (lineBreak.test(ch)) {
-          this.raise(start, "Unterminated regular expression");
-        }
-        if (!escaped) {
-          if (ch === "[") {
-            inClass = true;
-          } else if (ch === "]" && inClass) {
-            inClass = false;
-          } else if (ch === "/" && !inClass) {
-            break;
-          }
-          escaped = ch === "\\";
-        } else {
-          escaped = false;
-        }
-        ++this.pos;
-      }
-      var pattern = this.input.slice(start, this.pos);
-      ++this.pos;
-      var flagsStart = this.pos;
-      var flags = this.readWord1();
-      if (this.containsEsc) {
-        this.unexpected(flagsStart);
-      }
-      var state = this.regexpState || (this.regexpState = new RegExpValidationState(this));
-      state.reset(start, pattern, flags);
-      this.validateRegExpFlags(state);
-      this.validateRegExpPattern(state);
-      var value = null;
-      try {
-        value = new RegExp(pattern, flags);
-      } catch (e) {
-      }
-      return this.finishToken(types$1.regexp, { pattern, flags, value });
-    };
-    pp.readInt = function(radix, len, maybeLegacyOctalNumericLiteral) {
-      var allowSeparators = this.options.ecmaVersion >= 12 && len === void 0;
-      var isLegacyOctalNumericLiteral = maybeLegacyOctalNumericLiteral && this.input.charCodeAt(this.pos) === 48;
-      var start = this.pos, total = 0, lastCode = 0;
-      for (var i = 0, e = len == null ? Infinity : len; i < e; ++i, ++this.pos) {
-        var code = this.input.charCodeAt(this.pos), val = void 0;
-        if (allowSeparators && code === 95) {
-          if (isLegacyOctalNumericLiteral) {
-            this.raiseRecoverable(this.pos, "Numeric separator is not allowed in legacy octal numeric literals");
-          }
-          if (lastCode === 95) {
-            this.raiseRecoverable(this.pos, "Numeric separator must be exactly one underscore");
-          }
-          if (i === 0) {
-            this.raiseRecoverable(this.pos, "Numeric separator is not allowed at the first of digits");
-          }
-          lastCode = code;
-          continue;
-        }
-        if (code >= 97) {
-          val = code - 97 + 10;
-        } else if (code >= 65) {
-          val = code - 65 + 10;
-        } else if (code >= 48 && code <= 57) {
-          val = code - 48;
-        } else {
-          val = Infinity;
-        }
-        if (val >= radix) {
-          break;
-        }
-        lastCode = code;
-        total = total * radix + val;
-      }
-      if (allowSeparators && lastCode === 95) {
-        this.raiseRecoverable(this.pos - 1, "Numeric separator is not allowed at the last of digits");
-      }
-      if (this.pos === start || len != null && this.pos - start !== len) {
-        return null;
-      }
-      return total;
-    };
-    pp.readRadixNumber = function(radix) {
-      var start = this.pos;
-      this.pos += 2;
-      var val = this.readInt(radix);
-      if (val == null) {
-        this.raise(this.start + 2, "Expected number in radix " + radix);
-      }
-      if (this.options.ecmaVersion >= 11 && this.input.charCodeAt(this.pos) === 110) {
-        val = stringToBigInt(this.input.slice(start, this.pos));
-        ++this.pos;
-      } else if (isIdentifierStart(this.fullCharCodeAtPos())) {
-        this.raise(this.pos, "Identifier directly after number");
-      }
-      return this.finishToken(types$1.num, val);
-    };
-    pp.readNumber = function(startsWithDot) {
-      var start = this.pos;
-      if (!startsWithDot && this.readInt(10, void 0, true) === null) {
-        this.raise(start, "Invalid number");
-      }
-      var octal = this.pos - start >= 2 && this.input.charCodeAt(start) === 48;
-      if (octal && this.strict) {
-        this.raise(start, "Invalid number");
-      }
-      var next = this.input.charCodeAt(this.pos);
-      if (!octal && !startsWithDot && this.options.ecmaVersion >= 11 && next === 110) {
-        var val$1 = stringToBigInt(this.input.slice(start, this.pos));
-        ++this.pos;
-        if (isIdentifierStart(this.fullCharCodeAtPos())) {
-          this.raise(this.pos, "Identifier directly after number");
-        }
-        return this.finishToken(types$1.num, val$1);
-      }
-      if (octal && /[89]/.test(this.input.slice(start, this.pos))) {
-        octal = false;
-      }
-      if (next === 46 && !octal) {
-        ++this.pos;
-        this.readInt(10);
-        next = this.input.charCodeAt(this.pos);
-      }
-      if ((next === 69 || next === 101) && !octal) {
-        next = this.input.charCodeAt(++this.pos);
-        if (next === 43 || next === 45) {
-          ++this.pos;
-        }
-        if (this.readInt(10) === null) {
-          this.raise(start, "Invalid number");
-        }
-      }
-      if (isIdentifierStart(this.fullCharCodeAtPos())) {
-        this.raise(this.pos, "Identifier directly after number");
-      }
-      var val = stringToNumber(this.input.slice(start, this.pos), octal);
-      return this.finishToken(types$1.num, val);
-    };
-    pp.readCodePoint = function() {
-      var ch = this.input.charCodeAt(this.pos), code;
-      if (ch === 123) {
-        if (this.options.ecmaVersion < 6) {
-          this.unexpected();
-        }
-        var codePos = ++this.pos;
-        code = this.readHexChar(this.input.indexOf("}", this.pos) - this.pos);
-        ++this.pos;
-        if (code > 1114111) {
-          this.invalidStringToken(codePos, "Code point out of bounds");
-        }
-      } else {
-        code = this.readHexChar(4);
-      }
-      return code;
-    };
-    pp.readString = function(quote) {
-      var out = "", chunkStart = ++this.pos;
-      for (; ; ) {
-        if (this.pos >= this.input.length) {
-          this.raise(this.start, "Unterminated string constant");
-        }
-        var ch = this.input.charCodeAt(this.pos);
-        if (ch === quote) {
-          break;
-        }
-        if (ch === 92) {
-          out += this.input.slice(chunkStart, this.pos);
-          out += this.readEscapedChar(false);
-          chunkStart = this.pos;
-        } else if (ch === 8232 || ch === 8233) {
-          if (this.options.ecmaVersion < 10) {
-            this.raise(this.start, "Unterminated string constant");
-          }
-          ++this.pos;
-          if (this.options.locations) {
-            this.curLine++;
-            this.lineStart = this.pos;
-          }
-        } else {
-          if (isNewLine(ch)) {
-            this.raise(this.start, "Unterminated string constant");
-          }
-          ++this.pos;
-        }
-      }
-      out += this.input.slice(chunkStart, this.pos++);
-      return this.finishToken(types$1.string, out);
-    };
-    INVALID_TEMPLATE_ESCAPE_ERROR = {};
-    pp.tryReadTemplateToken = function() {
-      this.inTemplateElement = true;
-      try {
-        this.readTmplToken();
-      } catch (err) {
-        if (err === INVALID_TEMPLATE_ESCAPE_ERROR) {
-          this.readInvalidTemplateToken();
-        } else {
-          throw err;
-        }
-      }
-      this.inTemplateElement = false;
-    };
-    pp.invalidStringToken = function(position, message) {
-      if (this.inTemplateElement && this.options.ecmaVersion >= 9) {
-        throw INVALID_TEMPLATE_ESCAPE_ERROR;
-      } else {
-        this.raise(position, message);
-      }
-    };
-    pp.readTmplToken = function() {
-      var out = "", chunkStart = this.pos;
-      for (; ; ) {
-        if (this.pos >= this.input.length) {
-          this.raise(this.start, "Unterminated template");
-        }
-        var ch = this.input.charCodeAt(this.pos);
-        if (ch === 96 || ch === 36 && this.input.charCodeAt(this.pos + 1) === 123) {
-          if (this.pos === this.start && (this.type === types$1.template || this.type === types$1.invalidTemplate)) {
-            if (ch === 36) {
-              this.pos += 2;
-              return this.finishToken(types$1.dollarBraceL);
-            } else {
-              ++this.pos;
-              return this.finishToken(types$1.backQuote);
-            }
-          }
-          out += this.input.slice(chunkStart, this.pos);
-          return this.finishToken(types$1.template, out);
-        }
-        if (ch === 92) {
-          out += this.input.slice(chunkStart, this.pos);
-          out += this.readEscapedChar(true);
-          chunkStart = this.pos;
-        } else if (isNewLine(ch)) {
-          out += this.input.slice(chunkStart, this.pos);
-          ++this.pos;
-          switch (ch) {
-            case 13:
-              if (this.input.charCodeAt(this.pos) === 10) {
-                ++this.pos;
-              }
-            case 10:
-              out += "\n";
-              break;
-            default:
-              out += String.fromCharCode(ch);
-              break;
-          }
-          if (this.options.locations) {
-            ++this.curLine;
-            this.lineStart = this.pos;
-          }
-          chunkStart = this.pos;
-        } else {
-          ++this.pos;
-        }
-      }
-    };
-    pp.readInvalidTemplateToken = function() {
-      for (; this.pos < this.input.length; this.pos++) {
-        switch (this.input[this.pos]) {
-          case "\\":
-            ++this.pos;
-            break;
-          case "$":
-            if (this.input[this.pos + 1] !== "{") {
-              break;
-            }
-          // fall through
-          case "`":
-            return this.finishToken(types$1.invalidTemplate, this.input.slice(this.start, this.pos));
-          case "\r":
-            if (this.input[this.pos + 1] === "\n") {
-              ++this.pos;
-            }
-          // fall through
-          case "\n":
-          case "\u2028":
-          case "\u2029":
-            ++this.curLine;
-            this.lineStart = this.pos + 1;
-            break;
-        }
-      }
-      this.raise(this.start, "Unterminated template");
-    };
-    pp.readEscapedChar = function(inTemplate) {
-      var ch = this.input.charCodeAt(++this.pos);
-      ++this.pos;
-      switch (ch) {
-        case 110:
-          return "\n";
-        // 'n' -> '\n'
-        case 114:
-          return "\r";
-        // 'r' -> '\r'
-        case 120:
-          return String.fromCharCode(this.readHexChar(2));
-        // 'x'
-        case 117:
-          return codePointToString(this.readCodePoint());
-        // 'u'
-        case 116:
-          return "	";
-        // 't' -> '\t'
-        case 98:
-          return "\b";
-        // 'b' -> '\b'
-        case 118:
-          return "\v";
-        // 'v' -> '\u000b'
-        case 102:
-          return "\f";
-        // 'f' -> '\f'
-        case 13:
-          if (this.input.charCodeAt(this.pos) === 10) {
-            ++this.pos;
-          }
-        // '\r\n'
-        case 10:
-          if (this.options.locations) {
-            this.lineStart = this.pos;
-            ++this.curLine;
-          }
-          return "";
-        case 56:
-        case 57:
-          if (this.strict) {
-            this.invalidStringToken(
-              this.pos - 1,
-              "Invalid escape sequence"
-            );
-          }
-          if (inTemplate) {
-            var codePos = this.pos - 1;
-            this.invalidStringToken(
-              codePos,
-              "Invalid escape sequence in template string"
-            );
-          }
-        default:
-          if (ch >= 48 && ch <= 55) {
-            var octalStr = this.input.substr(this.pos - 1, 3).match(/^[0-7]+/)[0];
-            var octal = parseInt(octalStr, 8);
-            if (octal > 255) {
-              octalStr = octalStr.slice(0, -1);
-              octal = parseInt(octalStr, 8);
-            }
-            this.pos += octalStr.length - 1;
-            ch = this.input.charCodeAt(this.pos);
-            if ((octalStr !== "0" || ch === 56 || ch === 57) && (this.strict || inTemplate)) {
-              this.invalidStringToken(
-                this.pos - 1 - octalStr.length,
-                inTemplate ? "Octal literal in template string" : "Octal literal in strict mode"
-              );
-            }
-            return String.fromCharCode(octal);
-          }
-          if (isNewLine(ch)) {
-            if (this.options.locations) {
-              this.lineStart = this.pos;
-              ++this.curLine;
-            }
-            return "";
-          }
-          return String.fromCharCode(ch);
-      }
-    };
-    pp.readHexChar = function(len) {
-      var codePos = this.pos;
-      var n = this.readInt(16, len);
-      if (n === null) {
-        this.invalidStringToken(codePos, "Bad character escape sequence");
-      }
-      return n;
-    };
-    pp.readWord1 = function() {
-      this.containsEsc = false;
-      var word = "", first = true, chunkStart = this.pos;
-      var astral = this.options.ecmaVersion >= 6;
-      while (this.pos < this.input.length) {
-        var ch = this.fullCharCodeAtPos();
-        if (isIdentifierChar(ch, astral)) {
-          this.pos += ch <= 65535 ? 1 : 2;
-        } else if (ch === 92) {
-          this.containsEsc = true;
-          word += this.input.slice(chunkStart, this.pos);
-          var escStart = this.pos;
-          if (this.input.charCodeAt(++this.pos) !== 117) {
-            this.invalidStringToken(this.pos, "Expecting Unicode escape sequence \\uXXXX");
-          }
-          ++this.pos;
-          var esc = this.readCodePoint();
-          if (!(first ? isIdentifierStart : isIdentifierChar)(esc, astral)) {
-            this.invalidStringToken(escStart, "Invalid Unicode escape");
-          }
-          word += codePointToString(esc);
-          chunkStart = this.pos;
-        } else {
-          break;
-        }
-        first = false;
-      }
-      return word + this.input.slice(chunkStart, this.pos);
-    };
-    pp.readWord = function() {
-      var word = this.readWord1();
-      var type2 = types$1.name;
-      if (this.keywords.test(word)) {
-        type2 = keywords[word];
-      }
-      return this.finishToken(type2, word);
-    };
-    version = "8.15.0";
-    Parser.acorn = {
-      Parser,
-      version,
-      defaultOptions,
-      Position,
-      SourceLocation,
-      getLineInfo,
-      Node,
-      TokenType,
-      tokTypes: types$1,
-      keywordTypes: keywords,
-      TokContext,
-      tokContexts: types2,
-      isIdentifierChar,
-      isIdentifierStart,
-      Token,
-      isNewLine,
-      lineBreak,
-      lineBreakG,
-      nonASCIIwhitespace
-    };
-  }
-});
-
-// linter/dist/src/expressionParser.js
-function extractExpressions(value) {
-  const tokens = [];
-  const expressionRanges = [];
-  const expressionRegex = /\{%([^%]*(?:%(?!\})[^%]*)*)%\}/g;
-  let match;
-  while ((match = expressionRegex.exec(value)) !== null) {
-    const start = match.index;
-    const end = match.index + match[0].length;
-    expressionRanges.push({ start, end });
-    tokens.push({
-      type: "expression",
-      content: match[0],
-      innerContent: match[1],
-      start,
-      end
-    });
-  }
-  const variableRegex = /\{\{([^}]*)\}\}/g;
-  while ((match = variableRegex.exec(value)) !== null) {
-    const start = match.index;
-    const end = match.index + match[0].length;
-    const isInsideExpression = expressionRanges.some((range) => start >= range.start && end <= range.end);
-    if (!isInsideExpression) {
-      tokens.push({
-        type: "variable",
-        content: match[0],
-        innerContent: match[1],
-        start,
-        end
-      });
-    }
-  }
-  tokens.sort((a, b) => a.start - b.start);
-  return tokens;
-}
-function validateDelimiters(value) {
-  const openVars = (value.match(/\{\{/g) || []).length;
-  const closeVars = (value.match(/\}\}/g) || []).length;
-  const openExprs = (value.match(/\{%/g) || []).length;
-  const closeExprs = (value.match(/%\}/g) || []).length;
-  return {
-    valid: openVars === closeVars && openExprs === closeExprs,
-    unclosedVariables: openVars - closeVars,
-    unclosedExpressions: openExprs - closeExprs
-  };
-}
-function extractFunctionCalls(exprContent) {
-  const calls = [];
-  const functionRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\s*\(/g;
-  let match;
-  while ((match = functionRegex.exec(exprContent)) !== null) {
-    calls.push({
-      name: match[1],
-      start: match.index,
-      end: match.index + match[1].length
-    });
-  }
-  return calls;
-}
-function extractIdentifiers(exprContent) {
-  const identifiers = [];
-  const withoutVars = exprContent.replace(/\{\{[^}]*\}\}/g, (match2) => " ".repeat(match2.length));
-  const withoutStrings = withoutVars.replace(/"[^"]*"/g, (match2) => " ".repeat(match2.length)).replace(/'[^']*'/g, (match2) => " ".repeat(match2.length));
-  const identifierRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
-  let match;
-  while ((match = identifierRegex.exec(withoutStrings)) !== null) {
-    const afterMatch = withoutStrings.slice(match.index + match[0].length);
-    if (/^\s*\(/.test(afterMatch)) {
-      continue;
-    }
-    if (match.index > 1 && withoutStrings[match.index - 1] === ".") {
-      let i = match.index - 2;
-      while (i >= 0 && /\s/.test(withoutStrings[i])) {
-        i--;
-      }
-      if (i >= 0 && withoutStrings[i] === ")") {
-        continue;
-      }
-    }
-    identifiers.push({
-      name: match[1],
-      start: match.index,
-      end: match.index + match[1].length
-    });
-  }
-  return identifiers;
-}
-function toJavaScript(exprContent) {
-  let js = exprContent;
-  js = js.replace(/\{\{[^}]+\}\}/g, "__var__");
-  js = js.replace(/\band\b/g, "&&");
-  js = js.replace(/\bor\b/g, "||");
-  js = js.replace(/\bnot\b/g, "!");
-  return js;
-}
-function traverseStringValues(automation, visitor) {
-  function traverse(obj, path) {
-    if (obj === null || obj === void 0) {
-      return;
-    }
-    if (typeof obj === "string") {
-      visitor(obj, path);
-      return;
-    }
-    if (Array.isArray(obj)) {
-      obj.forEach((item, index) => {
-        traverse(item, `${path}[${index}]`);
-      });
-      return;
-    }
-    if (typeof obj === "object") {
-      Object.entries(obj).forEach(([key, value]) => {
-        traverse(value, `${path}/${key}`);
-      });
-    }
-  }
-  traverse(automation, "");
-}
-function hasExpressions(value) {
-  return /\{\{|\{%/.test(value);
-}
-var init_expressionParser = __esm({
-  "linter/dist/src/expressionParser.js"() {
-    "use strict";
-  }
-});
-
 // linter/dist/src/knownFunctions.js
 function isKnownFunction(name) {
   return KNOWN_FUNCTIONS.has(name);
 }
-function isJsKeyword(name) {
-  return JS_KEYWORDS.has(name);
+function isDsulKeyword(name) {
+  return DSUL_KEYWORDS.has(name.toLowerCase());
 }
-var KNOWN_FUNCTIONS, JS_KEYWORDS;
+var KNOWN_FUNCTIONS, DSUL_KEYWORDS;
 var init_knownFunctions = __esm({
   "linter/dist/src/knownFunctions.js"() {
     "use strict";
@@ -50613,28 +44871,1331 @@ var init_knownFunctions = __esm({
       "Object",
       "JSON"
     ]);
-    JS_KEYWORDS = /* @__PURE__ */ new Set([
-      // Literals
+    DSUL_KEYWORDS = /* @__PURE__ */ new Set([
+      "and",
+      "or",
+      "not",
+      "in",
+      "matches",
+      "equals",
+      "exists",
       "true",
       "false",
       "null",
-      "undefined",
-      "NaN",
-      "Infinity",
-      // Reserved words that might appear in expressions
-      "this",
-      "new",
-      "typeof",
-      "instanceof",
-      "in",
-      "of",
-      "void",
-      "delete",
-      // Control flow (shouldn't appear but listed for safety)
-      "if",
-      "else",
-      "return"
+      "undefined"
     ]);
+  }
+});
+
+// linter/dist/src/expressionParser.js
+function extractExpressions(value) {
+  const tokens = [];
+  const push = (type2, start, end) => tokens.push({
+    type: type2,
+    content: value.slice(start, end),
+    innerContent: value.slice(start + 2, end - 2),
+    start,
+    end
+  });
+  let expressionStart = -1;
+  let expressionDepth = 0;
+  let variableStart = -1;
+  let variableDepth = 0;
+  const delimiterRegex = /\{%|%\}|\{\{|\}\}/g;
+  let match;
+  while ((match = delimiterRegex.exec(value)) !== null) {
+    const delimiter = match[0];
+    const end = match.index + delimiter.length;
+    if (delimiter === "{{" || delimiter === "}}") {
+      if (expressionDepth > 0)
+        continue;
+      if (delimiter === "{{") {
+        if (variableDepth++ === 0)
+          variableStart = match.index;
+      } else if (variableDepth > 0 && --variableDepth === 0) {
+        push("variable", variableStart, end);
+      }
+      continue;
+    }
+    if (variableDepth > 0)
+      continue;
+    if (delimiter === "{%") {
+      if (expressionDepth++ === 0)
+        expressionStart = match.index;
+    } else if (expressionDepth > 0 && --expressionDepth === 0) {
+      push("expression", expressionStart, end);
+    }
+  }
+  return tokens;
+}
+function validateDelimiters(value) {
+  const openVars = (value.match(/\{\{/g) || []).length;
+  const closeVars = (value.match(/\}\}/g) || []).length;
+  const openExprs = (value.match(/\{%/g) || []).length;
+  const closeExprs = (value.match(/%\}/g) || []).length;
+  return {
+    valid: openVars === closeVars && openExprs === closeExprs,
+    unclosedVariables: openVars - closeVars,
+    unclosedExpressions: openExprs - closeExprs
+  };
+}
+function blankLiterals(exprContent) {
+  const blank = (match) => " ".repeat(match.length);
+  let blanked = exprContent;
+  let previous;
+  do {
+    previous = blanked;
+    blanked = blanked.replace(/\{\{[^{}]*\}\}/g, blank);
+  } while (blanked !== previous);
+  return blanked.replace(/(?<=^\s*|\()\/(?:\\\/|[^/\n])+\/[dgimsuy]*/g, blank).replace(/"[^"]*"/g, blank).replace(/'[^']*'/g, blank);
+}
+function extractFunctionCalls(exprContent) {
+  const calls = [];
+  const functionRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\(/g;
+  const blanked = blankLiterals(exprContent);
+  let match;
+  while ((match = functionRegex.exec(blanked)) !== null) {
+    if (isDsulKeyword(match[1]))
+      continue;
+    calls.push({
+      name: match[1],
+      start: match.index,
+      end: match.index + match[1].length
+    });
+  }
+  return calls;
+}
+function extractIdentifiers(exprContent) {
+  const identifiers = [];
+  const withoutLiterals = blankLiterals(exprContent);
+  const identifierRegex = /\b([a-zA-Z_][a-zA-Z0-9_]*)\b/g;
+  let match;
+  while ((match = identifierRegex.exec(withoutLiterals)) !== null) {
+    const afterMatch = withoutLiterals.slice(match.index + match[0].length);
+    if (/^\(/.test(afterMatch)) {
+      continue;
+    }
+    if (match.index > 1 && withoutLiterals[match.index - 1] === ".") {
+      let i = match.index - 2;
+      while (i >= 0 && /\s/.test(withoutLiterals[i])) {
+        i--;
+      }
+      if (i >= 0 && withoutLiterals[i] === ")") {
+        continue;
+      }
+    }
+    identifiers.push({
+      name: match[1],
+      start: match.index,
+      end: match.index + match[1].length
+    });
+  }
+  return identifiers;
+}
+function traverseStringValues(automation, visitor) {
+  function traverse(obj, path) {
+    if (obj === null || obj === void 0) {
+      return;
+    }
+    if (typeof obj === "string") {
+      visitor(obj, path);
+      return;
+    }
+    if (Array.isArray(obj)) {
+      obj.forEach((item, index) => {
+        traverse(item, `${path}[${index}]`);
+      });
+      return;
+    }
+    if (typeof obj === "object") {
+      Object.entries(obj).forEach(([key, value]) => {
+        traverse(value, `${path}/${key}`);
+      });
+    }
+  }
+  traverse(automation, "");
+}
+function hasExpressions(value) {
+  return /\{\{|\{%/.test(value);
+}
+var init_expressionParser = __esm({
+  "linter/dist/src/expressionParser.js"() {
+    "use strict";
+    init_knownFunctions();
+  }
+});
+
+// linter/node_modules/nearley/lib/nearley.js
+var require_nearley = __commonJS({
+  "linter/node_modules/nearley/lib/nearley.js"(exports, module) {
+    (function(root, factory2) {
+      if (typeof module === "object" && module.exports) {
+        module.exports = factory2();
+      } else {
+        root.nearley = factory2();
+      }
+    })(exports, function() {
+      function Rule(name, symbols, postprocess) {
+        this.id = ++Rule.highestId;
+        this.name = name;
+        this.symbols = symbols;
+        this.postprocess = postprocess;
+        return this;
+      }
+      Rule.highestId = 0;
+      Rule.prototype.toString = function(withCursorAt) {
+        var symbolSequence = typeof withCursorAt === "undefined" ? this.symbols.map(getSymbolShortDisplay).join(" ") : this.symbols.slice(0, withCursorAt).map(getSymbolShortDisplay).join(" ") + " \u25CF " + this.symbols.slice(withCursorAt).map(getSymbolShortDisplay).join(" ");
+        return this.name + " \u2192 " + symbolSequence;
+      };
+      function State2(rule, dot2, reference, wantedBy) {
+        this.rule = rule;
+        this.dot = dot2;
+        this.reference = reference;
+        this.data = [];
+        this.wantedBy = wantedBy;
+        this.isComplete = this.dot === rule.symbols.length;
+      }
+      State2.prototype.toString = function() {
+        return "{" + this.rule.toString(this.dot) + "}, from: " + (this.reference || 0);
+      };
+      State2.prototype.nextState = function(child) {
+        var state = new State2(this.rule, this.dot + 1, this.reference, this.wantedBy);
+        state.left = this;
+        state.right = child;
+        if (state.isComplete) {
+          state.data = state.build();
+          state.right = void 0;
+        }
+        return state;
+      };
+      State2.prototype.build = function() {
+        var children = [];
+        var node = this;
+        do {
+          children.push(node.right.data);
+          node = node.left;
+        } while (node.left);
+        children.reverse();
+        return children;
+      };
+      State2.prototype.finish = function() {
+        if (this.rule.postprocess) {
+          this.data = this.rule.postprocess(this.data, this.reference, Parser.fail);
+        }
+      };
+      function Column(grammar2, index) {
+        this.grammar = grammar2;
+        this.index = index;
+        this.states = [];
+        this.wants = {};
+        this.scannable = [];
+        this.completed = {};
+      }
+      Column.prototype.process = function(nextColumn) {
+        var states = this.states;
+        var wants = this.wants;
+        var completed = this.completed;
+        for (var w = 0; w < states.length; w++) {
+          var state = states[w];
+          if (state.isComplete) {
+            state.finish();
+            if (state.data !== Parser.fail) {
+              var wantedBy = state.wantedBy;
+              for (var i = wantedBy.length; i--; ) {
+                var left = wantedBy[i];
+                this.complete(left, state);
+              }
+              if (state.reference === this.index) {
+                var exp = state.rule.name;
+                (this.completed[exp] = this.completed[exp] || []).push(state);
+              }
+            }
+          } else {
+            var exp = state.rule.symbols[state.dot];
+            if (typeof exp !== "string") {
+              this.scannable.push(state);
+              continue;
+            }
+            if (wants[exp]) {
+              wants[exp].push(state);
+              if (completed.hasOwnProperty(exp)) {
+                var nulls = completed[exp];
+                for (var i = 0; i < nulls.length; i++) {
+                  var right = nulls[i];
+                  this.complete(state, right);
+                }
+              }
+            } else {
+              wants[exp] = [state];
+              this.predict(exp);
+            }
+          }
+        }
+      };
+      Column.prototype.predict = function(exp) {
+        var rules = this.grammar.byName[exp] || [];
+        for (var i = 0; i < rules.length; i++) {
+          var r = rules[i];
+          var wantedBy = this.wants[exp];
+          var s = new State2(r, 0, this.index, wantedBy);
+          this.states.push(s);
+        }
+      };
+      Column.prototype.complete = function(left, right) {
+        var copy = left.nextState(right);
+        this.states.push(copy);
+      };
+      function Grammar(rules, start) {
+        this.rules = rules;
+        this.start = start || this.rules[0].name;
+        var byName = this.byName = {};
+        this.rules.forEach(function(rule) {
+          if (!byName.hasOwnProperty(rule.name)) {
+            byName[rule.name] = [];
+          }
+          byName[rule.name].push(rule);
+        });
+      }
+      Grammar.fromCompiled = function(rules, start) {
+        var lexer = rules.Lexer;
+        if (rules.ParserStart) {
+          start = rules.ParserStart;
+          rules = rules.ParserRules;
+        }
+        var rules = rules.map(function(r) {
+          return new Rule(r.name, r.symbols, r.postprocess);
+        });
+        var g = new Grammar(rules, start);
+        g.lexer = lexer;
+        return g;
+      };
+      function StreamLexer() {
+        this.reset("");
+      }
+      StreamLexer.prototype.reset = function(data, state) {
+        this.buffer = data;
+        this.index = 0;
+        this.line = state ? state.line : 1;
+        this.lastLineBreak = state ? -state.col : 0;
+      };
+      StreamLexer.prototype.next = function() {
+        if (this.index < this.buffer.length) {
+          var ch = this.buffer[this.index++];
+          if (ch === "\n") {
+            this.line += 1;
+            this.lastLineBreak = this.index;
+          }
+          return { value: ch };
+        }
+      };
+      StreamLexer.prototype.save = function() {
+        return {
+          line: this.line,
+          col: this.index - this.lastLineBreak
+        };
+      };
+      StreamLexer.prototype.formatError = function(token, message) {
+        var buffer = this.buffer;
+        if (typeof buffer === "string") {
+          var lines = buffer.split("\n").slice(
+            Math.max(0, this.line - 5),
+            this.line
+          );
+          var nextLineBreak = buffer.indexOf("\n", this.index);
+          if (nextLineBreak === -1) nextLineBreak = buffer.length;
+          var col = this.index - this.lastLineBreak;
+          var lastLineDigits = String(this.line).length;
+          message += " at line " + this.line + " col " + col + ":\n\n";
+          message += lines.map(function(line, i) {
+            return pad(this.line - lines.length + i + 1, lastLineDigits) + " " + line;
+          }, this).join("\n");
+          message += "\n" + pad("", lastLineDigits + col) + "^\n";
+          return message;
+        } else {
+          return message + " at index " + (this.index - 1);
+        }
+        function pad(n, length) {
+          var s = String(n);
+          return Array(length - s.length + 1).join(" ") + s;
+        }
+      };
+      function Parser(rules, start, options) {
+        if (rules instanceof Grammar) {
+          var grammar2 = rules;
+          var options = start;
+        } else {
+          var grammar2 = Grammar.fromCompiled(rules, start);
+        }
+        this.grammar = grammar2;
+        this.options = {
+          keepHistory: false,
+          lexer: grammar2.lexer || new StreamLexer()
+        };
+        for (var key in options || {}) {
+          this.options[key] = options[key];
+        }
+        this.lexer = this.options.lexer;
+        this.lexerState = void 0;
+        var column = new Column(grammar2, 0);
+        var table = this.table = [column];
+        column.wants[grammar2.start] = [];
+        column.predict(grammar2.start);
+        column.process();
+        this.current = 0;
+      }
+      Parser.fail = {};
+      Parser.prototype.feed = function(chunk) {
+        var lexer = this.lexer;
+        lexer.reset(chunk, this.lexerState);
+        var token;
+        while (true) {
+          try {
+            token = lexer.next();
+            if (!token) {
+              break;
+            }
+          } catch (e) {
+            var nextColumn = new Column(this.grammar, this.current + 1);
+            this.table.push(nextColumn);
+            var err = new Error(this.reportLexerError(e));
+            err.offset = this.current;
+            err.token = e.token;
+            throw err;
+          }
+          var column = this.table[this.current];
+          if (!this.options.keepHistory) {
+            delete this.table[this.current - 1];
+          }
+          var n = this.current + 1;
+          var nextColumn = new Column(this.grammar, n);
+          this.table.push(nextColumn);
+          var literal = token.text !== void 0 ? token.text : token.value;
+          var value = lexer.constructor === StreamLexer ? token.value : token;
+          var scannable = column.scannable;
+          for (var w = scannable.length; w--; ) {
+            var state = scannable[w];
+            var expect = state.rule.symbols[state.dot];
+            if (expect.test ? expect.test(value) : expect.type ? expect.type === token.type : expect.literal === literal) {
+              var next = state.nextState({ data: value, token, isToken: true, reference: n - 1 });
+              nextColumn.states.push(next);
+            }
+          }
+          nextColumn.process();
+          if (nextColumn.states.length === 0) {
+            var err = new Error(this.reportError(token));
+            err.offset = this.current;
+            err.token = token;
+            throw err;
+          }
+          if (this.options.keepHistory) {
+            column.lexerState = lexer.save();
+          }
+          this.current++;
+        }
+        if (column) {
+          this.lexerState = lexer.save();
+        }
+        this.results = this.finish();
+        return this;
+      };
+      Parser.prototype.reportLexerError = function(lexerError) {
+        var tokenDisplay, lexerMessage;
+        var token = lexerError.token;
+        if (token) {
+          tokenDisplay = "input " + JSON.stringify(token.text[0]) + " (lexer error)";
+          lexerMessage = this.lexer.formatError(token, "Syntax error");
+        } else {
+          tokenDisplay = "input (lexer error)";
+          lexerMessage = lexerError.message;
+        }
+        return this.reportErrorCommon(lexerMessage, tokenDisplay);
+      };
+      Parser.prototype.reportError = function(token) {
+        var tokenDisplay = (token.type ? token.type + " token: " : "") + JSON.stringify(token.value !== void 0 ? token.value : token);
+        var lexerMessage = this.lexer.formatError(token, "Syntax error");
+        return this.reportErrorCommon(lexerMessage, tokenDisplay);
+      };
+      Parser.prototype.reportErrorCommon = function(lexerMessage, tokenDisplay) {
+        var lines = [];
+        lines.push(lexerMessage);
+        var lastColumnIndex = this.table.length - 2;
+        var lastColumn = this.table[lastColumnIndex];
+        var expectantStates = lastColumn.states.filter(function(state) {
+          var nextSymbol = state.rule.symbols[state.dot];
+          return nextSymbol && typeof nextSymbol !== "string";
+        });
+        if (expectantStates.length === 0) {
+          lines.push("Unexpected " + tokenDisplay + ". I did not expect any more input. Here is the state of my parse table:\n");
+          this.displayStateStack(lastColumn.states, lines);
+        } else {
+          lines.push("Unexpected " + tokenDisplay + ". Instead, I was expecting to see one of the following:\n");
+          var stateStacks = expectantStates.map(function(state) {
+            return this.buildFirstStateStack(state, []) || [state];
+          }, this);
+          stateStacks.forEach(function(stateStack) {
+            var state = stateStack[0];
+            var nextSymbol = state.rule.symbols[state.dot];
+            var symbolDisplay = this.getSymbolDisplay(nextSymbol);
+            lines.push("A " + symbolDisplay + " based on:");
+            this.displayStateStack(stateStack, lines);
+          }, this);
+        }
+        lines.push("");
+        return lines.join("\n");
+      };
+      Parser.prototype.displayStateStack = function(stateStack, lines) {
+        var lastDisplay;
+        var sameDisplayCount = 0;
+        for (var j = 0; j < stateStack.length; j++) {
+          var state = stateStack[j];
+          var display = state.rule.toString(state.dot);
+          if (display === lastDisplay) {
+            sameDisplayCount++;
+          } else {
+            if (sameDisplayCount > 0) {
+              lines.push("    ^ " + sameDisplayCount + " more lines identical to this");
+            }
+            sameDisplayCount = 0;
+            lines.push("    " + display);
+          }
+          lastDisplay = display;
+        }
+      };
+      Parser.prototype.getSymbolDisplay = function(symbol) {
+        return getSymbolLongDisplay(symbol);
+      };
+      Parser.prototype.buildFirstStateStack = function(state, visited) {
+        if (visited.indexOf(state) !== -1) {
+          return null;
+        }
+        if (state.wantedBy.length === 0) {
+          return [state];
+        }
+        var prevState = state.wantedBy[0];
+        var childVisited = [state].concat(visited);
+        var childResult = this.buildFirstStateStack(prevState, childVisited);
+        if (childResult === null) {
+          return null;
+        }
+        return [state].concat(childResult);
+      };
+      Parser.prototype.save = function() {
+        var column = this.table[this.current];
+        column.lexerState = this.lexerState;
+        return column;
+      };
+      Parser.prototype.restore = function(column) {
+        var index = column.index;
+        this.current = index;
+        this.table[index] = column;
+        this.table.splice(index + 1);
+        this.lexerState = column.lexerState;
+        this.results = this.finish();
+      };
+      Parser.prototype.rewind = function(index) {
+        if (!this.options.keepHistory) {
+          throw new Error("set option `keepHistory` to enable rewinding");
+        }
+        this.restore(this.table[index]);
+      };
+      Parser.prototype.finish = function() {
+        var considerations = [];
+        var start = this.grammar.start;
+        var column = this.table[this.table.length - 1];
+        column.states.forEach(function(t) {
+          if (t.rule.name === start && t.dot === t.rule.symbols.length && t.reference === 0 && t.data !== Parser.fail) {
+            considerations.push(t);
+          }
+        });
+        return considerations.map(function(c) {
+          return c.data;
+        });
+      };
+      function getSymbolLongDisplay(symbol) {
+        var type2 = typeof symbol;
+        if (type2 === "string") {
+          return symbol;
+        } else if (type2 === "object") {
+          if (symbol.literal) {
+            return JSON.stringify(symbol.literal);
+          } else if (symbol instanceof RegExp) {
+            return "character matching " + symbol;
+          } else if (symbol.type) {
+            return symbol.type + " token";
+          } else if (symbol.test) {
+            return "token matching " + String(symbol.test);
+          } else {
+            throw new Error("Unknown symbol type: " + symbol);
+          }
+        }
+      }
+      function getSymbolShortDisplay(symbol) {
+        var type2 = typeof symbol;
+        if (type2 === "string") {
+          return symbol;
+        } else if (type2 === "object") {
+          if (symbol.literal) {
+            return JSON.stringify(symbol.literal);
+          } else if (symbol instanceof RegExp) {
+            return symbol.toString();
+          } else if (symbol.type) {
+            return "%" + symbol.type;
+          } else if (symbol.test) {
+            return "<" + String(symbol.test) + ">";
+          } else {
+            throw new Error("Unknown symbol type: " + symbol);
+          }
+        }
+      }
+      return {
+        Parser,
+        Grammar,
+        Rule
+      };
+    });
+  }
+});
+
+// linter/node_modules/moo/moo.js
+var require_moo = __commonJS({
+  "linter/node_modules/moo/moo.js"(exports, module) {
+    (function(root, factory2) {
+      if (typeof define === "function" && define.amd) {
+        define([], factory2);
+      } else if (typeof module === "object" && module.exports) {
+        module.exports = factory2();
+      } else {
+        root.moo = factory2();
+      }
+    })(exports, function() {
+      "use strict";
+      var hasOwnProperty2 = Object.prototype.hasOwnProperty;
+      var toString4 = Object.prototype.toString;
+      var hasSticky = typeof new RegExp().sticky === "boolean";
+      function isRegExp2(o) {
+        return o && toString4.call(o) === "[object RegExp]";
+      }
+      function isObject3(o) {
+        return o && typeof o === "object" && !isRegExp2(o) && !Array.isArray(o);
+      }
+      function reEscape(s) {
+        return s.replace(/[-\/\\^$*+?.()|[\]{}]/g, function(x) {
+          if (x === "-") return "\\x2d";
+          return "\\" + x;
+        });
+      }
+      function reGroups(s) {
+        var re = new RegExp("|" + s);
+        return re.exec("").length - 1;
+      }
+      function reCapture(s) {
+        return "(" + s + ")";
+      }
+      function reUnion(regexps) {
+        if (!regexps.length) return "(?!)";
+        var source = regexps.map(function(s) {
+          return "(?:" + s + ")";
+        }).join("|");
+        return "(?:" + source + ")";
+      }
+      function regexpOrLiteral(obj) {
+        if (typeof obj === "string") {
+          return "(?:" + reEscape(obj) + ")";
+        } else if (isRegExp2(obj)) {
+          if (obj.ignoreCase) throw new Error("RegExp /i flag not allowed");
+          if (obj.global) throw new Error("RegExp /g flag is implied");
+          if (obj.sticky) throw new Error("RegExp /y flag is implied");
+          if (obj.multiline) throw new Error("RegExp /m flag is implied");
+          return obj.source;
+        } else {
+          throw new Error("Not a pattern: " + obj);
+        }
+      }
+      function pad(s, length) {
+        if (s.length > length) {
+          return s;
+        }
+        return Array(length - s.length + 1).join(" ") + s;
+      }
+      function lastNLines(string, numLines) {
+        var position = string.length;
+        var lineBreaks = 0;
+        while (true) {
+          var idx = string.lastIndexOf("\n", position - 1);
+          if (idx === -1) {
+            break;
+          } else {
+            lineBreaks++;
+          }
+          position = idx;
+          if (lineBreaks === numLines) {
+            break;
+          }
+          if (position === 0) {
+            break;
+          }
+        }
+        var startPosition = lineBreaks < numLines ? 0 : position + 1;
+        return string.substring(startPosition).split("\n");
+      }
+      function objectToRules(object) {
+        var keys = Object.getOwnPropertyNames(object);
+        var result = [];
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          var thing = object[key];
+          var rules = [].concat(thing);
+          if (key === "include") {
+            for (var j = 0; j < rules.length; j++) {
+              result.push({ include: rules[j] });
+            }
+            continue;
+          }
+          var match = [];
+          rules.forEach(function(rule) {
+            if (isObject3(rule)) {
+              if (match.length) result.push(ruleOptions(key, match));
+              result.push(ruleOptions(key, rule));
+              match = [];
+            } else {
+              match.push(rule);
+            }
+          });
+          if (match.length) result.push(ruleOptions(key, match));
+        }
+        return result;
+      }
+      function arrayToRules(array) {
+        var result = [];
+        for (var i = 0; i < array.length; i++) {
+          var obj = array[i];
+          if (obj.include) {
+            var include = [].concat(obj.include);
+            for (var j = 0; j < include.length; j++) {
+              result.push({ include: include[j] });
+            }
+            continue;
+          }
+          if (!obj.type) {
+            throw new Error("Rule has no type: " + JSON.stringify(obj));
+          }
+          result.push(ruleOptions(obj.type, obj));
+        }
+        return result;
+      }
+      function ruleOptions(type2, obj) {
+        if (!isObject3(obj)) {
+          obj = { match: obj };
+        }
+        if (obj.include) {
+          throw new Error("Matching rules cannot also include states");
+        }
+        var options = {
+          defaultType: type2,
+          lineBreaks: !!obj.error || !!obj.fallback,
+          pop: false,
+          next: null,
+          push: null,
+          error: false,
+          fallback: false,
+          value: null,
+          type: null,
+          shouldThrow: false
+        };
+        for (var key in obj) {
+          if (hasOwnProperty2.call(obj, key)) {
+            options[key] = obj[key];
+          }
+        }
+        if (typeof options.type === "string" && type2 !== options.type) {
+          throw new Error("Type transform cannot be a string (type '" + options.type + "' for token '" + type2 + "')");
+        }
+        var match = options.match;
+        options.match = Array.isArray(match) ? match : match ? [match] : [];
+        options.match.sort(function(a, b) {
+          return isRegExp2(a) && isRegExp2(b) ? 0 : isRegExp2(b) ? -1 : isRegExp2(a) ? 1 : b.length - a.length;
+        });
+        return options;
+      }
+      function toRules(spec) {
+        return Array.isArray(spec) ? arrayToRules(spec) : objectToRules(spec);
+      }
+      var defaultErrorRule = ruleOptions("error", { lineBreaks: true, shouldThrow: true });
+      function compileRules(rules, hasStates) {
+        var errorRule = null;
+        var fast = /* @__PURE__ */ Object.create(null);
+        var fastAllowed = true;
+        var unicodeFlag = null;
+        var groups = [];
+        var parts = [];
+        for (var i = 0; i < rules.length; i++) {
+          if (rules[i].fallback) {
+            fastAllowed = false;
+          }
+        }
+        for (var i = 0; i < rules.length; i++) {
+          var options = rules[i];
+          if (options.include) {
+            throw new Error("Inheritance is not allowed in stateless lexers");
+          }
+          if (options.error || options.fallback) {
+            if (errorRule) {
+              if (!options.fallback === !errorRule.fallback) {
+                throw new Error("Multiple " + (options.fallback ? "fallback" : "error") + " rules not allowed (for token '" + options.defaultType + "')");
+              } else {
+                throw new Error("fallback and error are mutually exclusive (for token '" + options.defaultType + "')");
+              }
+            }
+            errorRule = options;
+          }
+          var match = options.match.slice();
+          if (fastAllowed) {
+            while (match.length && typeof match[0] === "string" && match[0].length === 1) {
+              var word2 = match.shift();
+              fast[word2.charCodeAt(0)] = options;
+            }
+          }
+          if (options.pop || options.push || options.next) {
+            if (!hasStates) {
+              throw new Error("State-switching options are not allowed in stateless lexers (for token '" + options.defaultType + "')");
+            }
+            if (options.fallback) {
+              throw new Error("State-switching options are not allowed on fallback tokens (for token '" + options.defaultType + "')");
+            }
+          }
+          if (match.length === 0) {
+            continue;
+          }
+          fastAllowed = false;
+          groups.push(options);
+          for (var j = 0; j < match.length; j++) {
+            var obj = match[j];
+            if (!isRegExp2(obj)) {
+              continue;
+            }
+            if (unicodeFlag === null) {
+              unicodeFlag = obj.unicode;
+            } else if (unicodeFlag !== obj.unicode && options.fallback === false) {
+              throw new Error("If one rule is /u then all must be");
+            }
+          }
+          var pat = reUnion(match.map(regexpOrLiteral));
+          var regexp = new RegExp(pat);
+          if (regexp.test("")) {
+            throw new Error("RegExp matches empty string: " + regexp);
+          }
+          var groupCount = reGroups(pat);
+          if (groupCount > 0) {
+            throw new Error("RegExp has capture groups: " + regexp + "\nUse (?: \u2026 ) instead");
+          }
+          if (!options.lineBreaks && regexp.test("\n")) {
+            throw new Error("Rule should declare lineBreaks: " + regexp);
+          }
+          parts.push(reCapture(pat));
+        }
+        var fallbackRule = errorRule && errorRule.fallback;
+        var flags = hasSticky && !fallbackRule ? "ym" : "gm";
+        var suffix = hasSticky || fallbackRule ? "" : "|";
+        if (unicodeFlag === true) flags += "u";
+        var combined = new RegExp(reUnion(parts) + suffix, flags);
+        return { regexp: combined, groups, fast, error: errorRule || defaultErrorRule };
+      }
+      function compile(rules) {
+        var result = compileRules(toRules(rules));
+        return new Lexer({ start: result }, "start");
+      }
+      function checkStateGroup(g, name, map2) {
+        var state = g && (g.push || g.next);
+        if (state && !map2[state]) {
+          throw new Error("Missing state '" + state + "' (in token '" + g.defaultType + "' of state '" + name + "')");
+        }
+        if (g && g.pop && +g.pop !== 1) {
+          throw new Error("pop must be 1 (in token '" + g.defaultType + "' of state '" + name + "')");
+        }
+      }
+      function compileStates(states, start) {
+        var all3 = states.$all ? toRules(states.$all) : [];
+        delete states.$all;
+        var keys = Object.getOwnPropertyNames(states);
+        if (!start) start = keys[0];
+        var ruleMap = /* @__PURE__ */ Object.create(null);
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          ruleMap[key] = toRules(states[key]).concat(all3);
+        }
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          var rules = ruleMap[key];
+          var included = /* @__PURE__ */ Object.create(null);
+          for (var j = 0; j < rules.length; j++) {
+            var rule = rules[j];
+            if (!rule.include) continue;
+            var splice = [j, 1];
+            if (rule.include !== key && !included[rule.include]) {
+              included[rule.include] = true;
+              var newRules = ruleMap[rule.include];
+              if (!newRules) {
+                throw new Error("Cannot include nonexistent state '" + rule.include + "' (in state '" + key + "')");
+              }
+              for (var k = 0; k < newRules.length; k++) {
+                var newRule = newRules[k];
+                if (rules.indexOf(newRule) !== -1) continue;
+                splice.push(newRule);
+              }
+            }
+            rules.splice.apply(rules, splice);
+            j--;
+          }
+        }
+        var map2 = /* @__PURE__ */ Object.create(null);
+        for (var i = 0; i < keys.length; i++) {
+          var key = keys[i];
+          map2[key] = compileRules(ruleMap[key], true);
+        }
+        for (var i = 0; i < keys.length; i++) {
+          var name = keys[i];
+          var state = map2[name];
+          var groups = state.groups;
+          for (var j = 0; j < groups.length; j++) {
+            checkStateGroup(groups[j], name, map2);
+          }
+          var fastKeys = Object.getOwnPropertyNames(state.fast);
+          for (var j = 0; j < fastKeys.length; j++) {
+            checkStateGroup(state.fast[fastKeys[j]], name, map2);
+          }
+        }
+        return new Lexer(map2, start);
+      }
+      function keywordTransform(map2) {
+        var isMap = typeof Map !== "undefined";
+        var reverseMap = isMap ? /* @__PURE__ */ new Map() : /* @__PURE__ */ Object.create(null);
+        var types2 = Object.getOwnPropertyNames(map2);
+        for (var i = 0; i < types2.length; i++) {
+          var tokenType = types2[i];
+          var item = map2[tokenType];
+          var keywordList = Array.isArray(item) ? item : [item];
+          keywordList.forEach(function(keyword) {
+            if (typeof keyword !== "string") {
+              throw new Error("keyword must be string (in keyword '" + tokenType + "')");
+            }
+            if (isMap) {
+              reverseMap.set(keyword, tokenType);
+            } else {
+              reverseMap[keyword] = tokenType;
+            }
+          });
+        }
+        return function(k) {
+          return isMap ? reverseMap.get(k) : reverseMap[k];
+        };
+      }
+      var Lexer = function(states, state) {
+        this.startState = state;
+        this.states = states;
+        this.buffer = "";
+        this.stack = [];
+        this.reset();
+      };
+      Lexer.prototype.reset = function(data, info) {
+        this.buffer = data || "";
+        this.index = 0;
+        this.line = info ? info.line : 1;
+        this.col = info ? info.col : 1;
+        this.queuedToken = info ? info.queuedToken : null;
+        this.queuedText = info ? info.queuedText : "";
+        this.queuedThrow = info ? info.queuedThrow : null;
+        this.setState(info ? info.state : this.startState);
+        this.stack = info && info.stack ? info.stack.slice() : [];
+        return this;
+      };
+      Lexer.prototype.save = function() {
+        return {
+          line: this.line,
+          col: this.col,
+          state: this.state,
+          stack: this.stack.slice(),
+          queuedToken: this.queuedToken,
+          queuedText: this.queuedText,
+          queuedThrow: this.queuedThrow
+        };
+      };
+      Lexer.prototype.setState = function(state) {
+        if (!state || this.state === state) return;
+        this.state = state;
+        var info = this.states[state];
+        this.groups = info.groups;
+        this.error = info.error;
+        this.re = info.regexp;
+        this.fast = info.fast;
+      };
+      Lexer.prototype.popState = function() {
+        this.setState(this.stack.pop());
+      };
+      Lexer.prototype.pushState = function(state) {
+        this.stack.push(this.state);
+        this.setState(state);
+      };
+      var eat = hasSticky ? function(re, buffer) {
+        return re.exec(buffer);
+      } : function(re, buffer) {
+        var match = re.exec(buffer);
+        if (match[0].length === 0) {
+          return null;
+        }
+        return match;
+      };
+      Lexer.prototype._getGroup = function(match) {
+        var groupCount = this.groups.length;
+        for (var i = 0; i < groupCount; i++) {
+          if (match[i + 1] !== void 0) {
+            return this.groups[i];
+          }
+        }
+        throw new Error("Cannot find token type for matched text");
+      };
+      function tokenToString() {
+        return this.value;
+      }
+      Lexer.prototype.next = function() {
+        var index = this.index;
+        if (this.queuedGroup) {
+          var token = this._token(this.queuedGroup, this.queuedText, index);
+          this.queuedGroup = null;
+          this.queuedText = "";
+          return token;
+        }
+        var buffer = this.buffer;
+        if (index === buffer.length) {
+          return;
+        }
+        var group = this.fast[buffer.charCodeAt(index)];
+        if (group) {
+          return this._token(group, buffer.charAt(index), index);
+        }
+        var re = this.re;
+        re.lastIndex = index;
+        var match = eat(re, buffer);
+        var error = this.error;
+        if (match == null) {
+          return this._token(error, buffer.slice(index, buffer.length), index);
+        }
+        var group = this._getGroup(match);
+        var text = match[0];
+        if (error.fallback && match.index !== index) {
+          this.queuedGroup = group;
+          this.queuedText = text;
+          return this._token(error, buffer.slice(index, match.index), index);
+        }
+        return this._token(group, text, index);
+      };
+      Lexer.prototype._token = function(group, text, offset) {
+        var lineBreaks = 0;
+        if (group.lineBreaks) {
+          var matchNL = /\n/g;
+          var nl = 1;
+          if (text === "\n") {
+            lineBreaks = 1;
+          } else {
+            while (matchNL.exec(text)) {
+              lineBreaks++;
+              nl = matchNL.lastIndex;
+            }
+          }
+        }
+        var token = {
+          type: typeof group.type === "function" && group.type(text) || group.defaultType,
+          value: typeof group.value === "function" ? group.value(text) : text,
+          text,
+          toString: tokenToString,
+          offset,
+          lineBreaks,
+          line: this.line,
+          col: this.col
+        };
+        var size = text.length;
+        this.index += size;
+        this.line += lineBreaks;
+        if (lineBreaks !== 0) {
+          this.col = size - nl + 1;
+        } else {
+          this.col += size;
+        }
+        if (group.shouldThrow) {
+          var err = new Error(this.formatError(token, "invalid syntax"));
+          throw err;
+        }
+        if (group.pop) this.popState();
+        else if (group.push) this.pushState(group.push);
+        else if (group.next) this.setState(group.next);
+        return token;
+      };
+      if (typeof Symbol !== "undefined" && Symbol.iterator) {
+        var LexerIterator = function(lexer) {
+          this.lexer = lexer;
+        };
+        LexerIterator.prototype.next = function() {
+          var token = this.lexer.next();
+          return { value: token, done: !token };
+        };
+        LexerIterator.prototype[Symbol.iterator] = function() {
+          return this;
+        };
+        Lexer.prototype[Symbol.iterator] = function() {
+          return new LexerIterator(this);
+        };
+      }
+      Lexer.prototype.formatError = function(token, message) {
+        if (token == null) {
+          var text = this.buffer.slice(this.index);
+          var token = {
+            text,
+            offset: this.index,
+            lineBreaks: text.indexOf("\n") === -1 ? 0 : 1,
+            line: this.line,
+            col: this.col
+          };
+        }
+        var numLinesAround = 2;
+        var firstDisplayedLine = Math.max(token.line - numLinesAround, 1);
+        var lastDisplayedLine = token.line + numLinesAround;
+        var lastLineDigits = String(lastDisplayedLine).length;
+        var displayedLines = lastNLines(
+          this.buffer,
+          this.line - token.line + numLinesAround + 1
+        ).slice(0, 5);
+        var errorLines = [];
+        errorLines.push(message + " at line " + token.line + " col " + token.col + ":");
+        errorLines.push("");
+        for (var i = 0; i < displayedLines.length; i++) {
+          var line = displayedLines[i];
+          var lineNo = firstDisplayedLine + i;
+          errorLines.push(pad(String(lineNo), lastLineDigits) + "  " + line);
+          if (lineNo === token.line) {
+            errorLines.push(pad("", lastLineDigits + token.col + 1) + "^");
+          }
+        }
+        return errorLines.join("\n");
+      };
+      Lexer.prototype.clone = function() {
+        return new Lexer(this.states, this.state);
+      };
+      Lexer.prototype.has = function(tokenType) {
+        return true;
+      };
+      return {
+        compile,
+        states: compileStates,
+        error: Object.freeze({ error: true }),
+        fallback: Object.freeze({ fallback: true }),
+        keywords: keywordTransform
+      };
+    });
+  }
+});
+
+// linter/dist/src/grammar/dsul.cjs
+var require_dsul = __commonJS({
+  "linter/dist/src/grammar/dsul.cjs"(exports, module) {
+    "use strict";
+    (function() {
+      function id(x) {
+        return x[0];
+      }
+      const moo = require_moo();
+      const keywords = /* @__PURE__ */ new Set(["matches", "equals", "exists", "in", "and", "or", "null", "undefined", "true", "false"]);
+      const keywordType = (word2) => keywords.has(word2) ? word2 === "in" ? "inOperator" : word2 : void 0;
+      const caseInsensitive = (word2) => word2.replace(/[a-z]/g, (c) => `[${c.toUpperCase()}${c}]`);
+      const notOperator = (word2) => ({
+        match: new RegExp(`${caseInsensitive("not")}[ \\t\\r\\n]+${caseInsensitive(word2)}(?![a-zA-Z0-9_])`),
+        lineBreaks: true,
+        // ConditionalExpression expects exactly "not <operator>"
+        value: (text) => text.replace(/[ \t\r\n]+/, " ")
+      });
+      const lexer = moo.states({
+        main: {
+          dot: ".",
+          openingBracket: "[",
+          closingBracket: "]",
+          comma: ",",
+          openP: "(",
+          closingP: ")",
+          openCondBrackets: /\{\%/,
+          closingCondBrackets: /\%\}/,
+          ws: { match: /[ \t\r\n]+/, lineBreaks: true },
+          // The lookahead keeps identifiers like `64b7f0c2a1` in one word instead of the number 64.
+          number: /[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?(?![a-zA-Z0-9_])/,
+          // moo compiles rules with the `m` flag, so `^` would also match after a line break.
+          regex: /(?:(?<![\s\S])|(?<=["'(]))\/(?:\\\/|[^\/\n])+\/[dgimsuy]*/,
+          notMatches: notOperator("matches"),
+          notEquals: [notOperator("equals"), /!==|!=/],
+          notInOperator: notOperator("in"),
+          notExists: notOperator("exists"),
+          equals: /===|==|=/,
+          relationalOperator: /<=|>=|>|</,
+          bang: "!",
+          and: "&&",
+          or: "||",
+          word: { match: /[a-zA-Z0-9_]+/, type: (word2) => keywordType(word2.toLowerCase()) },
+          sqstr: /'.*?'/,
+          dqstr: /".*?"/,
+          dcbl: { match: "{{", push: "variable" },
+          plus: "+",
+          minus: "-",
+          multiply: "*",
+          power: "^",
+          divide: "/",
+          modulo: "%"
+        },
+        variable: {
+          dcbl: { match: "{{", push: "variable" },
+          openingBracket: "[",
+          dot: ".",
+          word: /[a-zA-Z0-9_$]+/,
+          sqstr: /'.*?'/,
+          dqstr: /".*?"/,
+          closingBracket: "]",
+          dcbr: { match: "}}", pop: true }
+        }
+      });
+      const Variable = class {
+      };
+      const ConditionalExpression = class {
+      };
+      const NegationExpression = class {
+      };
+      const FunctionCall = class {
+      };
+      const BooleanConstant = class {
+      };
+      const NullConstant = class {
+      };
+      const NumberConstant = class {
+      };
+      const StringConstant = class {
+      };
+      const MathematicalExpression = class {
+      };
+      const arrayify = (item) => Array.isArray(item) ? item : [item];
+      const retrieveActualString = (seperator = "'") => ([value]) => {
+        const [, group] = new RegExp(`${seperator}(.*)${seperator}`).exec(value);
+        return group;
+      };
+      const toConditionalExpression = (items) => new ConditionalExpression(items[0], items[4], items[2]);
+      const toMathematicalExpression = (data) => new MathematicalExpression({ leftTerm: data[0], op: data[2].value, rightTerm: data[4] });
+      var grammar2 = {
+        Lexer: lexer,
+        ParserRules: [
+          { "name": "main", "symbols": ["expression"], "postprocess": id },
+          { "name": "expression", "symbols": ["booleanExpression"], "postprocess": id },
+          { "name": "booleanExpression", "symbols": ["equalityExpression"], "postprocess": id },
+          { "name": "booleanExpression", "symbols": ["equalityExpression", lexer.has("ws") ? { type: "ws" } : ws, "booleanOperator", lexer.has("ws") ? { type: "ws" } : ws, "booleanExpression"], "postprocess": toConditionalExpression },
+          { "name": "booleanOperator", "symbols": [lexer.has("and") ? { type: "and" } : and], "postprocess": id },
+          { "name": "booleanOperator", "symbols": [lexer.has("or") ? { type: "or" } : or], "postprocess": id },
+          { "name": "equalityExpression", "symbols": ["relationalExpression"], "postprocess": id },
+          { "name": "equalityExpression", "symbols": ["relationalExpression", lexer.has("ws") ? { type: "ws" } : ws, "equalityOperator", lexer.has("ws") ? { type: "ws" } : ws, "equalityExpression"], "postprocess": toConditionalExpression },
+          { "name": "equalityExpression", "symbols": ["relationalExpression", lexer.has("ws") ? { type: "ws" } : ws, "suffixOperator"], "postprocess": toConditionalExpression },
+          { "name": "equalityOperator", "symbols": [lexer.has("equals") ? { type: "equals" } : equals], "postprocess": id },
+          { "name": "equalityOperator", "symbols": [lexer.has("notEquals") ? { type: "notEquals" } : notEquals], "postprocess": id },
+          { "name": "equalityOperator", "symbols": [lexer.has("matches") ? { type: "matches" } : matches], "postprocess": id },
+          { "name": "equalityOperator", "symbols": [lexer.has("notMatches") ? { type: "notMatches" } : notMatches], "postprocess": id },
+          { "name": "equalityOperator", "symbols": [lexer.has("inOperator") ? { type: "inOperator" } : inOperator], "postprocess": id },
+          { "name": "equalityOperator", "symbols": [lexer.has("notInOperator") ? { type: "notInOperator" } : notInOperator], "postprocess": id },
+          { "name": "suffixOperator", "symbols": [lexer.has("exists") ? { type: "exists" } : exists], "postprocess": id },
+          { "name": "suffixOperator", "symbols": [lexer.has("notExists") ? { type: "notExists" } : notExists], "postprocess": id },
+          { "name": "relationalExpression", "symbols": ["unaryExpression"], "postprocess": id },
+          { "name": "relationalExpression", "symbols": ["unaryExpression", lexer.has("ws") ? { type: "ws" } : ws, lexer.has("relationalOperator") ? { type: "relationalOperator" } : relationalOperator, lexer.has("ws") ? { type: "ws" } : ws, "relationalExpression"], "postprocess": toConditionalExpression },
+          { "name": "unaryExpression", "symbols": [lexer.has("bang") ? { type: "bang" } : bang, "_", "unaryExpression"], "postprocess": ([, , node]) => new NegationExpression(node) },
+          { "name": "unaryExpression", "symbols": ["AdditionSubstraction"], "postprocess": id },
+          { "name": "unaryExpression", "symbols": ["boolean"], "postprocess": ([value]) => new BooleanConstant(value) },
+          { "name": "unaryExpression", "symbols": ["nullLiteral"], "postprocess": ([value]) => new NullConstant(value) },
+          { "name": "unaryExpression", "symbols": ["undefinedLiteral"], "postprocess": ([value]) => new Variable(value) },
+          { "name": "unaryExpression", "symbols": ["string"], "postprocess": ([value]) => new StringConstant(value) },
+          { "name": "unaryExpression", "symbols": ["regexLiteral"], "postprocess": id },
+          { "name": "AdditionSubstraction", "symbols": ["AdditionSubstraction", "_", lexer.has("plus") ? { type: "plus" } : plus, "_", "ModuloMultiplyDivide"], "postprocess": toMathematicalExpression },
+          { "name": "AdditionSubstraction", "symbols": ["AdditionSubstraction", "_", lexer.has("minus") ? { type: "minus" } : minus, "_", "ModuloMultiplyDivide"], "postprocess": toMathematicalExpression },
+          { "name": "AdditionSubstraction", "symbols": ["ModuloMultiplyDivide"], "postprocess": id },
+          { "name": "ModuloMultiplyDivide", "symbols": ["ModuloMultiplyDivide", "_", lexer.has("modulo") ? { type: "modulo" } : modulo, "_", "Term"], "postprocess": toMathematicalExpression },
+          { "name": "ModuloMultiplyDivide", "symbols": ["ModuloMultiplyDivide", "_", lexer.has("multiply") ? { type: "multiply" } : multiply, "_", "Term"], "postprocess": toMathematicalExpression },
+          { "name": "ModuloMultiplyDivide", "symbols": ["ModuloMultiplyDivide", "_", lexer.has("divide") ? { type: "divide" } : divide, "_", "Term"], "postprocess": toMathematicalExpression },
+          { "name": "ModuloMultiplyDivide", "symbols": ["ModuloMultiplyDivide", "_", lexer.has("power") ? { type: "power" } : power, "_", "Term"], "postprocess": toMathematicalExpression },
+          { "name": "ModuloMultiplyDivide", "symbols": ["Term"], "postprocess": id },
+          { "name": "Term", "symbols": ["number"], "postprocess": ([value]) => new NumberConstant(value) },
+          { "name": "Term", "symbols": ["variable"], "postprocess": id },
+          { "name": "Term", "symbols": ["functionCall"], "postprocess": id },
+          { "name": "Term", "symbols": [lexer.has("openP") ? { type: "openP" } : openP, "_", "expression", "_", lexer.has("closingP") ? { type: "closingP" } : closingP], "postprocess": (d) => d[2] },
+          { "name": "Term", "symbols": [lexer.has("openCondBrackets") ? { type: "openCondBrackets" } : openCondBrackets, "_", "expression", "_", lexer.has("closingCondBrackets") ? { type: "closingCondBrackets" } : closingCondBrackets], "postprocess": (d) => d[2] },
+          { "name": "variable", "symbols": [lexer.has("dcbl") ? { type: "dcbl" } : dcbl, "variablePath", lexer.has("dcbr") ? { type: "dcbr" } : dcbr], "postprocess": ([, path]) => new Variable(path) },
+          { "name": "variablePath", "symbols": [lexer.has("word") ? { type: "word" } : word], "postprocess": id },
+          { "name": "variablePath", "symbols": ["variablePath", lexer.has("openingBracket") ? { type: "openingBracket" } : openingBracket, "expression", lexer.has("closingBracket") ? { type: "closingBracket" } : closingBracket], "postprocess": (d) => [...arrayify(d[0]), d[2]] },
+          { "name": "variablePath", "symbols": ["variablePath", lexer.has("dot") ? { type: "dot" } : dot, lexer.has("word") ? { type: "word" } : word], "postprocess": (d) => [...arrayify(d[0]), d[2]] },
+          { "name": "string", "symbols": [lexer.has("dqstr") ? { type: "dqstr" } : dqstr], "postprocess": retrieveActualString(`"`) },
+          { "name": "string", "symbols": [lexer.has("sqstr") ? { type: "sqstr" } : sqstr], "postprocess": retrieveActualString(`'`) },
+          { "name": "string", "symbols": [lexer.has("word") ? { type: "word" } : word], "postprocess": ([value]) => `${value}` },
+          { "name": "number$ebnf$1", "symbols": [lexer.has("minus") ? { type: "minus" } : minus], "postprocess": id },
+          { "name": "number$ebnf$1", "symbols": [], "postprocess": function(d) {
+            return null;
+          } },
+          { "name": "number", "symbols": ["number$ebnf$1", lexer.has("number") ? { type: "number" } : number], "postprocess": ([minus2, value]) => parseFloat(`${minus2 ? "-" : ""}${value}`) },
+          { "name": "boolean", "symbols": [lexer.has("true") ? { type: "true" } : true], "postprocess": () => true },
+          { "name": "boolean", "symbols": [lexer.has("false") ? { type: "false" } : false], "postprocess": () => false },
+          { "name": "nullLiteral", "symbols": [lexer.has("null") ? { type: "null" } : null], "postprocess": () => null },
+          { "name": "undefinedLiteral", "symbols": [lexer.has("undefined") ? { type: "undefined" } : void 0], "postprocess": () => void 0 },
+          { "name": "regexLiteral", "symbols": [lexer.has("regex") ? { type: "regex" } : regex], "postprocess": ([token]) => token.value },
+          { "name": "functionParams", "symbols": ["_"], "postprocess": () => [] },
+          { "name": "functionParams", "symbols": ["functionArgs"], "postprocess": id },
+          { "name": "functionArgs", "symbols": ["_", "unaryExpression", "_"], "postprocess": (d) => [d[1]] },
+          { "name": "functionArgs", "symbols": ["functionArgs", lexer.has("comma") ? { type: "comma" } : comma, "_", "unaryExpression", "_"], "postprocess": (d) => [...d[0], d[3]] },
+          { "name": "optionalResultSubkey", "symbols": [], "postprocess": () => null },
+          { "name": "optionalResultSubkey", "symbols": [lexer.has("dot") ? { type: "dot" } : dot, lexer.has("word") ? { type: "word" } : word], "postprocess": (d) => d[1].value },
+          {
+            "name": "functionCall",
+            "symbols": [lexer.has("word") ? { type: "word" } : word, lexer.has("openP") ? { type: "openP" } : openP, "functionParams", lexer.has("closingP") ? { type: "closingP" } : closingP, "optionalResultSubkey"],
+            "postprocess": (d) => new FunctionCall({
+              functionName: d[0].value,
+              arguments: d[2],
+              resultKey: d[4]
+            })
+          },
+          { "name": "_$ebnf$1", "symbols": [lexer.has("ws") ? { type: "ws" } : ws], "postprocess": id },
+          { "name": "_$ebnf$1", "symbols": [], "postprocess": function(d) {
+            return null;
+          } },
+          { "name": "_", "symbols": ["_$ebnf$1"], "postprocess": () => null }
+        ],
+        ParserStart: "main"
+      };
+      if (typeof module !== "undefined" && typeof module.exports !== "undefined") {
+        module.exports = grammar2;
+      } else {
+        window.grammar = grammar2;
+      }
+    })();
+  }
+});
+
+// linter/dist/src/dsulGrammar.js
+function parseDsulExpression(expression) {
+  const source = expression.trim();
+  if (!source) {
+    return "Empty expression";
+  }
+  const parser = new import_nearley.default.Parser(compiledGrammar);
+  try {
+    parser.feed(source);
+  } catch (err) {
+    const lines = err.message.split("\n");
+    const unexpected = lines.find((line) => line.startsWith("Unexpected"))?.split(". Instead")[0];
+    return unexpected ? `${lines[0]} ${unexpected}` : lines[0];
+  }
+  return parser.results.length > 0 ? null : "Unexpected end of expression";
+}
+var import_nearley, import_dsul, compiledGrammar;
+var init_dsulGrammar = __esm({
+  "linter/dist/src/dsulGrammar.js"() {
+    "use strict";
+    import_nearley = __toESM(require_nearley(), 1);
+    import_dsul = __toESM(require_dsul(), 1);
+    compiledGrammar = import_nearley.default.Grammar.fromCompiled(import_dsul.default);
   }
 });
 
@@ -50677,7 +46238,7 @@ function checkRawVariables(exprContent, value, path, errors) {
   const functionCalls = extractFunctionCalls(exprContent);
   const functionNames = new Set(functionCalls.map((f) => f.name));
   for (const id of identifiers) {
-    if (isJsKeyword(id.name)) {
+    if (isDsulKeyword(id.name)) {
       continue;
     }
     if (functionNames.has(id.name)) {
@@ -50686,25 +46247,22 @@ function checkRawVariables(exprContent, value, path, errors) {
     if (/^\d+$/.test(id.name)) {
       continue;
     }
-    errors.push(createError(path, "missingBrackets", `Variable '${id.name}' should be wrapped in {{}} inside expression block`, value));
+    errors.push(createError(path, "missingBrackets", `Bare word '${id.name}' is read as the string "${id.name}": wrap a variable in {{}}, quote a literal`, value));
   }
 }
-function checkObjectLiterals(exprContent, value, path, errors) {
-  let stripped = exprContent.replace(/\{\{.*?\}\}/g, " ");
-  stripped = stripped.replace(/"[^"]*"/g, " ");
-  stripped = stripped.replace(/'[^']*'/g, " ");
-  if (stripped.includes("{")) {
-    errors.push(createError(path, "objectLiteralInExpression", `Object literals are not supported in expression blocks`, value));
+function checkSyntax(exprContent, value, path, errors) {
+  const syntaxError = parseDsulExpression(exprContent);
+  if (syntaxError) {
+    errors.push(createError(path, "invalidSyntax", `Invalid expression syntax: ${syntaxError}`, value));
   }
+  return !syntaxError;
 }
-function checkJsSyntax(exprContent, value, path, errors) {
-  const jsCode = toJavaScript(exprContent);
-  try {
-    parse3(`(${jsCode})`, { ecmaVersion: 2020 });
-  } catch (err) {
-    const syntaxError = err;
-    errors.push(createError(path, "invalidSyntax", `Invalid JavaScript syntax in expression: ${syntaxError.message}`, value));
+function validateExpression(exprContent, value, path, errors) {
+  if (!checkSyntax(exprContent, value, path, errors)) {
+    return;
   }
+  checkFunctionCalls(exprContent, value, path, errors);
+  checkRawVariables(exprContent, value, path, errors);
 }
 function checkVariableContent(token, value, path, errors) {
   const content = token.innerContent.trim();
@@ -50737,11 +46295,7 @@ function validateStringValue(value, path, errors) {
   const tokens = extractExpressions(value);
   for (const token of tokens) {
     if (token.type === "expression") {
-      const exprContent = token.innerContent;
-      checkFunctionCalls(exprContent, value, path, errors);
-      checkRawVariables(exprContent, value, path, errors);
-      checkJsSyntax(exprContent, value, path, errors);
-      checkObjectLiterals(exprContent, value, path, errors);
+      validateExpression(token.innerContent, value, path, errors);
     }
     if (token.type === "variable") {
       checkVariableContent(token, value, path, errors);
@@ -50756,14 +46310,25 @@ function validateExpressions(automation) {
   traverseStringValues(automation, (value, path) => {
     validateStringValue(value, path, errors);
   });
+  traverseInstructions(automation, (instruction, path) => {
+    const conditions = instruction.conditions;
+    if (!conditions || typeof conditions !== "object")
+      return;
+    for (const key of Object.keys(conditions)) {
+      if (key !== "default") {
+        validateExpression(key, key, `${path}/conditions/${key}`, errors);
+      }
+    }
+  });
   return errors;
 }
 var init_expressionValidation = __esm({
   "linter/dist/src/expressionValidation.js"() {
     "use strict";
-    init_acorn();
     init_expressionParser();
     init_knownFunctions();
+    init_dsulGrammar();
+    init_instructionTraversal();
   }
 });
 

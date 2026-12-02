@@ -5,7 +5,6 @@ import {
   validateDelimiters,
   extractFunctionCalls,
   extractIdentifiers,
-  toJavaScript,
   traverseStringValues,
   hasExpressions,
 } from '../src/expressionParser';
@@ -52,6 +51,18 @@ describe('expressionParser', () => {
       expect(tokens[0].innerContent).toBe('myVar');
       expect(tokens[0].start).toBe(0);
       expect(tokens[0].end).toBe(9);
+    });
+
+    it('should keep a nested {% %} inside its outer expression', () => {
+      const tokens = extractExpressions('{% date({% {{a}} + 1 %}).iso %}');
+      expect(tokens).toHaveLength(1);
+      expect(tokens[0].type).toBe('expression');
+      expect(tokens[0].innerContent).toBe(' date({% {{a}} + 1 %}).iso ');
+    });
+
+    it('should return a dynamic variable name as one variable token', () => {
+      const tokens = extractExpressions('{{map[{{key}}]}} and {{other}}');
+      expect(tokens.map(t => t.innerContent)).toEqual(['map[{{key}}]', 'other']);
     });
 
     it('should handle expressions containing % characters', () => {
@@ -127,10 +138,13 @@ describe('expressionParser', () => {
       expect(calls[0].end).toBe(4);
     });
 
-    it('should handle functions with whitespace before parenthesis', () => {
-      const calls = extractFunctionCalls('date  ()');
-      expect(calls).toHaveLength(1);
-      expect(calls[0].name).toBe('date');
+    it('should not read a word followed by a space and ( as a call, like the grammar', () => {
+      expect(extractFunctionCalls('date  ()')).toHaveLength(0);
+    });
+
+    it('should ignore keywords and words inside string literals', () => {
+      const calls = extractFunctionCalls('{{a}} and ({{b}} or "see (docs)")');
+      expect(calls).toHaveLength(0);
     });
 
     it('should return empty array when no functions', () => {
@@ -182,32 +196,15 @@ describe('expressionParser', () => {
       expect(identifiers[0].end).toBe(5);
     });
 
+    it('should not match identifiers inside regex literals', () => {
+      const identifiers = extractIdentifiers('regex(/abc/i) + x');
+      expect(identifiers.map(i => i.name)).toEqual(['x']);
+    });
+
     it('should handle identifiers with underscores and numbers', () => {
       const identifiers = extractIdentifiers('my_var2 + _test');
       expect(identifiers).toHaveLength(2);
       expect(identifiers.map(i => i.name)).toEqual(['my_var2', '_test']);
-    });
-  });
-
-  describe('toJavaScript', () => {
-    it('should convert "{{a}} + {{b}}" to "__var__ + __var__"', () => {
-      const result = toJavaScript('{{a}} + {{b}}');
-      expect(result).toBe('__var__ + __var__');
-    });
-
-    it('should handle complex expressions', () => {
-      const result = toJavaScript('{{user.name}} ? {{user.id}} : "default"');
-      expect(result).toBe('__var__ ? __var__ : "default"');
-    });
-
-    it('should preserve non-variable parts', () => {
-      const result = toJavaScript('date() + 1');
-      expect(result).toBe('date() + 1');
-    });
-
-    it('should handle nested variables in expressions', () => {
-      const result = toJavaScript('{{a}} + {{b}} * {{c}}');
-      expect(result).toBe('__var__ + __var__ * __var__');
     });
   });
 

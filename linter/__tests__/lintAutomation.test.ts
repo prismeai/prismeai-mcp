@@ -294,8 +294,7 @@ describe('lintAutomation', () => {
 
         it(`${automationName} should pass basic validation`, () => {
           const automation = loadAutomation(file);
-          // Disable expression validation for sample automations
-          const result = lintAutomation(automation, { validateExpressions: false });
+          const result = lintAutomation(automation);
           expect(result.valid).toBe(true);
           expect(result.errors).toEqual([]);
         });
@@ -344,6 +343,12 @@ describe('lintAutomation', () => {
           // Only test basic validation - some files may have structural issues in strict mode
           const result = lintAutomation(automation, { validateExpressions: false });
           expect(result.valid).toBe(true);
+        });
+
+        it(`${automationName} fails expression validation`, () => {
+          const result = lintAutomation(loadAutomation(file));
+          expect(result.valid).toBe(false);
+          expect(result.errors.some((e) => e.keyword === 'expression')).toBe(true);
         });
       });
     });
@@ -662,8 +667,8 @@ describe('lintAutomation', () => {
             do: [
               {
                 conditions: {
-                  '{% x > 5 %}': [{ set: { name: 'y', value: 10 } }],
-                  '{% x < 0 %}': [{ set: { name: 'y', value: 0 } }],
+                  '{% {{x}} > 5 %}': [{ set: { name: 'y', value: 10 } }],
+                  '{% {{x}} < 0 %}': [{ set: { name: 'y', value: 0 } }],
                   default: [{ set: { name: 'y', value: 5 } }],
                 },
               },

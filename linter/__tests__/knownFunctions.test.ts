@@ -1,8 +1,8 @@
 import {
   KNOWN_FUNCTIONS,
   isKnownFunction,
-  JS_KEYWORDS,
-  isJsKeyword,
+  DSUL_KEYWORDS,
+  isDsulKeyword,
 } from '../src/knownFunctions';
 
 describe('knownFunctions', () => {
@@ -127,42 +127,28 @@ describe('knownFunctions', () => {
     });
   });
 
-  describe('JS_KEYWORDS', () => {
-    it('should be a Set', () => {
-      expect(JS_KEYWORDS).toBeInstanceOf(Set);
-    });
-
-    it('should contain JavaScript literals and keywords', () => {
-      // Literals
-      expect(JS_KEYWORDS.has('true')).toBe(true);
-      expect(JS_KEYWORDS.has('false')).toBe(true);
-      expect(JS_KEYWORDS.has('null')).toBe(true);
-      expect(JS_KEYWORDS.has('undefined')).toBe(true);
-      expect(JS_KEYWORDS.has('NaN')).toBe(true);
-      expect(JS_KEYWORDS.has('Infinity')).toBe(true);
-
-      // Reserved words
-      expect(JS_KEYWORDS.has('this')).toBe(true);
-      expect(JS_KEYWORDS.has('new')).toBe(true);
-      expect(JS_KEYWORDS.has('typeof')).toBe(true);
-      expect(JS_KEYWORDS.has('instanceof')).toBe(true);
+  describe('DSUL_KEYWORDS', () => {
+    it('should contain the grammar keywords', () => {
+      for (const keyword of ['and', 'or', 'not', 'in', 'matches', 'equals', 'exists', 'true', 'false', 'null', 'undefined']) {
+        expect(DSUL_KEYWORDS.has(keyword)).toBe(true);
+      }
     });
   });
 
-  describe('isJsKeyword', () => {
-    it('should return true for JavaScript keywords', () => {
-      expect(isJsKeyword('true')).toBe(true);
-      expect(isJsKeyword('false')).toBe(true);
-      expect(isJsKeyword('null')).toBe(true);
-      expect(isJsKeyword('undefined')).toBe(true);
-      expect(isJsKeyword('this')).toBe(true);
+  describe('isDsulKeyword', () => {
+    it('should match keywords case-insensitively like the runtime lexer', () => {
+      expect(isDsulKeyword('and')).toBe(true);
+      expect(isDsulKeyword('AND')).toBe(true);
+      expect(isDsulKeyword('Matches')).toBe(true);
+      expect(isDsulKeyword('TRUE')).toBe(true);
     });
 
     it('should return false for non-keywords', () => {
-      expect(isJsKeyword('myVar')).toBe(false);
-      expect(isJsKeyword('date')).toBe(false);
-      expect(isJsKeyword('someIdentifier')).toBe(false);
-      expect(isJsKeyword('')).toBe(false);
+      expect(isDsulKeyword('myVar')).toBe(false);
+      expect(isDsulKeyword('date')).toBe(false);
+      expect(isDsulKeyword('android')).toBe(false);
+      expect(isDsulKeyword('this')).toBe(false);
+      expect(isDsulKeyword('')).toBe(false);
     });
   });
 });

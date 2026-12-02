@@ -1,0 +1,8 @@
+# EXPRESSION ERROR: indexing the result of a function call
+# Only one `.key` may follow a call (`date(x).iso`); store the call result in a variable first.
+slug: callResultIndex
+name: Test/Call result index
+do:
+  - set:
+      name: first
+      value: '{% split({{path}}, ".")[0] %}'  # INVALID

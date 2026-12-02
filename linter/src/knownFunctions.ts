@@ -121,39 +121,27 @@ export function isKnownFunction(name: string): boolean {
 }
 
 /**
- * JavaScript built-in identifiers that are valid in expressions
- * but are not function calls (used for raw variable detection).
+ * Keywords of the expression grammar (prisme.ai condition-eval grammar.ne), plus the `not`
+ * of `not in` / `not matches` / `not equals` / `not exists`. Any other bare word is a string literal.
  */
-export const JS_KEYWORDS = new Set([
-  // Literals
+export const DSUL_KEYWORDS = new Set([
+  'and',
+  'or',
+  'not',
+  'in',
+  'matches',
+  'equals',
+  'exists',
   'true',
   'false',
   'null',
   'undefined',
-  'NaN',
-  'Infinity',
-
-  // Reserved words that might appear in expressions
-  'this',
-  'new',
-  'typeof',
-  'instanceof',
-  'in',
-  'of',
-  'void',
-  'delete',
-
-  // Control flow (shouldn't appear but listed for safety)
-  'if',
-  'else',
-  'return',
 ]);
 
 /**
- * Check if an identifier is a JavaScript keyword or built-in.
+ * Check if an identifier is a grammar keyword. The runtime lexer matches them case-insensitively.
  * @param name - The identifier to check
- * @returns true if it's a JS keyword/built-in, false otherwise
  */
-export function isJsKeyword(name: string): boolean {
-  return JS_KEYWORDS.has(name);
+export function isDsulKeyword(name: string): boolean {
+  return DSUL_KEYWORDS.has(name.toLowerCase());
 }
