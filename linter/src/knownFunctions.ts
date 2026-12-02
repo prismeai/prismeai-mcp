@@ -1,17 +1,7 @@
 /**
- * Whitelist of known Prisme.ai expression functions.
- * Functions not in this list will trigger an 'unknownFunction' error.
- *
- * Categories:
- * - Date: date manipulation and formatting
- * - UUID: unique identifier generation
- * - Math: mathematical operations
- * - String: string manipulation
- * - JSON: JSON parsing and stringification
- * - Object: object manipulation
- * - URL: URL handling
- * - Type checking: type validation helpers
- * - Pattern matching: regex and JSON matching
+ * Functions the runtime knows: the `switch` of prisme.ai
+ * services/runtime/deps/condition-eval/src/interpreter/FunctionCall.ts (synced at 517033594).
+ * Any other name throws "Unknown function" at runtime. Names are case-sensitive.
  */
 export const KNOWN_FUNCTIONS = new Set([
   // Date
@@ -22,10 +12,10 @@ export const KNOWN_FUNCTIONS = new Set([
 
   // Math
   'rand',
+  'number',
   'round',
   'ceil',
   'floor',
-  'abs',
   'min',
   'max',
 
@@ -38,16 +28,7 @@ export const KNOWN_FUNCTIONS = new Set([
   'replace',
   'sanitize',
   'trim',
-  'startsWith',
-  'endsWith',
-  'includes',
-  'indexOf',
   'slice',
-  'substring',
-  'padStart',
-  'padEnd',
-  'repeat',
-  'match',
 
   // JSON
   'json',
@@ -55,60 +36,21 @@ export const KNOWN_FUNCTIONS = new Set([
 
   // Object
   'deepmerge',
-  'keys',
-  'values',
-  'entries',
-  'fromEntries',
-  'assign',
 
   // URL
   'URLSearchParams',
   'URL',
-  'encodeURIComponent',
-  'decodeURIComponent',
-  'encodeURI',
-  'decodeURI',
 
   // Type checking
   'isArray',
   'isObject',
   'isString',
   'isNumber',
-  'isBoolean',
-  'isNull',
-  'isUndefined',
-  'typeof',
 
   // Pattern matching
   'regex',
+  'regexp',
   'jsonmatch',
-
-  // Array
-  'filter',
-  'map',
-  'reduce',
-  'find',
-  'findIndex',
-  'some',
-  'every',
-  'flat',
-  'flatMap',
-  'sort',
-  'reverse',
-  'concat',
-  'length',
-
-  // Conversion
-  'Number',
-  'String',
-  'Boolean',
-  'parseInt',
-  'parseFloat',
-
-  // Object/Array utilities
-  'Array',
-  'Object',
-  'JSON',
 ]);
 
 /**

@@ -44792,10 +44792,10 @@ var init_knownFunctions = __esm({
       "uuid",
       // Math
       "rand",
+      "number",
       "round",
       "ceil",
       "floor",
-      "abs",
       "min",
       "max",
       // String
@@ -44807,69 +44807,24 @@ var init_knownFunctions = __esm({
       "replace",
       "sanitize",
       "trim",
-      "startsWith",
-      "endsWith",
-      "includes",
-      "indexOf",
       "slice",
-      "substring",
-      "padStart",
-      "padEnd",
-      "repeat",
-      "match",
       // JSON
       "json",
       "unsafejson",
       // Object
       "deepmerge",
-      "keys",
-      "values",
-      "entries",
-      "fromEntries",
-      "assign",
       // URL
       "URLSearchParams",
       "URL",
-      "encodeURIComponent",
-      "decodeURIComponent",
-      "encodeURI",
-      "decodeURI",
       // Type checking
       "isArray",
       "isObject",
       "isString",
       "isNumber",
-      "isBoolean",
-      "isNull",
-      "isUndefined",
-      "typeof",
       // Pattern matching
       "regex",
-      "jsonmatch",
-      // Array
-      "filter",
-      "map",
-      "reduce",
-      "find",
-      "findIndex",
-      "some",
-      "every",
-      "flat",
-      "flatMap",
-      "sort",
-      "reverse",
-      "concat",
-      "length",
-      // Conversion
-      "Number",
-      "String",
-      "Boolean",
-      "parseInt",
-      "parseFloat",
-      // Object/Array utilities
-      "Array",
-      "Object",
-      "JSON"
+      "regexp",
+      "jsonmatch"
     ]);
     DSUL_KEYWORDS = /* @__PURE__ */ new Set([
       "and",
