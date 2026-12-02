@@ -1,8 +1,7 @@
 ---
 name: dsul-rules
 description: >-
-  Référence des pièges DSUL & Custom Code Prisme.ai qui passent `validate_automation`
-  mais explosent au runtime (InvalidExpressionSyntax, Function not found, comparaisons
+  Référence des pièges DSUL & Custom Code Prisme.ai qui explosent au runtime (InvalidExpressionSyntax, Function not found, comparaisons
   silencieusement fausses, OOM…). À consulter AVANT d'écrire ou de débugger toute
   automation, expression `{% %}`/`{{ }}`, fonction Custom Code, condition, ou requête
   Collection. Déclencheurs : "pourquoi mon automation 500", "InvalidExpressionSyntax",
@@ -12,9 +11,9 @@ allowed-tools: Read, Grep, Glob, mcp__prisme-ai-builder__validate_automation, mc
 
 # `/dsul-rules` — Pièges DSUL & Custom Code Prisme.ai
 
-Catalogue des erreurs qui **passent `validate_automation` mais cassent au runtime**.
-La règle d'or : `validate_automation` valide la *syntaxe YAML/DSUL statique*, pas le
-comportement à l'exécution. Tout ce qui suit n'apparaît qu'avec des données réelles.
+Catalogue des erreurs DSUL qui cassent au runtime. `validate_automation` parse les
+expressions `{% %}` et les clés de `conditions` avec la grammaire du runtime : il attrape
+le §1. Il ne voit pas le comportement à l'exécution : le reste n'apparaît qu'avec des données réelles.
 
 > **Mode d'emploi** : lire la section qui correspond au symptôme, appliquer le *fix*.
 > Chaque règle suit le format **Symptôme → Pourquoi → Fix**. En cas de doute sur la
@@ -30,7 +29,7 @@ variables + un jeu de fonctions whitelistées (`lower`, `upper`, `json`, `date`,
 
 ### 1.1 — Pas de ternaire `cond ? a : b`
 
-- **Symptôme** : `InvalidExpressionSyntax: invalid syntax` au runtime. **Non attrapé** par `validate_automation`.
+- **Symptôme** : `InvalidExpressionSyntax: invalid syntax` au runtime. Attrapé par `validate_automation` (« Invalid expression syntax »).
 - **Pourquoi** : le moteur n'a pas d'opérateur ternaire. Piège classique sur les `output:` booléens des helpers (`setupOk: '{% {{x}} ? true : false %}'`) → 500 avant toute assertion.
 - **Fix** : pré-`set` la variable puis la basculer avec un bloc `conditions:` :
   ```yaml
@@ -45,7 +44,7 @@ variables + un jeu de fonctions whitelistées (`lower`, `upper`, `json`, `date`,
 
 ### 1.2 — Pas de littéral tableau `[]` (ni `|| []`)
 
-- **Symptôme** : `{% {{x}} || [] %}` → `InvalidExpressionSyntax` pointant sur le `[]`. **Non attrapé** par `validate_automation` (ne casse qu'avec des données réelles, surtout un tableau non vide).
+- **Symptôme** : `{% {{x}} || [] %}` → `InvalidExpressionSyntax` pointant sur le `[]`. Attrapé par `validate_automation` (« Invalid expression syntax »).
 - **Pourquoi** : le parser n'accepte pas les littéraux tableau. A causé le bug #2599 (injection de scope `attachments`/`attachment_urls` dans agent-factory → crash à chaque tool call avec pièce jointe → agent en attente infinie).
 - **Fix** : passer la variable telle quelle → `value: '{{x}}'` (undefined injecte vide). Si un défaut est vraiment nécessaire, garantir que la variable est toujours définie **en amont** (init `[]` puis threading), jamais via `|| []` dans `{% %}`.
 
@@ -235,4 +234,4 @@ Le CC tourne dans un service isolé, **sans auth ambiante**. Upload anonyme vers
 9. État durable par user → module `secrets`, pas `scope: user`.
 10. Custom Code : pas de `#`, pas de `type: array`/`oneOf`, **pas de `description` fonction-level** (§8.7bis), fonctions vérifiées appelables après push (deploy = push + bump clé racine `lastDeploySync` pour forcer le vrai diff → §8.5).
 11. Collection : champs déclarés au schéma, `insertedId` pas `_id`.
-12. Lancer `validate_automation` — puis se rappeler qu'il ne couvre AUCUNE règle ci-dessus.
+12. Lancer `validate_automation` — il couvre le §1, aucune des règles suivantes.

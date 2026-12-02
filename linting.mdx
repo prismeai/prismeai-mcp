@@ -144,13 +144,15 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | `join(array, delimiter)` | Join array into string | `{% join(['one', 'two', 'three'], ',') %}` → `"one,two,three"` |
 | `replace(str, search, replacement)` | Replace substring | `{% replace('hello world', 'world', 'there') %}` → `"hello there"` |
 | `sanitize(str)` | Sanitize HTML entities | `{% sanitize('<b>Hello</b>') %}` |
+| `trim(str)` | Remove leading and trailing whitespace | `{% trim({{str}}) %}` |
+| `slice(value, start, end)` | Slice a string or an array | `{% slice({{arr}}, 0, 5) %}` |
 
 ### JSON Functions
 
 | Function | Description | Example |
 |----------|-------------|---------|
 | `json(string)` | Parse JSON string to object | `{% json('{"foo": "bar"}') %}` → `{ foo: "bar" }` |
-| `json(object)` | Stringify object to JSON | `{% json({"foo": "bar"}) %}` → `'{"foo":"bar"}'` |
+| `json(object)` | Stringify object to JSON | `{% json({{object}}) %}` → `'{"foo":"bar"}'` |
 | `unsafejson(str)` | Extract JSON from mixed text (never throws) | `{% unsafejson('Result: ["a","b"]') %}` → `["a","b"]` |
 
 ### Date Functions
@@ -160,7 +162,6 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | `date(dateStr, format)` | Format date | `{% date("2023-03-31T17:07:23.975Z", "l") %}` → `"3/31/2023"` |
 | `date(dateStr, format, locale)` | Format with locale | `{% date("2023-03-31T17:07:23.975Z", "LT", "fr") %}` → `"19:07"` |
 | `date(dateStr, format, locale, timezone)` | Format with timezone | `{% date("2023-03-31T17:07:23.975Z", "LT", "fr", "America/New_York") %}` → `"13:07"` |
-| `elapsed(dateStr, unit, value)` | Check if time has elapsed | `{% elapsed("2022-04-13T08:00:05.493Z", "seconds", 10) %}` |
 
 **Date Format Tokens:**
 - `l` - Short date (3/31/2023)
@@ -171,10 +172,6 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 - `DD/MM/YYYY` - Custom format
 - See [Day.js documentation](https://day.js.org/docs/en/display/format) for all tokens
 
-**Elapsed Unit Options:**
-- `seconds`, `minutes`, `hours`, `days`, `weeks`, `months`, `years`
-- `day` (day of week: 0=Sunday, 3=Wednesday)
-
 ### Math Functions
 
 | Function | Description | Example |
@@ -184,6 +181,9 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | `round(value)` | Round to nearest integer | `{% round(10.6) %}` → `11` |
 | `round(value, decimals)` | Round to decimal places | `{% round(10.26, 1) %}` → `10.3` |
 | `ceil(value)` | Round up to nearest integer | `{% ceil(10.1) %}` → `11` |
+| `floor(value)` | Round down to nearest integer | `{% floor(10.9) %}` → `10` |
+| `min(a, b, …)` / `max(a, b, …)` | Smallest / largest number (also takes an array) | `{% max({{a}}, 0) %}` |
+| `number(value)` | Parse an integer (`parseInt`) | `{% number("42") %}` → `42` |
 
 **Math Operators (in expressions):**
 ```yaml
@@ -200,7 +200,7 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | Function | Description | Example |
 |----------|-------------|---------|
 | `URLSearchParams(str).asJSON` | Parse query string to object | `{% URLSearchParams("key1=value1&key2=value2").asJSON %}` |
-| `URLSearchParams(obj).asString` | Convert object to query string | `{% URLSearchParams({foo: "bar"}).asString %}` → `"foo=bar"` |
+| `URLSearchParams(obj).asString` | Convert object to query string | `{% URLSearchParams({{params}}).asString %}` → `"foo=bar"` |
 | `URL(urlStr)` | Parse complete URL to object | `{% URL("https://example.com/path?q=1").hostname %}` |
 
 **URL Object Properties:**
@@ -225,6 +225,15 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | `isObject(value)` | Check if value is object | `{% isObject({{someVariable}}) %}` |
 | `isString(value)` | Check if value is string | `{% isString({{someVariable}}) %}` |
 | `isNumber(value)` | Check if value is number | `{% isNumber({{someVariable}}) %}` |
+
+### Other Functions
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `uuid()` | Random UUID | `{% uuid() %}` |
+| `regex(pattern)` / `regexp(pattern)` | Build a regex, for `matches` or `replace` | `{% replace({{str}}, regex("/a/g"), "b") %}` |
+| `jsonmatch(object, condition)` | Test an object against a MongoDB-style condition | `{% jsonmatch({{doc}}, {{condition}}) %}` |
+| `deepmerge(a, b)` | Deep-merge two objects | `{% deepmerge({{defaults}}, {{overrides}}) %}` |
 
 ---
 
@@ -402,14 +411,12 @@ value: "{% Number({{str}}) %}"
 value: "{% Boolean({{value}}) %}"
 value: "{% encodeURIComponent({{str}}) %}"
 value: "{% decodeURIComponent({{str}}) %}"
-value: "{% trim({{str}}) %}"
 value: "{% substring({{str}}, 0, 5) %}"
 value: "{% indexOf({{str}}, 'x') %}"
 value: "{% includes({{str}}, 'x') %}"
 value: "{% startsWith({{str}}, 'x') %}"
 value: "{% endsWith({{str}}, 'x') %}"
 value: "{% concat({{arr1}}, {{arr2}}) %}"
-value: "{% slice({{arr}}, 0, 5) %}"
 value: "{% sort({{arr}}) %}"
 value: "{% reverse({{arr}}) %}"
 value: "{% push({{arr}}, {{item}}) %}"
@@ -511,6 +518,8 @@ For quick reference, here is the **complete list** of allowed functions in `{% %
 - `join(array, delimiter)`
 - `replace(str, search, replacement)`
 - `sanitize(str)`
+- `trim(str)`
+- `slice(value, start, end)`
 
 ### JSON
 - `json(value)` - Parse or stringify
@@ -518,13 +527,14 @@ For quick reference, here is the **complete list** of allowed functions in `{% %
 
 ### Date
 - `date(dateStr, format)` / `date(dateStr, format, locale)` / `date(dateStr, format, locale, timezone)`
-- `elapsed(dateStr, unit, value)`
 
 ### Math
 - `rand()` / `rand(min, max)`
 - `round(value)` / `round(value, decimals)`
-- `ceil(value)`
-- Operators: `+`, `-`, `*`, `/`, `%`
+- `ceil(value)` / `floor(value)`
+- `min(...)` / `max(...)`
+- `number(value)`
+- Operators: `+`, `-`, `*`, `/`, `%`, `^`
 
 ### URL
 - `URLSearchParams(value).asJSON`
@@ -537,11 +547,22 @@ For quick reference, here is the **complete list** of allowed functions in `{% %
 - `isString(value)`
 - `isNumber(value)`
 
+### Other
+- `uuid()`
+- `regex(pattern)` / `regexp(pattern)`
+- `jsonmatch(object, condition)`
+- `deepmerge(a, b)`
+
+Function names are case-sensitive; any other name fails at runtime with "Unknown function".
+
 ### Operators (in conditions and expressions)
-- Comparison: `>`, `>=`, `<`, `<=`, `==`, `=`, `!=`, `!==`
-- Logical: `and`, `&&`, `or`, `||`, `!`
+- Comparison: `>`, `>=`, `<`, `<=`, `==`, `=`, `!=`, `!==`, `equals`
+- Logical: `and`, `&&`, `or`, `||`, `!` (`and` / `or` share one precedence level and group from the right)
 - Membership: `in`, `not in`
-- Matching: `matches`
+- Matching: `matches`, `not matches`
+- Existence: `exists`, `not exists`
+
+Conditions and `{% %}` share one grammar. It has no ternary (`? :`), no array or object literals, and only one `.key` after a call (`date(x).iso`, not `split(x, ".")[0]`).
 
 ---
 
