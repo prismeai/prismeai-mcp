@@ -3,6 +3,35 @@ import FormData from 'form-data';
 import { createExtraCaAgent } from './tls.js';
 import { encodePathSegment } from './path-encoding.js';
 
+/**
+ * Percent-encode every query key and value down to RFC 3986 unreserved
+ * characters. axios' default serializer writes a space as "+" and leaves
+ * ":" "," "$" raw, and encodeURIComponent leaves "!'()*" raw: the API
+ * gateway's request validator answers 400 "must be url encoded" on all of
+ * them. Set on the axios defaults so every client and request below uses it.
+ */
+export function encodeQueryComponent(value: string): string {
+    return encodeURIComponent(value).replace(
+        /[!'()*]/g,
+        (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+    );
+}
+axios.defaults.paramsSerializer = { encode: encodeQueryComponent };
+
+/**
+ * Search filters are plain text. A caller that percent-encoded one itself
+ * ("My%20Workspace") would otherwise search for the literal escape and match
+ * nothing, so a value holding valid escapes is decoded once.
+ */
+function plainText(value?: string): string | undefined {
+    if (!value || !/%[0-9a-f]{2}/i.test(value)) return value;
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
+
 export interface EnvironmentConfig {
     apiUrl: string;
     apiKey?: string;
@@ -686,7 +715,13 @@ export class PrismeApiClient {
 
     async listApps(params?: ListAppsParams, apiUrl?: string, environment?: string): Promise<App[]> {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get('/apps', { params });
+        const response = await client.get('/apps', {
+            params: params && {
+                ...params,
+                text: plainText(params.text),
+                labels: plainText(params.labels),
+            },
+        });
         return response.data;
     }
 
@@ -791,7 +826,14 @@ export class PrismeApiClient {
 
     async searchWorkspaces(params?: SearchWorkspacesParams, apiUrl?: string, environment?: string): Promise<WorkspaceSearchResult[]> {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get('/workspaces', { params });
+        const response = await client.get('/workspaces', {
+            params: params && {
+                ...params,
+                search: plainText(params.search),
+                name: plainText(params.name),
+                labels: plainText(params.labels),
+            },
+        });
         return response.data;
     }
 
