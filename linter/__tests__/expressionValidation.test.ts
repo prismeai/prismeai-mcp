@@ -264,6 +264,32 @@ describe('expression validation', () => {
     });
   });
 
+  describe('comment instructions', () => {
+    const invalidText = 'Not evaluated: {% {{a}} ? 1 : 2 %}, {% %} and {{unclosed';
+
+    it('should skip the text of a comment instruction, at any depth', () => {
+      const automation = {
+        name: 'test',
+        do: [
+          { comment: invalidText },
+          { repeat: { on: '{{items}}', do: [{ comment: invalidText }] } },
+          { conditions: { '{{a}}': [{ comment: invalidText }], default: [] } },
+        ],
+      };
+      expect(validateExpressions(automation)).toEqual([]);
+    });
+
+    it('should still validate a comment key that is data, not an instruction', () => {
+      const automation = {
+        name: 'test',
+        do: [{ set: { name: 'x', value: [{ comment: '{% now() %}' }] } }],
+      };
+      const errors = validateExpressions(automation);
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['unknownFunction']);
+      expect(errors[0].instancePath).toBe('/do[0]/set/value[0]/comment');
+    });
+  });
+
   describe('condition keys', () => {
     const conditionsOf = (key: string) => ({
       name: 'test',

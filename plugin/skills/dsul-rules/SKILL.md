@@ -48,9 +48,9 @@ variables + un jeu de fonctions whitelistées (`lower`, `upper`, `json`, `date`,
 - **Pourquoi** : le parser n'accepte pas les littéraux tableau. A causé le bug #2599 (injection de scope `attachments`/`attachment_urls` dans agent-factory → crash à chaque tool call avec pièce jointe → agent en attente infinie).
 - **Fix** : passer la variable telle quelle → `value: '{{x}}'` (undefined injecte vide). Si un défaut est vraiment nécessaire, garantir que la variable est toujours définie **en amont** (init `[]` puis threading), jamais via `|| []` dans `{% %}`.
 
-### 1.3 — Jamais de littéral `{{` dans une expression / condition / `comment:`
+### 1.3 — Jamais de littéral `{{` dans une expression / condition
 
-- **Symptôme** : `InvalidVariableNameError: Invalid variable name : unterminated` (l'erreur runtime `..`). Ici `validate_automation` **le voit** ("Unclosed variable reference: missing }}"), même dans un `comment:`.
+- **Symptôme** : `InvalidVariableNameError: Invalid variable name : unterminated` (l'erreur runtime `..`). Ici `validate_automation` **le voit** ("Unclosed variable reference: missing }}"). Un `comment:` n'est ni interpolé par le runtime, ni linté : son texte est libre.
 - **Pourquoi** : l'interpolateur scanne toute chaîne DSUL pour `{{` ; un `{{` sans `}}` correspondant est une ref non terminée. Piège canonique : le guard OAuth `'{{cleanX}} matches "{{"'` (censé détecter un binding `{{secret.x}}` non résolu).
 - **Fix** : faire la détection en Custom Code, jamais dans une expression DSUL :
   ```js

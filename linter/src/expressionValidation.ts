@@ -277,7 +277,12 @@ export function validateExpressions(automation: unknown): ErrorObject[] {
     return errors;
   }
 
-  traverseStringValues(automation, (value, path) => {
+  // The runtime never interpolates a comment instruction
+  const withoutComments = JSON.parse(JSON.stringify(automation));
+  traverseInstructions(withoutComments, (instruction) => {
+    if (Object.keys(instruction)[0] === 'comment') delete instruction.comment;
+  });
+  traverseStringValues(withoutComments, (value, path) => {
     validateStringValue(value, path, errors);
   });
 

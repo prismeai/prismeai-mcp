@@ -46266,7 +46266,12 @@ function validateExpressions(automation) {
   if (!automation || typeof automation !== "object") {
     return errors;
   }
-  traverseStringValues(automation, (value, path) => {
+  const withoutComments = JSON.parse(JSON.stringify(automation));
+  traverseInstructions(withoutComments, (instruction) => {
+    if (Object.keys(instruction)[0] === "comment")
+      delete instruction.comment;
+  });
+  traverseStringValues(withoutComments, (value, path) => {
     validateStringValue(value, path, errors);
   });
   traverseInstructions(automation, (instruction, path) => {

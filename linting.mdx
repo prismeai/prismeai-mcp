@@ -73,6 +73,8 @@ value: "{{data[{{category}}][{{itemId}}]}}"
 
 In Prisme.ai automations, comments between instructions must use the `comment:` instruction, NOT standard YAML comments (`#`). YAML comments placed between list items in the `do:` block are ignored and can cause confusion.
 
+The runtime never evaluates a `comment:` instruction, so the linter skips its text: `{{ }}` and `{% %}` may appear there freely.
+
 #### ❌ INVALID Examples (YAML Comments Between Instructions)
 
 ```yaml
