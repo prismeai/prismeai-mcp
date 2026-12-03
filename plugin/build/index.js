@@ -46275,7 +46275,7 @@ function validateExpressions(automation) {
       return;
     for (const key of Object.keys(conditions)) {
       if (key !== "default") {
-        validateExpression(key, key, `${path}/conditions/${key}`, errors);
+        validateExpression(key, key, `${path}.conditions.${key}`, errors);
       }
     }
   });

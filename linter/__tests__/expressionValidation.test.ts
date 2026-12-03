@@ -274,7 +274,7 @@ describe('expression validation', () => {
       const errors = validateExpressions(conditionsOf('{{x}} in ["a", "b"]'));
       expect(errors).toHaveLength(1);
       expect(errors[0].params?.expressionType).toBe('invalidSyntax');
-      expect(errors[0].instancePath).toBe('/do[0]/conditions/{{x}} in ["a", "b"]');
+      expect(errors[0].instancePath).toBe('/do[0].conditions.{{x}} in ["a", "b"]');
     });
 
     it('should reject a composed bracket key, which works as a value but not as a raw key', () => {
@@ -304,7 +304,7 @@ describe('expression validation', () => {
       };
       const errors = validateExpressions(automation);
       expect(errors.map((e) => e.params?.expressionType)).toEqual(['invalidSyntax']);
-      expect(errors[0].instancePath).toBe('/do[0].try.do[0].repeat.do[0]/conditions/{{a}} ? 1 : 2');
+      expect(errors[0].instancePath).toBe('/do[0].try.do[0].repeat.do[0].conditions.{{a}} ? 1 : 2');
     });
   });
 

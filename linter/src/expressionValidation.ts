@@ -287,7 +287,7 @@ export function validateExpressions(automation: unknown): ErrorObject[] {
     if (!conditions || typeof conditions !== 'object') return;
     for (const key of Object.keys(conditions)) {
       if (key !== 'default') {
-        validateExpression(key, key, `${path}/conditions/${key}`, errors);
+        validateExpression(key, key, `${path}.conditions.${key}`, errors);
       }
     }
   });
