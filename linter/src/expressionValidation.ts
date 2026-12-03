@@ -142,6 +142,28 @@ function checkRawVariables(
 }
 
 /**
+ * Explain the most common syntax error: a `-` in a dot path, e.g. {{res.headers.x-api-key}}.
+ * Plain interpolation reads it, but the expression grammar has no `-` inside a variable.
+ */
+function explainHyphenatedPath(exprContent: string): string | null {
+  for (const [variable, content] of exprContent.matchAll(/\{\{([^{}]*)\}\}/g)) {
+    // Bracket keys and quoted strings may hold a `-`
+    const dotPath = content.replace(/\[[^\[\]]*\]|"[^"]*"|'[^']*'/g, '');
+    const [root, ...segments] = dotPath.split('.');
+    const segment = segments.find((part) => part.includes('-'))?.trim();
+    const copy = 'copy the value into a variable with set first';
+    if (segment) {
+      const bracketed = variable.replace(`.${segment}`, `["${segment}"]`);
+      return `'-' in the path segment '${segment}' of ${variable} cannot be read in {% %} or a condition. Use brackets (${bracketed}) or ${copy}`;
+    }
+    if (root.includes('-')) {
+      return `'-' in the variable name of ${variable} cannot be read in {% %} or a condition: ${copy}`;
+    }
+  }
+  return null;
+}
+
+/**
  * Report a syntax error; returns true when the expression parses.
  */
 function checkSyntax(
@@ -152,9 +174,8 @@ function checkSyntax(
 ): boolean {
   const syntaxError = parseDsulExpression(exprContent);
   if (syntaxError) {
-    errors.push(
-      createError(path, 'invalidSyntax', `Invalid expression syntax: ${syntaxError}`, value)
-    );
+    const reason = explainHyphenatedPath(exprContent) ?? syntaxError;
+    errors.push(createError(path, 'invalidSyntax', `Invalid expression syntax: ${reason}`, value));
   }
   return !syntaxError;
 }
