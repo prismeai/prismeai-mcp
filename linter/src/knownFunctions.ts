@@ -29,6 +29,7 @@ export const KNOWN_FUNCTIONS = new Set([
   'sanitize',
   'trim',
   'slice',
+  'base64',
 
   // JSON
   'json',

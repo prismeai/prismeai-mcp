@@ -231,6 +231,7 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | Function | Description | Example |
 |----------|-------------|---------|
 | `uuid()` | Random UUID | `{% uuid() %}` |
+| `base64(str)` | Base64-encode a string (not an object or a list) | `{% base64({{str}}) %}` |
 | `regex(pattern)` / `regexp(pattern)` | Build a regex, for `matches` or `replace` | `{% replace({{str}}, regex("/a/g"), "b") %}` |
 | `jsonmatch(object, condition)` | Test an object against a MongoDB-style condition | `{% jsonmatch({{doc}}, {{condition}}) %}` |
 | `deepmerge(a, b)` | Deep-merge two objects | `{% deepmerge({{defaults}}, {{overrides}}) %}` |

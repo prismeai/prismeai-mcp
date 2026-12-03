@@ -14,7 +14,7 @@ describe('knownFunctions', () => {
     it('should contain exactly the functions of the runtime', () => {
       expect([...KNOWN_FUNCTIONS].sort()).toEqual(
         [
-          'URL', 'URLSearchParams', 'ceil', 'date', 'deepmerge', 'floor', 'isArray',
+          'URL', 'URLSearchParams', 'base64', 'ceil', 'date', 'deepmerge', 'floor', 'isArray',
           'isNumber', 'isObject', 'isString', 'join', 'json', 'jsonmatch', 'lower', 'max',
           'min', 'number', 'rand', 'regex', 'regexp', 'replace', 'round', 'sanitize',
           'slice', 'split', 'trim', 'truncate', 'unsafejson', 'upper', 'uuid',

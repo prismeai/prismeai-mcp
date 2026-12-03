@@ -44808,6 +44808,7 @@ var init_knownFunctions = __esm({
       "sanitize",
       "trim",
       "slice",
+      "base64",
       // JSON
       "json",
       "unsafejson",
