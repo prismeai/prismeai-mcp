@@ -1,0 +1,12 @@
+# EXPRESSION ERROR: composed bracket key in a condition key
+# Condition keys are not interpolated first, so `{{x}}.txt` inside the brackets is a syntax error.
+# Build the key with `set` first.
+slug: composedKeyInCondition
+name: Test/Composed key in condition
+do:
+  - conditions:
+      '{{files[{{name}}.txt]}}':  # INVALID
+        - set:
+            name: found
+            value: true
+      default: []

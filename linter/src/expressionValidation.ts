@@ -1,5 +1,4 @@
 import type { ErrorObject } from 'ajv';
-import * as acorn from 'acorn';
 import type { ExpressionErrorType, ExpressionErrorParams } from './types.js';
 import {
   traverseStringValues,
@@ -8,10 +7,11 @@ import {
   extractExpressions,
   extractFunctionCalls,
   extractIdentifiers,
-  toJavaScript,
 } from './expressionParser.js';
 import type { ExpressionToken } from './expressionParser.js';
-import { isKnownFunction, isJsKeyword } from './knownFunctions.js';
+import { isKnownFunction, isDsulKeyword } from './knownFunctions.js';
+import { parseDsulExpression } from './dsulGrammar.js';
+import { traverseInstructions } from './instructionTraversal.js';
 
 /**
  * Create an expression validation error in Ajv ErrorObject format.
@@ -100,7 +100,8 @@ function checkFunctionCalls(
 }
 
 /**
- * Detect raw variables missing {{}} in expression blocks.
+ * Warn about bare words: the runtime reads them as strings, so they run, but they often
+ * are a variable missing its {{}}.
  */
 function checkRawVariables(
   exprContent: string,
@@ -113,8 +114,8 @@ function checkRawVariables(
   const functionNames = new Set(functionCalls.map(f => f.name));
 
   for (const id of identifiers) {
-    // Skip if it's a JS keyword/built-in
-    if (isJsKeyword(id.name)) {
+    // Skip grammar keywords (and, or, in, matches, true, null…)
+    if (isDsulKeyword(id.name)) {
       continue;
     }
 
@@ -128,75 +129,52 @@ function checkRawVariables(
       continue;
     }
 
-    // Skip common property access patterns that are valid
-    // e.g., obj.length, arr.filter - the 'length' and 'filter' after dots
-    // This is a heuristic - we check if there's a dot before the identifier
-    // Note: This is simplified; full implementation would need AST
-
-    errors.push(
-      createError(
+    errors.push({
+      ...createError(
         path,
         'missingBrackets',
-        `Variable '${id.name}' should be wrapped in {{}} inside expression block`,
+        `Bare word '${id.name}' is read as the string "${id.name}": wrap a variable in {{}}, quote a literal`,
         value
-      )
-    );
+      ),
+      keyword: 'warning',
+    });
   }
 }
 
 /**
- * Detect object literals in expression blocks.
- * Object literals ({...}) are not valid in Prisme.ai expressions.
+ * Report a syntax error; returns true when the expression parses.
  */
-function checkObjectLiterals(
+function checkSyntax(
+  exprContent: string,
+  value: string,
+  path: string,
+  errors: ErrorObject[]
+): boolean {
+  const syntaxError = parseDsulExpression(exprContent);
+  if (syntaxError) {
+    errors.push(
+      createError(path, 'invalidSyntax', `Invalid expression syntax: ${syntaxError}`, value)
+    );
+  }
+  return !syntaxError;
+}
+
+/**
+ * Validate an expression: the content of a {% %} block or a raw `conditions` key,
+ * both parsed by the same runtime grammar.
+ */
+function validateExpression(
   exprContent: string,
   value: string,
   path: string,
   errors: ErrorObject[]
 ): void {
-  // Strip {{...}} variable references
-  let stripped = exprContent.replace(/\{\{.*?\}\}/g, ' ');
-  // Strip string literals "..." and '...'
-  stripped = stripped.replace(/"[^"]*"/g, ' ');
-  stripped = stripped.replace(/'[^']*'/g, ' ');
-
-  if (stripped.includes('{')) {
-    errors.push(
-      createError(
-        path,
-        'objectLiteralInExpression',
-        `Object literals are not supported in expression blocks`,
-        value
-      )
-    );
+  // A syntax error makes the heuristics below noise
+  if (!checkSyntax(exprContent, value, path, errors)) {
+    return;
   }
-}
-
-/**
- * Validate JavaScript syntax in expression blocks.
- */
-function checkJsSyntax(
-  exprContent: string,
-  value: string,
-  path: string,
-  errors: ErrorObject[]
-): void {
-  const jsCode = toJavaScript(exprContent);
-
-  try {
-    // Try to parse as an expression
-    acorn.parse(`(${jsCode})`, { ecmaVersion: 2020 });
-  } catch (err) {
-    const syntaxError = err as SyntaxError & { pos?: number };
-    errors.push(
-      createError(
-        path,
-        'invalidSyntax',
-        `Invalid JavaScript syntax in expression: ${syntaxError.message}`,
-        value
-      )
-    );
-  }
+  checkFunctionCalls(exprContent, value, path, errors);
+  checkRawVariables(exprContent, value, path, errors);
 }
 
 /**
@@ -270,19 +248,7 @@ function validateStringValue(
 
   for (const token of tokens) {
     if (token.type === 'expression') {
-      const exprContent = token.innerContent;
-
-      // Check function calls
-      checkFunctionCalls(exprContent, value, path, errors);
-
-      // Check for raw variables
-      checkRawVariables(exprContent, value, path, errors);
-
-      // Check JS syntax
-      checkJsSyntax(exprContent, value, path, errors);
-
-      // Check for object literals
-      checkObjectLiterals(exprContent, value, path, errors);
+      validateExpression(token.innerContent, value, path, errors);
     }
     if (token.type === 'variable') {
       // Check for operators that should use {% %} instead
@@ -298,11 +264,11 @@ function validateStringValue(
  * - Unclosed variable references {{
  * - Unclosed expression blocks {%
  * - Unknown function calls
- * - Raw variables missing {{}} in expression blocks
- * - Invalid JavaScript syntax
+ * - Bare words in expressions, returned with keyword `warning`
+ * - Expression syntax, in {% %} blocks and `conditions` keys
  *
  * @param automation - The automation object to validate
- * @returns Array of errors found (empty if valid)
+ * @returns Errors found, and the bare-word warnings (empty if valid)
  */
 export function validateExpressions(automation: unknown): ErrorObject[] {
   const errors: ErrorObject[] = [];
@@ -311,8 +277,24 @@ export function validateExpressions(automation: unknown): ErrorObject[] {
     return errors;
   }
 
-  traverseStringValues(automation, (value, path) => {
+  // The runtime never interpolates a comment instruction
+  const withoutComments = JSON.parse(JSON.stringify(automation));
+  traverseInstructions(withoutComments, (instruction) => {
+    if (Object.keys(instruction)[0] === 'comment') delete instruction.comment;
+  });
+  traverseStringValues(withoutComments, (value, path) => {
     validateStringValue(value, path, errors);
+  });
+
+  // Condition keys are parsed raw by the runtime, without interpolation
+  traverseInstructions(automation as { do?: unknown[] }, (instruction, path) => {
+    const conditions = instruction.conditions;
+    if (!conditions || typeof conditions !== 'object') return;
+    for (const key of Object.keys(conditions)) {
+      if (key !== 'default') {
+        validateExpression(key, key, `${path}.conditions.${key}`, errors);
+      }
+    }
   });
 
   return errors;

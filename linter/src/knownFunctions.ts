@@ -1,17 +1,7 @@
 /**
- * Whitelist of known Prisme.ai expression functions.
- * Functions not in this list will trigger an 'unknownFunction' error.
- *
- * Categories:
- * - Date: date manipulation and formatting
- * - UUID: unique identifier generation
- * - Math: mathematical operations
- * - String: string manipulation
- * - JSON: JSON parsing and stringification
- * - Object: object manipulation
- * - URL: URL handling
- * - Type checking: type validation helpers
- * - Pattern matching: regex and JSON matching
+ * Functions the runtime knows: the `switch` of prisme.ai
+ * services/runtime/deps/condition-eval/src/interpreter/FunctionCall.ts (synced at 517033594).
+ * Any other name throws "Unknown function" at runtime. Names are case-sensitive.
  */
 export const KNOWN_FUNCTIONS = new Set([
   // Date
@@ -22,10 +12,10 @@ export const KNOWN_FUNCTIONS = new Set([
 
   // Math
   'rand',
+  'number',
   'round',
   'ceil',
   'floor',
-  'abs',
   'min',
   'max',
 
@@ -38,16 +28,8 @@ export const KNOWN_FUNCTIONS = new Set([
   'replace',
   'sanitize',
   'trim',
-  'startsWith',
-  'endsWith',
-  'includes',
-  'indexOf',
   'slice',
-  'substring',
-  'padStart',
-  'padEnd',
-  'repeat',
-  'match',
+  'base64',
 
   // JSON
   'json',
@@ -55,60 +37,21 @@ export const KNOWN_FUNCTIONS = new Set([
 
   // Object
   'deepmerge',
-  'keys',
-  'values',
-  'entries',
-  'fromEntries',
-  'assign',
 
   // URL
   'URLSearchParams',
   'URL',
-  'encodeURIComponent',
-  'decodeURIComponent',
-  'encodeURI',
-  'decodeURI',
 
   // Type checking
   'isArray',
   'isObject',
   'isString',
   'isNumber',
-  'isBoolean',
-  'isNull',
-  'isUndefined',
-  'typeof',
 
   // Pattern matching
   'regex',
+  'regexp',
   'jsonmatch',
-
-  // Array
-  'filter',
-  'map',
-  'reduce',
-  'find',
-  'findIndex',
-  'some',
-  'every',
-  'flat',
-  'flatMap',
-  'sort',
-  'reverse',
-  'concat',
-  'length',
-
-  // Conversion
-  'Number',
-  'String',
-  'Boolean',
-  'parseInt',
-  'parseFloat',
-
-  // Object/Array utilities
-  'Array',
-  'Object',
-  'JSON',
 ]);
 
 /**
@@ -121,39 +64,27 @@ export function isKnownFunction(name: string): boolean {
 }
 
 /**
- * JavaScript built-in identifiers that are valid in expressions
- * but are not function calls (used for raw variable detection).
+ * Keywords of the expression grammar (prisme.ai condition-eval grammar.ne), plus the `not`
+ * of `not in` / `not matches` / `not equals` / `not exists`. Any other bare word is a string literal.
  */
-export const JS_KEYWORDS = new Set([
-  // Literals
+export const DSUL_KEYWORDS = new Set([
+  'and',
+  'or',
+  'not',
+  'in',
+  'matches',
+  'equals',
+  'exists',
   'true',
   'false',
   'null',
   'undefined',
-  'NaN',
-  'Infinity',
-
-  // Reserved words that might appear in expressions
-  'this',
-  'new',
-  'typeof',
-  'instanceof',
-  'in',
-  'of',
-  'void',
-  'delete',
-
-  // Control flow (shouldn't appear but listed for safety)
-  'if',
-  'else',
-  'return',
 ]);
 
 /**
- * Check if an identifier is a JavaScript keyword or built-in.
+ * Check if an identifier is a grammar keyword. The runtime lexer matches them case-insensitively.
  * @param name - The identifier to check
- * @returns true if it's a JS keyword/built-in, false otherwise
  */
-export function isJsKeyword(name: string): boolean {
-  return JS_KEYWORDS.has(name);
+export function isDsulKeyword(name: string): boolean {
+  return DSUL_KEYWORDS.has(name.toLowerCase());
 }

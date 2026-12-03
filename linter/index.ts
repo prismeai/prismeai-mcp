@@ -3,15 +3,14 @@ export { validateExpressions } from './src/expressionValidation.js';
 export {
   KNOWN_FUNCTIONS,
   isKnownFunction,
-  JS_KEYWORDS,
-  isJsKeyword,
+  DSUL_KEYWORDS,
+  isDsulKeyword,
 } from './src/knownFunctions.js';
 export {
   extractExpressions,
   validateDelimiters,
   extractFunctionCalls,
   extractIdentifiers,
-  toJavaScript,
   traverseStringValues,
   hasExpressions,
 } from './src/expressionParser.js';

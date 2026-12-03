@@ -1,0 +1,8 @@
+# EXPRESSION ERROR: ternary operator
+# The expression grammar has no `? :` (runtime: InvalidExpressionSyntax); use conditions instead.
+slug: ternaryInExpression
+name: Test/Ternary in expression
+do:
+  - set:
+      name: label
+      value: '{% {{count}} > 1 ? "many" : "one" %}'  # INVALID

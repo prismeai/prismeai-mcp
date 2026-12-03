@@ -1,0 +1,29 @@
+slug: expressionGrammar
+name: Test/Expression grammar
+do:
+  - set:
+      name: inRange
+      value: '{% {{count}} > 1 and ({{count}} < 5 or {{force}}) %}'
+  - set:
+      name: nextDay
+      value: '{% date({% {{ts}} + 86400000 %}).iso %}'
+  - set:
+      name: total
+      value: '{% {{totals[{{item.id}}].count}} + 1 %}'
+  - set:
+      name: isMatch
+      value: '{% {{name}} matches regex(/^report-/i) %}'
+  - conditions:
+      '{{status}} matches "open" AND {{owner}} exists':
+        - set:
+            name: state
+            value: open
+      '{{status}} in {{closedStatuses}}':
+        - set:
+            name: state
+            value: closed
+      '{{status}} not in {{knownStatuses}}':
+        - set:
+            name: state
+            value: unknown
+      default: []

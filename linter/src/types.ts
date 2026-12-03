@@ -9,8 +9,7 @@ export type ExpressionErrorType =
   | 'unknownFunction'
   | 'invalidSyntax'
   | 'missingBrackets'
-  | 'operatorInVariable'
-  | 'objectLiteralInExpression';
+  | 'operatorInVariable';
 
 /**
  * Parameters for expression validation errors
@@ -32,7 +31,7 @@ export type LintOptions = {
   /**
    * Enable expression validation: validates expression syntax within string values.
    * Detects missing {{}} around variables, unclosed delimiters, unknown functions,
-   * and invalid JavaScript syntax in {% %} blocks.
+   * and expression syntax in {% %} blocks and `conditions` keys.
    * Default: true
    */
   validateExpressions?: boolean;

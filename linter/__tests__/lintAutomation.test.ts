@@ -294,8 +294,7 @@ describe('lintAutomation', () => {
 
         it(`${automationName} should pass basic validation`, () => {
           const automation = loadAutomation(file);
-          // Disable expression validation for sample automations
-          const result = lintAutomation(automation, { validateExpressions: false });
+          const result = lintAutomation(automation);
           expect(result.valid).toBe(true);
           expect(result.errors).toEqual([]);
         });
@@ -344,6 +343,12 @@ describe('lintAutomation', () => {
           // Only test basic validation - some files may have structural issues in strict mode
           const result = lintAutomation(automation, { validateExpressions: false });
           expect(result.valid).toBe(true);
+        });
+
+        it(`${automationName} fails expression validation`, () => {
+          const result = lintAutomation(loadAutomation(file));
+          expect(result.valid).toBe(false);
+          expect(result.errors.some((e) => e.keyword === 'expression')).toBe(true);
         });
       });
     });
@@ -511,11 +516,23 @@ describe('lintAutomation', () => {
         const result = lintAutomation(
           {
             name: 'test',
-            do: [{ try: { do: [], catch: [], finally: [] } }],
+            do: [{ try: { do: [], catch: [] } }],
           },
           { strict: true }
         );
         expect(result.valid).toBe(true);
+      });
+
+      it('should report finally on try, which the runtime never runs', () => {
+        const result = lintAutomation(
+          {
+            name: 'test',
+            do: [{ try: { do: [], finally: [] } }],
+          },
+          { strict: true }
+        );
+        expect(result.valid).toBe(false);
+        expect(result.errors.some((e) => e.params?.additionalProperty === 'finally')).toBe(true);
       });
 
       it('should report error for try.do not being array', () => {
@@ -662,8 +679,8 @@ describe('lintAutomation', () => {
             do: [
               {
                 conditions: {
-                  '{% x > 5 %}': [{ set: { name: 'y', value: 10 } }],
-                  '{% x < 0 %}': [{ set: { name: 'y', value: 0 } }],
+                  '{% {{x}} > 5 %}': [{ set: { name: 'y', value: 10 } }],
+                  '{% {{x}} < 0 %}': [{ set: { name: 'y', value: 0 } }],
                   default: [{ set: { name: 'y', value: 5 } }],
                 },
               },
@@ -783,6 +800,29 @@ describe('lintAutomation', () => {
       expect(result.valid).toBe(true);
       expect(result.warnings).toHaveLength(1);
       expect(result.warnings[0].message).toContain("Slug 'get-data' should be camelCase");
+    });
+
+    it.each([
+      ['an expression', { set: { name: 'x', value: '{% {{a}} == myVar %}' } }, 'myVar'],
+      ['a condition key', { conditions: { '{{method}} == GET': [], default: [] } }, 'GET'],
+    ])('should report a bare word in %s as a warning, the runtime reads it as a string', (_, instruction, word) => {
+      const result = lintAutomation({ name: 'test', description: 'Test', arguments: {}, do: [instruction] });
+      expect(result.valid).toBe(true);
+      expect(result.warnings).toHaveLength(1);
+      expect(result.warnings[0].keyword).toBe('warning');
+      expect(result.warnings[0].params?.expressionType).toBe('missingBrackets');
+      expect(result.warnings[0].message).toContain(`Bare word '${word}'`);
+    });
+
+    it('should keep a bare-word warning next to the expression errors', () => {
+      const result = lintAutomation({
+        name: 'test',
+        arguments: {},
+        do: [{ set: { name: 'x', value: '{% now({{a}}) == myVar %}' } }],
+      });
+      expect(result.valid).toBe(false);
+      expect(result.errors.map((e) => e.params?.expressionType)).toEqual(['unknownFunction']);
+      expect(result.warnings.map((w) => w.params?.expressionType)).toEqual(['missingBrackets']);
     });
   });
 

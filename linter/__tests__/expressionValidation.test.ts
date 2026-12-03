@@ -86,14 +86,15 @@ describe('expression validation', () => {
   });
 
   describe('raw variable detection', () => {
-    it('should detect missing {{}} around variables in {% %}', () => {
+    it('should warn about missing {{}} around variables in {% %}', () => {
       const automation = {
         name: 'test',
-        do: [{ set: { name: 'x', value: '{% myVar + 1 %}' } }],
+        do: [{ set: { name: 'x', value: '{% {{a}} == myVar %}' } }],
       };
       const errors = validateExpressions(automation);
       expect(errors.length).toBeGreaterThan(0);
       expect(errors[0].params?.expressionType).toBe('missingBrackets');
+      expect(errors[0].keyword).toBe('warning');
     });
 
     it('should not flag JS keywords as missing brackets', () => {
@@ -164,13 +165,13 @@ describe('expression validation', () => {
     it('should flag known function names when not used as function calls', () => {
       const automation = {
         name: 'test',
-        do: [{ set: { name: 'x', value: '{% errors | length > 0 %}' } }],
+        do: [{ set: { name: 'x', value: '{% date = {{a}} and round = {{b}} %}' } }],
       };
       const errors = validateExpressions(automation);
       const bracketErrors = errors.filter(
         (e) => e.params?.expressionType === 'missingBrackets'
       );
-      // Both 'errors' and 'length' should be flagged as missing {{}}
+      // Both 'date' and 'round' are bare words (strings) here, not calls
       expect(bracketErrors.length).toBe(2);
     });
 
@@ -237,16 +238,109 @@ describe('expression validation', () => {
       expect(syntaxErrors.length).toBe(0);
     });
 
-    it('should allow ternary operator', () => {
+    it.each([
+      ['ternary', '{% {{a}} ? {{b}} : {{c}} %}'],
+      ['indexing a call result', '{% split({{x}}, ".")[0] %}'],
+      ['array literal', '{% {{x}} || [] %}'],
+      ['method call on a call result', '{% date({{d}}).format("YYYY") %}'],
+      ['operator inside a nested variable', '{% {{a || 20}} + 1 %}'],
+      ['escaped quote in a string', '{% replace({{x}}, "\\"", "") %}'],
+    ])('should reject %s, which the runtime grammar does not parse', (_label, value) => {
+      const errors = validateExpressions({ name: 'test', do: [{ set: { name: 'x', value } }] });
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['invalidSyntax']);
+    });
+
+    it.each([
+      ['and / or', '{% {{a}} > 1 and ({{b}} < 5 or {{c}}) %}'],
+      ['keywords in any case', '{% {{a}} AND {{b}} %}'],
+      ['matches, in, not in, exists', '{% {{a}} matches "x" and {{b}} in {{l}} and {{c}} not in {{l}} and {{d}} exists %}'],
+      ['single = comparison', '{% {{a}} = 1 %}'],
+      ['nested expression', '{% date({% {{a}} + 1 %}).iso %}'],
+      ['regex literal as an argument', '{% regex(/^x/i) %}'],
+      ['dynamic variable name', '{% {{map[{{key}}].count}} + 1 %}'],
+      ['multi-line expression', '{% {{a}} +\n  {{b}} %}'],
+    ])('should accept %s', (_label, value) => {
+      expect(validateExpressions({ name: 'test', do: [{ set: { name: 'x', value } }] })).toEqual([]);
+    });
+  });
+
+  describe('comment instructions', () => {
+    const invalidText = 'Not evaluated: {% {{a}} ? 1 : 2 %}, {% %} and {{unclosed';
+
+    it('should skip the text of a comment instruction, at any depth', () => {
       const automation = {
         name: 'test',
-        do: [{ set: { name: 'x', value: '{% {{a}} ? {{b}} : {{c}} %}' } }],
+        do: [
+          { comment: invalidText },
+          { repeat: { on: '{{items}}', do: [{ comment: invalidText }] } },
+          { conditions: { '{{a}}': [{ comment: invalidText }], default: [] } },
+        ],
+      };
+      expect(validateExpressions(automation)).toEqual([]);
+    });
+
+    it('should still validate a comment key that is data, not an instruction', () => {
+      const automation = {
+        name: 'test',
+        do: [{ set: { name: 'x', value: [{ comment: '{% now() %}' }] } }],
       };
       const errors = validateExpressions(automation);
-      const syntaxErrors = errors.filter(
-        (e) => e.params?.expressionType === 'invalidSyntax'
-      );
-      expect(syntaxErrors.length).toBe(0);
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['unknownFunction']);
+      expect(errors[0].instancePath).toBe('/do[0]/set/value[0]/comment');
+    });
+
+    it('should still validate a comment under try.finally, interpolated with the try', () => {
+      const automation = {
+        name: 'test',
+        do: [{ try: { do: [], finally: [{ comment: '{{unclosed' }] } }],
+      };
+      const errors = validateExpressions(automation);
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['unclosedVariable']);
+      expect(errors[0].instancePath).toBe('/do[0]/try/finally[0]/comment');
+    });
+  });
+
+  describe('condition keys', () => {
+    const conditionsOf = (key: string) => ({
+      name: 'test',
+      do: [{ conditions: { [key]: [], default: [] } }],
+    });
+
+    it('should report a syntax error on the condition key, with the key in the path', () => {
+      const errors = validateExpressions(conditionsOf('{{x}} in ["a", "b"]'));
+      expect(errors).toHaveLength(1);
+      expect(errors[0].params?.expressionType).toBe('invalidSyntax');
+      expect(errors[0].instancePath).toBe('/do[0].conditions.{{x}} in ["a", "b"]');
+    });
+
+    it('should reject a composed bracket key, which works as a value but not as a raw key', () => {
+      const errors = validateExpressions(conditionsOf('{{map[{{x}}.txt]}}'));
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['invalidSyntax']);
+    });
+
+    it('should report unknown functions and bare words in condition keys', () => {
+      const errors = validateExpressions(conditionsOf('isArray(history) and now({{a}})'));
+      expect(errors.map((e) => e.params?.expressionType).sort()).toEqual(['missingBrackets', 'unknownFunction']);
+    });
+
+    it('should accept valid keys and skip default', () => {
+      expect(validateExpressions(conditionsOf('{{a}} matches "x" and {{b}} not in {{l}}'))).toEqual([]);
+      expect(validateExpressions(conditionsOf('!{{a}}'))).toEqual([]);
+    });
+
+    it('should validate condition keys nested in try and repeat blocks', () => {
+      const automation = {
+        name: 'test',
+        do: [{
+          try: {
+            do: [{ repeat: { on: '{{items}}', do: [{ conditions: { '{{a}} ? 1 : 2': [] } }] } }],
+            catch: [],
+          },
+        }],
+      };
+      const errors = validateExpressions(automation);
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['invalidSyntax']);
+      expect(errors[0].instancePath).toBe('/do[0].try.do[0].repeat.do[0].conditions.{{a}} ? 1 : 2');
     });
   });
 
@@ -426,41 +520,41 @@ describe('expression validation', () => {
     });
   });
 
-  describe('object literal detection', () => {
-    it('should detect object literal with fallback pattern', () => {
+  describe('object literals', () => {
+    it('should reject object literal with fallback pattern', () => {
       const automation = {
         name: 'test',
         do: [{ set: { name: 'x', value: '{% {{sort}} || {"createdAt": -1} %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(1);
+      expect(syntaxErrors.length).toBe(1);
     });
 
-    it('should detect standalone object literal', () => {
+    it('should reject standalone object literal', () => {
       const automation = {
         name: 'test',
         do: [{ set: { name: 'x', value: '{% {"key": "value"} %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(1);
+      expect(syntaxErrors.length).toBe(1);
     });
 
-    it('should detect empty object literal', () => {
+    it('should reject empty object literal', () => {
       const automation = {
         name: 'test',
         do: [{ set: { name: 'x', value: '{% {{a}} || {} %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(1);
+      expect(syntaxErrors.length).toBe(1);
     });
 
     it('should allow simple numeric fallback', () => {
@@ -469,10 +563,10 @@ describe('expression validation', () => {
         do: [{ set: { name: 'x', value: '{% {{sort}} || 20 %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(0);
+      expect(syntaxErrors.length).toBe(0);
     });
 
     it('should allow arithmetic expressions', () => {
@@ -481,10 +575,10 @@ describe('expression validation', () => {
         do: [{ set: { name: 'x', value: '{% {{a}} + {{b}} %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(0);
+      expect(syntaxErrors.length).toBe(0);
     });
 
     it('should allow function calls with property access', () => {
@@ -493,10 +587,10 @@ describe('expression validation', () => {
         do: [{ set: { name: 'x', value: '{% date({{now}}).ts %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(0);
+      expect(syntaxErrors.length).toBe(0);
     });
 
     it('should not flag braces inside string literals', () => {
@@ -505,10 +599,10 @@ describe('expression validation', () => {
         do: [{ set: { name: 'x', value: '{% "text with {braces}" %}' } }],
       };
       const errors = validateExpressions(automation);
-      const objErrors = errors.filter(
-        (e) => e.params?.expressionType === 'objectLiteralInExpression'
+      const syntaxErrors = errors.filter(
+        (e) => e.params?.expressionType === 'invalidSyntax'
       );
-      expect(objErrors.length).toBe(0);
+      expect(syntaxErrors.length).toBe(0);
     });
   });
 
@@ -534,10 +628,10 @@ describe('expression validation', () => {
     it('should handle multiple errors in same value', () => {
       const automation = {
         name: 'test',
-        do: [{ set: { name: 'x', value: '{% myVar + now() %}' } }],
+        do: [{ set: { name: 'x', value: '{% now() = myVar %}' } }],
       };
       const errors = validateExpressions(automation);
-      // Should detect both: missingBrackets for myVar AND unknownFunction for now()
+      // Should detect both: unknownFunction for now() AND missingBrackets for myVar
       expect(errors.length).toBeGreaterThanOrEqual(2);
     });
 

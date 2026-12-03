@@ -1,6 +1,6 @@
 # EXPRESSION ERROR: Missing {{}} around variable in {% %} expression
 # Should be: '{% {{myVar}} + 1 %}'
-# This is NOT caught by current linter (requires expression parsing)
+# A bare word can't be an operand of +, so this is a syntax error (elsewhere it is a string, only warned)
 slug: missingBracketsInExpression
 name: Test/Missing brackets in expression
 do:

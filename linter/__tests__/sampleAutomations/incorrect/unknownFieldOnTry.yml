@@ -1,5 +1,5 @@
 # ERROR: Unknown field 'onError' on 'try' instruction
-# Valid fields for 'try': do, catch, finally
+# Valid fields for 'try': do, catch
 slug: unknownFieldOnTry
 name: Test/Unknown field on try
 do:
