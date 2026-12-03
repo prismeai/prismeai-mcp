@@ -12962,11 +12962,11 @@ var require_follow_redirects = __commonJS({
       return lastValue === null || typeof lastValue === "undefined" ? void 0 : String(lastValue).trim();
     }
     function createErrorType(code, message, baseClass) {
-      function CustomError(properties) {
+      function CustomError(properties2) {
         if (isFunction3(Error.captureStackTrace)) {
           Error.captureStackTrace(this, this.constructor);
         }
-        Object.assign(this, properties || {});
+        Object.assign(this, properties2 || {});
         this.code = code;
         this.message = this.cause ? message + ": " + this.cause.message : message;
       }
@@ -22007,9 +22007,9 @@ var require_codegen = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -22017,14 +22017,14 @@ var require_codegen = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -22436,12 +22436,12 @@ var require_codegen = __commonJS({
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -23233,10 +23233,10 @@ var require_defaults = __commonJS({
     var codegen_1 = require_codegen();
     var util_1 = require_util();
     function assignDefaults(it, ty) {
-      const { properties, items } = it.schema;
-      if (ty === "object" && properties) {
-        for (const key in properties) {
-          assignDefault(it, key, properties[key].default);
+      const { properties: properties2, items } = it.schema;
+      if (ty === "object" && properties2) {
+        for (const key in properties2) {
+          assignDefault(it, key, properties2[key].default);
         }
       } else if (ty === "array" && Array.isArray(items)) {
         items.forEach((sch, i) => assignDefault(it, i, sch.default));
@@ -23279,8 +23279,8 @@ var require_code2 = __commonJS({
       });
     }
     exports.checkReportMissingProp = checkReportMissingProp;
-    function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
-      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
+    function checkMissingProp({ gen, data, it: { opts } }, properties2, missing) {
+      return (0, codegen_1.or)(...properties2.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
@@ -27164,11 +27164,11 @@ var require_properties = __commonJS({
         if (it.opts.unevaluated && allProps.length && it.props !== true) {
           it.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it.props);
         }
-        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema2[p]));
-        if (properties.length === 0)
+        const properties2 = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema2[p]));
+        if (properties2.length === 0)
           return;
         const valid = gen.name("valid");
-        for (const prop of properties) {
+        for (const prop of properties2) {
           if (hasDefault(prop)) {
             applyPropertySchema(prop);
           } else {
@@ -28756,7 +28756,56 @@ var init_stdio2 = __esm({
   }
 });
 
+// src/path-encoding.ts
+function encodePathSegment(value) {
+  let decoded = value;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+  }
+  return encodeURIComponent(decoded);
+}
+var init_path_encoding = __esm({
+  "src/path-encoding.ts"() {
+    "use strict";
+  }
+});
+
 // src/api-client.ts
+function encodeQueryComponent(value) {
+  return encodeURIComponent(value).replace(
+    /[!'()*]/g,
+    (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+  );
+}
+function plainText(value) {
+  if (!value || !/%[0-9a-f]{2}/i.test(value)) return value;
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+function validateListFilesQuery(query) {
+  const filters = {};
+  for (const [field, value] of Object.entries(query)) {
+    const isMetadataKey = field.startsWith("metadata.") && field.length > "metadata.".length;
+    if (!LIST_FILES_FILTER_FIELDS.includes(field) && !isMetadataKey) {
+      throw new Error(
+        `list_files: cannot filter on '${field}'. Supported filter fields: ${LIST_FILES_FILTER_FIELDS.join(
+          ", "
+        )}, and metadata.<key>.`
+      );
+    }
+    if (typeof value !== "string" && typeof value !== "number" && typeof value !== "boolean") {
+      throw new Error(
+        `list_files: filter '${field}' must be a string, number or boolean. The API only supports exact match: operators ($regex, $in, $gt, ...), arrays and nested objects are not supported (for nested metadata use a dotted key, e.g. 'metadata.type').`
+      );
+    }
+    filters[field] = value;
+  }
+  return filters;
+}
 function tokenCreationUrl(env) {
   if (!env) return void 0;
   if (env.studioUrl) {
@@ -28771,13 +28820,31 @@ function tokenCreationUrl(env) {
     return void 0;
   }
 }
-var import_form_data2, PrismeApiClient;
+var import_form_data2, LIST_FILES_FILTER_FIELDS, PrismeApiClient;
 var init_api_client = __esm({
   "src/api-client.ts"() {
     "use strict";
     init_axios2();
     import_form_data2 = __toESM(require_form_data(), 1);
     init_tls();
+    init_path_encoding();
+    axios_default.defaults.paramsSerializer = { encode: encodeQueryComponent };
+    LIST_FILES_FILTER_FIELDS = [
+      "id",
+      "name",
+      "mimetype",
+      "size",
+      "path",
+      "public",
+      "shareToken",
+      "orgSlug",
+      "expiresAt",
+      "expiresAfter",
+      "createdAt",
+      "createdBy",
+      "updatedAt",
+      "updatedBy"
+    ];
     PrismeApiClient = class _PrismeApiClient {
       constructor(config) {
         this.workspaceId = config.workspaceId;
@@ -29043,7 +29110,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-          `/workspaces/${wsId}/automations/${automationSlug}`
+          `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
       }
@@ -29051,7 +29118,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-          `/workspaces/${wsId}/automations/${automationSlug}`,
+          `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`,
           automation
         );
         return response.data;
@@ -29060,7 +29127,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-          `/workspaces/${wsId}/automations/${automationSlug}`
+          `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
       }
@@ -29077,7 +29144,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.post(
-          `/workspaces/${wsId}/test/${automationSlug}`,
+          `/workspaces/${wsId}/test/${encodePathSegment(automationSlug)}`,
           { payload }
         );
         return response.data;
@@ -29094,18 +29161,22 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
       }
       async listApps(params, apiUrl, environment) {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get("/apps", { params });
+        const response = await client.get("/apps", {
+          params: params && {
+            ...params,
+            text: plainText(params.text),
+            labels: plainText(params.labels)
+          }
+        });
         return response.data;
       }
+      // The app store entry only. The publisher's workspace is not read: most
+      // callers have no role in it (403). The automations an app provides are
+      // served with its installed instances, see getAppInstanceAutomations.
       async getApp(appSlug, apiUrl, environment) {
         const client = this.getClient(apiUrl, environment);
-        const appResponse = await client.get(`/apps/${appSlug}`);
-        const app = appResponse.data;
-        if (app.workspaceId) {
-          const workspaceResponse = await client.get(`/workspaces/${app.workspaceId}`);
-          app.automations = workspaceResponse.data.automations || {};
-        }
-        return app;
+        const appResponse = await client.get(`/apps/${encodePathSegment(appSlug)}`);
+        return appResponse.data;
       }
       // App Instance CRUD operations
       async installAppInstance(appInstance, workspaceId, apiUrl, environment) {
@@ -29125,11 +29196,18 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         );
         return response.data;
       }
+      // The public automations of an installed app, as the Builder reads them:
+      // the platform takes them from the published app version, so reading the
+      // installing workspace is enough. Undefined when the instance is not listed.
+      async getAppInstanceAutomations(instanceSlug, workspaceId, apiUrl, environment) {
+        const instances = await this.listAppInstances(workspaceId, apiUrl, environment);
+        return instances.find((instance) => instance.slug === instanceSlug)?.automations;
+      }
       async getAppInstance(instanceSlug, workspaceId, apiUrl, environment) {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-          `/workspaces/${wsId}/apps/${instanceSlug}`
+          `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
       }
@@ -29137,7 +29215,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-          `/workspaces/${wsId}/apps/${instanceSlug}`,
+          `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`,
           appInstance
         );
         return response.data;
@@ -29146,7 +29224,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-          `/workspaces/${wsId}/apps/${instanceSlug}`
+          `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
       }
@@ -29154,7 +29232,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-          `/workspaces/${wsId}/apps/${instanceSlug}/config`
+          `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`
         );
         return response.data;
       }
@@ -29162,7 +29240,7 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-          `/workspaces/${wsId}/apps/${instanceSlug}/config`,
+          `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`,
           config
         );
         return response.data;
@@ -29185,7 +29263,14 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
       }
       async searchWorkspaces(params, apiUrl, environment) {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get("/workspaces", { params });
+        const response = await client.get("/workspaces", {
+          params: params && {
+            ...params,
+            search: plainText(params.search),
+            name: plainText(params.name),
+            labels: plainText(params.labels)
+          }
+        });
         return response.data;
       }
       async publishVersion(name, description, workspaceId, apiUrl, environment) {
@@ -29292,8 +29377,8 @@ Agents should use the /prisme-ai:setup skill for the setup workflow.`
         if (params?.page !== void 0) queryParams.page = params.page;
         if (params?.limit !== void 0) queryParams.limit = params.limit;
         if (params?.sort) queryParams.sort = params.sort;
-        if (params?.query && Object.keys(params.query).length > 0) {
-          queryParams.query = JSON.stringify(params.query);
+        if (params?.query) {
+          Object.assign(queryParams, validateListFilesQuery(params.query));
         }
         const response = await client.get(
           `/workspaces/${wsId}/files`,
@@ -30154,7 +30239,7 @@ var init_definitions = __esm({
           properties: {
             automationSlug: {
               type: "string",
-              description: "The slug of the automation to retrieve"
+              description: "The slug of the automation to retrieve. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it."
             },
             workspace: {
               type: "string",
@@ -30179,7 +30264,7 @@ var init_definitions = __esm({
           properties: {
             automationSlug: {
               type: "string",
-              description: "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension."
+              description: "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it."
             },
             path: {
               type: "string",
@@ -30247,7 +30332,7 @@ var init_definitions = __esm({
           properties: {
             automationSlug: {
               type: "string",
-              description: "The slug of the automation to delete"
+              description: "The slug of the automation to delete. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it."
             },
             workspace: {
               type: "string",
@@ -30324,7 +30409,7 @@ var init_definitions = __esm({
       },
       {
         name: "get_app",
-        description: "Get an app from the Prisme.ai app store with its configuration schema and automations. Use this to understand what config an app requires before installing it in the imports folder. The appSlug is case-sensitive.",
+        description: "Get an app from the Prisme.ai app store: its description and configuration schema. Use this to understand what config an app requires before installing it in the imports folder. It does not list the app's automations: once the app is installed, get_app_instance returns them with their arguments. The appSlug is case-sensitive.",
         inputSchema: {
           type: "object",
           properties: {
@@ -30413,7 +30498,7 @@ var init_definitions = __esm({
       },
       {
         name: "get_app_instance",
-        description: "Get details of an installed app instance by its slug",
+        description: "Get details of an installed app instance by its slug: its configuration (schema and value) and the automations the app provides, with their arguments and the instruction to call each one (`<instanceSlug>.<automation>`).",
         inputSchema: {
           type: "object",
           properties: {
@@ -30755,7 +30840,7 @@ var init_definitions = __esm({
           properties: {
             automationSlug: {
               type: "string",
-              description: "The slug of the automation to execute"
+              description: "The slug of the automation to execute. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it."
             },
             payload: {
               type: "object",
@@ -30818,6 +30903,7 @@ var init_definitions = __esm({
     ADDITIONAL INFO:
     - SearchError are probably caused by your own previous failed attempt to create filters. This is usually not the event the user ask for. Keep searching for the events before the SearchError ones.
     - Always use "source" to filter only the necessary fields. Only include the informations that are relevant to the user's request. Ignore durations, timestamps, IP adress if not asked for.
+    - "size" is the total number of matching events, not the number of documents returned. The API drops the documents the token cannot read without raising an error: when "size" is above 0 and "documents" is empty, the response carries a "warning" that names the cause. Do not conclude that nothing matched.
 
     Supports full Elasticsearch DSL query syntax including aggregations, sorting, and pagination.`,
         inputSchema: {
@@ -30829,11 +30915,11 @@ var init_definitions = __esm({
             },
             limit: {
               type: "number",
-              description: "Page size (number of documents to return, default varies by API)"
+              description: "Page size (number of documents to return, default 100). Use 0 to get only the count or the aggregations."
             },
             page: {
               type: "number",
-              description: "Page number (1-indexed)"
+              description: "Page number, 0-indexed: omit it or pass 0 for the first page. Page N starts at document N \xD7 limit, so page 1 skips the first `limit` documents."
             },
             aggs: {
               type: "object",
@@ -30846,7 +30932,7 @@ var init_definitions = __esm({
             },
             source: {
               type: "array",
-              description: 'Fields to include in the response. Omit to get all fields. Example: ["correlationId", "@timestamp", "type", "source.automationSlug", "payload"]',
+              description: 'Fields to include in the response, as full dotted paths. Omit to get all fields. Example: ["@timestamp", "type", "source.correlationId", "source.automationSlug", "payload.message"]. "source.workspaceId" is always added: the API needs it to check read access on each document.',
               items: { type: "string" }
             },
             track_total_hits: {
@@ -31274,22 +31360,23 @@ Use this to cancel a report, edit its message, or change its type.`,
       },
       {
         name: "list_files",
-        description: "List files in the Prisme.ai workspace. Supports pagination, sorting and Elasticsearch-style filtering via the `query` parameter.",
+        description: "List files in the Prisme.ai workspace. Supports pagination, sorting and exact-match filtering via the `query` parameter (e.g. find a file by name with `query: { name: 'invoice.pdf' }`).",
         inputSchema: {
           type: "object",
           properties: {
             page: {
               type: "number",
-              description: "Page number (1-based)."
+              minimum: 0,
+              description: "Page number, starts at 0 (page 0 is the first page). Default: 0."
             },
             limit: {
               type: "number",
-              description: "Page size."
+              description: "Page size. Default: 20."
             },
             query: {
               type: "object",
               additionalProperties: true,
-              description: "Optional filter object serialized as query string by the API (e.g. `{ name: 'invoice.pdf' }`)."
+              description: "Optional exact-match filters, one `field: value` pair per filter, combined with AND (e.g. `{ name: 'invoice.pdf' }`, `{ mimetype: 'application/pdf', 'metadata.type': 'source' }`). Supported fields: id, name, mimetype, size, path, public, shareToken, orgSlug, expiresAt, expiresAfter, createdAt, createdBy, updatedAt, updatedBy, and `metadata.<key>` (dotted key). Values must be a string, number or boolean. Not supported by the API: operators ($regex, $in, $gt, ...), partial or case-insensitive match, arrays, nested objects; to search by partial name, page through the list and filter the results yourself."
             },
             sort: {
               type: "string",
@@ -37088,7 +37175,7 @@ The ${context} response is too large to display (${fullOutput.length.toLocaleStr
 
 To retrieve all results, please use pagination:
 - Reduce the 'limit' parameter to fetch fewer documents per request
-- Use 'page' parameter to retrieve results in chunks (e.g., page: 1, 2, 3...)
+- Use 'page' parameter to retrieve results in chunks (search_events pages start at 0: page 0, 1, 2...)
 - Use 'source' parameter to include only necessary fields
 - Consider adding aggregations ('aggs') instead of retrieving all documents
 
@@ -37673,9 +37760,9 @@ var require_codegen2 = __commonJS({
       }
     };
     var Label = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
@@ -37683,14 +37770,14 @@ var require_codegen2 = __commonJS({
       }
     };
     var Break = class extends Node {
-      constructor(label) {
+      constructor(label2) {
         super();
-        this.label = label;
+        this.label = label2;
         this.names = {};
       }
       render({ _n }) {
-        const label = this.label ? ` ${this.label}` : "";
-        return `break${label};` + _n;
+        const label2 = this.label ? ` ${this.label}` : "";
+        return `break${label2};` + _n;
       }
     };
     var Throw = class extends Node {
@@ -38102,12 +38189,12 @@ var require_codegen2 = __commonJS({
         return this._endBlockNode(For);
       }
       // `label` statement
-      label(label) {
-        return this._leafNode(new Label(label));
+      label(label2) {
+        return this._leafNode(new Label(label2));
       }
       // `break` statement
-      break(label) {
-        return this._leafNode(new Break(label));
+      break(label2) {
+        return this._leafNode(new Break(label2));
       }
       // `return` statement
       return(value) {
@@ -38899,10 +38986,10 @@ var require_defaults2 = __commonJS({
     var codegen_1 = require_codegen2();
     var util_1 = require_util3();
     function assignDefaults(it, ty) {
-      const { properties, items } = it.schema;
-      if (ty === "object" && properties) {
-        for (const key in properties) {
-          assignDefault(it, key, properties[key].default);
+      const { properties: properties2, items } = it.schema;
+      if (ty === "object" && properties2) {
+        for (const key in properties2) {
+          assignDefault(it, key, properties2[key].default);
         }
       } else if (ty === "array" && Array.isArray(items)) {
         items.forEach((sch, i) => assignDefault(it, i, sch.default));
@@ -38945,8 +39032,8 @@ var require_code4 = __commonJS({
       });
     }
     exports.checkReportMissingProp = checkReportMissingProp;
-    function checkMissingProp({ gen, data, it: { opts } }, properties, missing) {
-      return (0, codegen_1.or)(...properties.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
+    function checkMissingProp({ gen, data, it: { opts } }, properties2, missing) {
+      return (0, codegen_1.or)(...properties2.map((prop) => (0, codegen_1.and)(noPropertyInData(gen, data, prop, opts.ownProperties), (0, codegen_1._)`${missing} = ${prop}`)));
     }
     exports.checkMissingProp = checkMissingProp;
     function reportMissingProp(cxt, missing) {
@@ -42830,11 +42917,11 @@ var require_properties2 = __commonJS({
         if (it.opts.unevaluated && allProps.length && it.props !== true) {
           it.props = util_1.mergeEvaluated.props(gen, (0, util_1.toHash)(allProps), it.props);
         }
-        const properties = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema2[p]));
-        if (properties.length === 0)
+        const properties2 = allProps.filter((p) => !(0, util_1.alwaysValidSchema)(it, schema2[p]));
+        if (properties2.length === 0)
           return;
         const valid = gen.name("valid");
-        for (const prop of properties) {
+        for (const prop of properties2) {
           if (hasDefault(prop)) {
             applyPropertySchema(prop);
           } else {
@@ -43791,447 +43878,89 @@ var instructions_default;
 var init_instructions = __esm({
   "linter/dist/instructions.json"() {
     instructions_default = {
-      emit: {
-        type: "object",
-        required: [
-          "emit"
-        ],
-        maxProperties: 1,
-        properties: {
-          emit: {
-            type: "object",
-            required: [
-              "event"
-            ],
-            properties: {
-              event: {
-                type: "string",
-                example: "prismeaiMessenger.message"
-              },
-              payload: {},
-              target: {
+      $source: "prisme.ai specifications/swagger.yml @ f3017f48d. Generated by scripts/buildInstructions.mjs: do not edit.",
+      instructions: {
+        emit: {
+          type: "object",
+          required: [
+            "event"
+          ],
+          properties: {
+            event: {
+              type: "string"
+            },
+            payload: {},
+            target: {
+              type: "object",
+              properties: {
+                userTopic: {
+                  type: "string"
+                },
+                userId: {
+                  type: "string"
+                },
+                sessionId: {
+                  type: "string"
+                },
+                currentSocket: {
+                  type: "boolean",
+                  default: true,
+                  description: "If emitted in response to an active socket (i.e source.socketId is set), this event is only visible to this same socket. Defaults to true"
+                }
+              }
+            },
+            private: {
+              type: "boolean"
+            },
+            autocomplete: {
+              type: "object",
+              additionalProperties: {
                 type: "object",
                 properties: {
-                  userTopic: {
+                  from: {
                     type: "string"
                   },
-                  userId: {
+                  path: {
                     type: "string"
                   },
-                  sessionId: {
+                  template: {
                     type: "string"
-                  },
-                  currentSocket: {
-                    type: "boolean",
-                    default: true,
-                    description: "If emitted in response to an active socket (i.e source.socketId is set), this event is only visible to this same socket. Defaults to true"
-                  }
-                }
-              },
-              private: {
-                type: "boolean"
-              },
-              autocomplete: {
-                type: "object",
-                additionalProperties: {
-                  type: "object",
-                  properties: {
-                    from: {
-                      type: "string"
-                    },
-                    path: {
-                      type: "string"
-                    },
-                    template: {
-                      type: "string"
-                    }
-                  }
-                }
-              },
-              options: {
-                type: "object",
-                properties: {
-                  persist: {
-                    type: "boolean",
-                    description: "Whether to persist this event or not. Defaults to true",
-                    default: true
-                  },
-                  aggPayload: {
-                    type: "boolean",
-                    default: false,
-                    description: "Populate advanced aggregation payload for custom mappings & analytics. This is automatically enabled for events mapped in config.events.types.*"
-                  },
-                  async: {
-                    type: "boolean",
-                    default: false,
-                    description: "If true, the instruction will return control without waiting for the event to be emitted. Defaults to false"
                   }
                 }
               }
-            }
-          }
-        }
-      },
-      wait: {
-        type: "object",
-        required: [
-          "wait"
-        ],
-        maxProperties: 1,
-        properties: {
-          wait: {
-            type: "object",
-            required: [
-              "oneOf"
-            ],
-            properties: {
-              oneOf: {
-                type: "array",
-                items: {
-                  type: "object",
-                  required: [
-                    "event"
-                  ],
-                  properties: {
-                    event: {
-                      type: "string",
-                      example: "prismeaiMessenger.message"
-                    },
-                    filters: {
-                      type: "object",
-                      description: "Only match the next event fulfilling these filters. Multiple filters will be joined with an 'AND' operator ",
-                      additionalProperties: {
-                        type: "string"
-                      },
-                      example: {
-                        automationSlug: "someId",
-                        "someObjectField.someNestedField": "foo"
-                      }
-                    },
-                    cancelTriggers: {
-                      type: "boolean",
-                      description: "If true, do not send this event to the the usual triggers"
-                    }
-                  }
+            },
+            options: {
+              type: "object",
+              properties: {
+                persist: {
+                  type: "boolean",
+                  description: "Whether to persist this event or not. Defaults to true",
+                  default: true
+                },
+                aggPayload: {
+                  type: "boolean",
+                  default: false,
+                  description: "Populate advanced aggregation payload for custom mappings & analytics. This is automatically enabled for events mapped in config.events.types.*"
+                },
+                async: {
+                  type: "boolean",
+                  default: false,
+                  description: "If true, the instruction will return control without waiting for the event to be emitted. Defaults to false"
                 }
-              },
-              timeout: {
-                type: "number",
-                description: "After N seconds, timeout & outputs an empty result. Defaults to 20"
-              },
-              output: {
-                type: "string",
-                description: "Will save the caught event inside this variable",
-                example: "nameOfResultVariable"
               }
             }
-          }
-        }
-      },
-      set: {
-        type: "object",
-        required: [
-          "set"
-        ],
-        maxProperties: 1,
-        properties: {
-          set: {
-            type: "object",
-            required: [
-              "name",
-              "value"
-            ],
-            properties: {
-              name: {
-                type: "string",
-                description: 'Variable name, might be "foo", "session.sessionScopedFoo", "global.globalScopedFoo", "user.userScopedFoo", ...'
-              },
-              interface: {
-                type: "string",
-                description: "The ID of the schema form representing the structure of the value"
-              },
-              value: {
-                description: "variable value"
-              },
-              clone: {
-                type: "boolean",
-                description: "If true, will clone the provided object variable instead of a reference"
-              },
-              type: {
-                type: "string",
-                enum: [
-                  "replace",
-                  "merge",
-                  "push"
-                ],
-                description: "Choose merge in order to merge target variable with value. Value takes precedence."
-              }
-            }
-          }
-        }
-      },
-      delete: {
-        type: "object",
-        required: [
-          "delete"
-        ],
-        maxProperties: 1,
-        properties: {
-          delete: {
-            type: "object",
-            required: [
-              "name"
-            ],
-            properties: {
-              name: {
-                type: "string",
-                description: "Variable name to remove"
-              }
-            }
-          }
-        }
-      },
-      conditions: {
-        type: "object",
-        properties: {
-          default: {
-            type: "array"
           }
         },
-        additionalProperties: {
-          type: "array"
-        },
-        minProperties: 1
-      },
-      repeat: {
-        type: "object",
-        required: [
-          "repeat"
-        ],
-        maxProperties: 1,
-        properties: {
-          repeat: {
-            type: "object",
-            oneOf: [
-              {
-                required: [
-                  "on",
-                  "do"
-                ],
-                properties: {
-                  on: {
-                    type: "string"
-                  },
-                  do: {
-                    type: "array",
-                    hidden: true
-                  },
-                  until: {
-                    type: "number"
-                  },
-                  batch: {
-                    type: "object",
-                    title: "Async",
-                    description: "Allows parallel execution in batches",
-                    properties: {
-                      size: {
-                        type: "number",
-                        title: "Batch size",
-                        description: "Number of iterations executed at the same time. Each batch is only started after all iterations from previous batch are done"
-                      },
-                      interval: {
-                        type: "number",
-                        title: "Interval",
-                        description: "Wait interval in ms between each batch"
-                      }
-                    }
-                  }
-                }
-              },
-              {
-                required: [
-                  "until",
-                  "do"
-                ],
-                properties: {
-                  until: {
-                    type: "number"
-                  },
-                  do: {
-                    type: "array",
-                    hidden: true
-                  },
-                  batch: {
-                    type: "object",
-                    title: "Async",
-                    description: "Allows parallel execution in batches",
-                    properties: {
-                      size: {
-                        type: "number",
-                        title: "Batch size",
-                        description: "Number of iterations executed at the same time. Each batch is only started after all iterations from previous batch are done"
-                      },
-                      interval: {
-                        type: "number",
-                        title: "Interval",
-                        description: "Wait interval in ms between each batch"
-                      }
-                    }
-                  }
-                }
-              }
-            ],
-            description: 'One of "on" or "until" is required'
-          }
-        }
-      },
-      all: {
-        type: "object",
-        required: [
-          "all"
-        ],
-        maxProperties: 1,
-        properties: {
-          all: {
-            description: "Execute each instruction in parallel. Pause current automation execution until all instructions are processed.",
-            type: "array",
-            items: {
-              type: "object"
-            }
-          }
-        }
-      },
-      break: {
-        type: "object",
-        required: [
-          "break"
-        ],
-        maxProperties: 1,
-        properties: {
-          break: {
-            description: "Stop current automation execution. Have one option that allow a break to break all parent automations.",
-            type: "object",
-            properties: {
-              scope: {
-                type: "string",
-                enum: [
-                  "all",
-                  "automation",
-                  "repeat"
-                ],
-                description: "The scope argument defines in which scope the break will take effect. It only breaks the current automation by default, it can also break all parent automations. More options might become available in the future."
-              },
-              payload: {
+        wait: {
+          type: "object",
+          required: [
+            "oneOf"
+          ],
+          properties: {
+            oneOf: {
+              type: "array",
+              items: {
                 type: "object",
-                additionalProperties: true,
-                description: "An optional payload"
-              }
-            }
-          }
-        }
-      },
-      fetch: {
-        type: "object",
-        required: [
-          "fetch"
-        ],
-        maxProperties: 1,
-        properties: {
-          fetch: {
-            description: "Send an HTTP request",
-            type: "object",
-            required: [
-              "url"
-            ],
-            properties: {
-              url: {
-                type: "string"
-              },
-              method: {
-                type: "string",
-                enum: [
-                  "get",
-                  "post",
-                  "put",
-                  "patch",
-                  "delete",
-                  "GET",
-                  "POST",
-                  "PUT",
-                  "PATCH",
-                  "DELETE"
-                ]
-              },
-              headers: {
-                type: "object",
-                additionalProperties: {
-                  type: "string"
-                }
-              },
-              prismeaiApiKey: {
-                type: "object",
-                description: "Only for requests towards prisme.ai API. Grants additional permissions using api keys",
-                properties: {
-                  name: {
-                    type: "string",
-                    description: "Use one of the DSUL Security defined api keys, referred by its name."
-                  }
-                }
-              },
-              query: {
-                type: "object",
-                description: "Object defining querystring parameters",
-                additionalProperties: {
-                  type: "string"
-                }
-              },
-              body: {
-                description: "HTTP request body"
-              },
-              emitErrors: {
-                description: "If HTTP response status code is 4xx or 5xx, emits a runtime.fetch.failed event by default",
-                type: "boolean",
-                default: true
-              },
-              multipart: {
-                description: "Sends a multipart/form-data HTTP request",
-                type: "array",
-                items: {
-                  type: "object",
-                  required: [
-                    "fieldname",
-                    "value"
-                  ],
-                  properties: {
-                    fieldname: {
-                      type: "string"
-                    },
-                    value: {
-                      type: "string",
-                      description: "Must be a string. Raw files must be given as base64"
-                    },
-                    filename: {
-                      type: "string",
-                      description: "Filename is required when value is a base64 encoded file"
-                    },
-                    contentType: {
-                      type: "string",
-                      description: "Optional MIME content-type"
-                    }
-                  }
-                }
-              },
-              allowSelfSignedCert: {
-                description: "Allow self signed https certificates",
-                type: "boolean"
-              },
-              output: {
-                type: "string",
-                description: "Name of the variable which will hold the result"
-              },
-              stream: {
-                type: "object",
-                description: "By default, SSE chunks are written to the output variable which can be read in real time using repeat instruction. Change this behaviour to emit chunks as individual events instead.",
                 required: [
                   "event"
                 ],
@@ -44239,210 +43968,570 @@ var init_instructions = __esm({
                   event: {
                     type: "string"
                   },
-                  endChunk: {
-                    description: "Allows to configure a custom ending chunk"
-                  },
-                  concatenate: {
+                  filters: {
                     type: "object",
-                    properties: {
-                      path: {
-                        type: "string"
-                      },
-                      throttle: {
-                        type: "number"
-                      }
-                    }
-                  },
-                  payload: {
-                    type: "object",
+                    description: "Only match the next event fulfilling these filters. Keys are dot-notation paths on the event. Values can be scalars (equality match) or MongoDB-style operator objects ($eq, $ne, $in, $nin, $gt, $gte, $lt, $lte, $regex, $exists). Multiple filters are joined with an 'AND' operator.",
                     additionalProperties: true
                   },
-                  target: {
-                    type: "object",
-                    properties: {
-                      userTopic: {
-                        type: "string"
-                      },
-                      userId: {
-                        type: "string"
-                      },
-                      sessionId: {
-                        type: "string"
-                      },
-                      currentSocket: {
-                        type: "boolean",
-                        default: true,
-                        description: "If emitted in response to an active socket (i.e source.socketId is set), this event is only visible to this same socket. Defaults to true"
-                      }
-                    }
-                  },
-                  options: {
-                    type: "object",
-                    properties: {
-                      persist: {
-                        type: "boolean",
-                        description: "Whether to persist this event or not. Defaults to true",
-                        default: true
-                      },
-                      aggPayload: {
-                        type: "boolean",
-                        default: false,
-                        description: "Populate advanced aggregation payload for custom mappings & analytics. This is automatically enabled for events mapped in config.events.types.*"
-                      },
-                      async: {
-                        type: "boolean",
-                        default: false,
-                        description: "If true, the instruction will return control without waiting for the event to be emitted. Defaults to false"
-                      }
+                  cancelTriggers: {
+                    type: "boolean",
+                    description: "If true, do not send this event to the the usual triggers"
+                  }
+                }
+              }
+            },
+            timeout: {
+              type: "number",
+              description: "After N seconds, timeout & outputs an empty result. Defaults to 20"
+            },
+            output: {
+              type: "string",
+              description: "Will save the caught event inside this variable"
+            }
+          }
+        },
+        set: {
+          type: "object",
+          required: [
+            "name",
+            "value"
+          ],
+          properties: {
+            name: {
+              type: "string",
+              description: 'Variable name, might be "foo", "session.sessionScopedFoo", "global.globalScopedFoo", "user.userScopedFoo", ...'
+            },
+            interface: {
+              type: "string",
+              description: "The ID of the schema form representing the structure of the value"
+            },
+            value: {
+              description: "variable value"
+            },
+            clone: {
+              type: "boolean",
+              description: "If false, the variable references the provided object instead of a copy. Read-only values (global, user, session, run, $workspace) are always copied."
+            },
+            type: {
+              type: "string",
+              enum: [
+                "replace",
+                "merge",
+                "push"
+              ],
+              description: "Choose merge in order to merge target variable with value. Value takes precedence."
+            }
+          }
+        },
+        delete: {
+          type: "object",
+          required: [
+            "name"
+          ],
+          properties: {
+            name: {
+              type: "string",
+              description: "Variable name to remove"
+            }
+          }
+        },
+        conditions: {
+          type: "object",
+          required: [
+            "default"
+          ],
+          properties: {
+            default: {
+              type: "array",
+              "x-instructionList": true
+            }
+          },
+          additionalProperties: {
+            type: "array",
+            "x-instructionList": true
+          },
+          minProperties: 2
+        },
+        repeat: {
+          type: "object",
+          oneOf: [
+            {
+              required: [
+                "on",
+                "do"
+              ],
+              properties: {
+                on: {
+                  type: "string"
+                },
+                do: {
+                  type: "array",
+                  "x-instructionList": true
+                },
+                until: {
+                  type: "number"
+                },
+                batch: {
+                  type: "object",
+                  title: "Async",
+                  description: "Allows parallel execution in batches",
+                  properties: {
+                    size: {
+                      type: "number",
+                      title: "Batch size",
+                      description: "Number of iterations executed at the same time. Each batch is only started after all iterations from previous batch are done"
+                    },
+                    interval: {
+                      type: "number",
+                      title: "Interval",
+                      description: "Wait interval in ms between each batch"
                     }
                   }
                 }
-              },
-              outputMode: {
-                type: "string",
-                default: "body",
-                enum: [
-                  "body",
-                  "detailed_response",
-                  "data_url",
-                  "base64"
-                ]
-              },
-              auth: {
+              }
+            },
+            {
+              required: [
+                "until",
+                "do"
+              ],
+              properties: {
+                until: {
+                  type: "number"
+                },
+                do: {
+                  type: "array",
+                  "x-instructionList": true
+                },
+                batch: {
+                  type: "object",
+                  title: "Async",
+                  description: "Allows parallel execution in batches",
+                  properties: {
+                    size: {
+                      type: "number",
+                      title: "Batch size",
+                      description: "Number of iterations executed at the same time. Each batch is only started after all iterations from previous batch are done"
+                    },
+                    interval: {
+                      type: "number",
+                      title: "Interval",
+                      description: "Wait interval in ms between each batch"
+                    }
+                  }
+                }
+              }
+            }
+          ],
+          description: 'One of "on" or "until" is required'
+        },
+        all: {
+          description: "Execute each instruction in parallel. Pause current automation execution until all instructions are processed.",
+          type: "array",
+          items: {
+            type: "object"
+          }
+        },
+        break: {
+          description: "Stop current automation execution. Have one option that allow a break to break all parent automations.",
+          type: "object",
+          properties: {
+            scope: {
+              type: "string",
+              enum: [
+                "all",
+                "automation",
+                "repeat"
+              ],
+              description: "The scope argument defines in which scope the break will take effect. It only breaks the current automation by default, it can also break all parent automations. More options might become available in the future."
+            },
+            payload: {
+              type: "object",
+              additionalProperties: true,
+              description: "An optional payload"
+            }
+          }
+        },
+        fetch: {
+          description: "Send an HTTP request",
+          type: "object",
+          required: [
+            "url"
+          ],
+          properties: {
+            url: {
+              type: "string"
+            },
+            method: {
+              type: "string",
+              enum: [
+                "get",
+                "post",
+                "put",
+                "patch",
+                "delete"
+              ]
+            },
+            headers: {
+              description: "HTTP headers as a literal object or a DSUL expression resolving to an object.",
+              oneOf: [
+                {
+                  type: "object",
+                  additionalProperties: {
+                    type: "string"
+                  }
+                },
+                {
+                  type: "string",
+                  pattern: "^\\s*(\\{\\{.*\\}\\}|\\{%.*%\\})\\s*$",
+                  description: "A whole-value DSUL expression that resolves to a header object."
+                }
+              ]
+            },
+            prismeaiApiKey: {
+              type: "object",
+              description: "Only for requests towards prisme.ai API. Grants additional permissions using api keys",
+              properties: {
+                name: {
+                  type: "string",
+                  description: "Use one of the DSUL Security defined api keys, referred by its name."
+                }
+              }
+            },
+            query: {
+              type: "object",
+              description: "Object defining querystring parameters",
+              additionalProperties: {
+                type: "string"
+              }
+            },
+            body: {
+              description: "HTTP request body. A pipe handle (see outputMode) sends the piped response bytes as they are."
+            },
+            emitErrors: {
+              description: "If HTTP response status code is 4xx or 5xx, emits a runtime.fetch.failed event by default",
+              type: "boolean",
+              default: true
+            },
+            multipart: {
+              description: "Sends a multipart/form-data HTTP request",
+              type: "array",
+              items: {
                 type: "object",
-                title: "Authentication",
+                required: [
+                  "fieldname",
+                  "value"
+                ],
                 properties: {
-                  prismeai: {
-                    type: "object",
-                    title: "Prisme.ai",
-                    properties: {
-                      forwardWorkspaceAuth: {
-                        type: "boolean",
-                        description: "Enable in order to forward previously authenticated workspace in this fetch"
-                      }
-                    }
+                  fieldname: {
+                    type: "string"
                   },
-                  awsv4: {
-                    type: "object",
-                    additionalProperties: true,
-                    title: "AWS Signature V4",
-                    properties: {
-                      accessKeyId: {
-                        type: "string",
-                        title: "Access Key ID"
-                      },
-                      secretAccessKey: {
-                        type: "string",
-                        title: "Secret Access Key"
-                      },
-                      service: {
-                        type: "string"
-                      },
-                      region: {
-                        type: "string"
-                      }
+                  value: {
+                    type: "string",
+                    description: "Must be a string. Raw files must be given as base64, or as a pipe handle (see outputMode)"
+                  },
+                  filename: {
+                    type: "string",
+                    description: "Filename is required when value is a base64 encoded file. For a pipe handle, defaults to the filename given by the source Content-Disposition header"
+                  },
+                  contentType: {
+                    type: "string",
+                    description: "Optional MIME content-type"
+                  }
+                }
+              }
+            },
+            allowSelfSignedCert: {
+              description: "Allow self signed https certificates",
+              type: "boolean"
+            },
+            timeout: {
+              description: "Inactivity timeout in milliseconds, applied both while waiting for the response headers and between two body chunks. Bounds a server that accepts the connection but never answers; a stream that keeps sending is never interrupted. Defaults to FETCH_HEADERS_TIMEOUT / FETCH_BODY_TIMEOUT.",
+              type: "number"
+            },
+            redirect: {
+              description: 'How HTTP redirects (3xx) are handled. "follow" (default) follows them transparently. "manual" returns the 3xx response itself, not treated as an error, with its "location" header readable through outputMode detailed_response. "error" fails the fetch with error "UnexpectedRedirect" when a redirect is received. In "manual" mode the automation decides where the next request goes, on the strength of a value sent by the remote server: validate "location" before following it (scheme, host, refuse the platform own origin) and do not replay credentials (Authorization, cookies, API keys) to another origin.',
+              type: "string",
+              default: "follow",
+              enum: [
+                "follow",
+                "manual",
+                "error"
+              ]
+            },
+            maxResponseSize: {
+              description: 'Maximum response body size, in bytes, counted after decompression. Reading stops as soon as the limit is crossed and the fetch fails with error "ResponseTooLarge" (response status and headers kept, no body), except for a 3xx or a retried status whose oversized body is just dropped. When set, a streamed response (text/event-stream, AWS event stream, status below 400) is refused: the fetch fails with error "StreamResponseRefused" (response status and headers kept, no body, connection closed). It cannot be combined with "stream" either. Bounds bytes, not duration: a slow server is only bounded by "timeout" and the execution. Not applied to direct calls of a workspace webhook.',
+              type: "number",
+              minimum: 1
+            },
+            maxRetries: {
+              description: "Maximum number of automatic retries for this call. By default, a request that receives a status listed in FETCH_RETRY_STATUS (429, 502, 503) or fails with a connection error listed in FETCH_RETRY_CODES is sent again up to FETCH_MAX_RETRIES times (4), with the same body, waiting between retries. 0 sends the request once: its response or network error is returned as it would be after the last retry. A value above FETCH_MAX_RETRIES is lowered to it. Direct calls of a workspace webhook are never retried.",
+              type: "integer",
+              minimum: 0
+            },
+            output: {
+              type: "string",
+              description: "Name of the variable which will hold the result"
+            },
+            stream: {
+              type: "object",
+              description: "By default, SSE chunks are written to the output variable which can be read in real time using repeat instruction. Change this behaviour to emit chunks as individual events instead.",
+              required: [
+                "event"
+              ],
+              properties: {
+                event: {
+                  type: "string"
+                },
+                endChunk: {
+                  description: "Allows to configure a custom ending chunk"
+                },
+                concatenate: {
+                  type: "object",
+                  properties: {
+                    path: {
+                      type: "string"
+                    },
+                    throttle: {
+                      type: "number"
+                    }
+                  }
+                },
+                payload: {
+                  type: "object",
+                  additionalProperties: true
+                },
+                target: {
+                  type: "object",
+                  properties: {
+                    userTopic: {
+                      type: "string"
+                    },
+                    userId: {
+                      type: "string"
+                    },
+                    sessionId: {
+                      type: "string"
+                    },
+                    currentSocket: {
+                      type: "boolean",
+                      default: true,
+                      description: "If emitted in response to an active socket (i.e source.socketId is set), this event is only visible to this same socket. Defaults to true"
+                    }
+                  }
+                },
+                options: {
+                  type: "object",
+                  properties: {
+                    persist: {
+                      type: "boolean",
+                      description: "Whether to persist this event or not. Defaults to true",
+                      default: true
+                    },
+                    aggPayload: {
+                      type: "boolean",
+                      default: false,
+                      description: "Populate advanced aggregation payload for custom mappings & analytics. This is automatically enabled for events mapped in config.events.types.*"
+                    },
+                    async: {
+                      type: "boolean",
+                      default: false,
+                      description: "If true, the instruction will return control without waiting for the event to be emitted. Defaults to false"
+                    }
+                  }
+                }
+              }
+            },
+            outputMode: {
+              description: 'With "pipe", a 2xx response is not read: the output is {status, headers, body}, body being a "$pipe:<id>" handle to pass as the whole "body" or a whole "multipart" value of a later fetch in the same execution, which streams it. A handle is sent once ("PipeNotFound" otherwise) and is closed if unsent when the execution ends or after FETCH_PIPE_TTL. A runtime instance holds at most FETCH_PIPE_MAX_OPEN handles open or being sent ("PipeLimitReached"). "maxResponseSize" bounds the bytes sent ("ResponseTooLarge"), up to FETCH_PIPE_MAX_SIZE, its default. The sending request is never retried, and a redirect fails it with "UnexpectedRedirect" unless "redirect" is "manual". Other statuses return as with "detailed_response". Cannot be combined with "stream".',
+              type: "string",
+              default: "body",
+              enum: [
+                "body",
+                "detailed_response",
+                "data_url",
+                "base64",
+                "pipe"
+              ]
+            },
+            auth: {
+              type: "object",
+              title: "Authentication",
+              properties: {
+                prismeai: {
+                  type: "object",
+                  title: "Prisme.ai",
+                  properties: {
+                    forwardWorkspaceAuth: {
+                      type: "boolean",
+                      description: "Enable in order to forward previously authenticated workspace in this fetch"
+                    }
+                  }
+                },
+                awsv4: {
+                  type: "object",
+                  additionalProperties: true,
+                  title: "AWS Signature V4",
+                  properties: {
+                    accessKeyId: {
+                      type: "string",
+                      title: "Access Key ID"
+                    },
+                    secretAccessKey: {
+                      type: "string",
+                      title: "Secret Access Key"
+                    },
+                    service: {
+                      type: "string"
+                    },
+                    region: {
+                      type: "string"
                     }
                   }
                 }
               }
             }
           }
-        }
-      },
-      comment: {
-        type: "object",
-        required: [
-          "comment"
-        ],
-        maxProperties: 1,
-        properties: {
-          comment: {
-            description: "Do nothing but display a comment in instructions list",
-            type: "string"
-          }
-        }
-      },
-      ratelimit: {
-        type: "object",
-        required: [
-          "rateLimit"
-        ],
-        maxProperties: 1,
-        properties: {
-          rateLimit: {
-            type: "object",
-            required: [
-              "name",
-              "consumer",
-              "window",
-              "limit"
-            ],
-            properties: {
-              name: {
-                type: "string",
-                description: "Name your rate limit",
-                example: "ApiCall"
-              },
-              consumer: {
-                description: "Consumer identifying key like user id, ip, ... ",
-                type: "string"
-              },
-              window: {
-                type: "number",
-                description: "Fixed time window length in seconds."
-              },
-              limit: {
-                type: "number",
-                description: "Maximum number of points which can be consumed over the given window"
-              },
-              consume: {
-                type: "number",
-                description: "Number of points consumed for 1 rateLimit call, defaults to 1"
-              },
-              break: {
-                type: "boolean",
-                description: "Set to false in order to return reached limit error instead of breaking current automation"
-              },
-              output: {
-                type: "string",
-                description: "Will save the caught event inside this variable",
-                example: "nameOfResultVariable"
-              }
+        },
+        comment: {
+          description: "Do nothing but display a comment in instructions list",
+          type: "string"
+        },
+        rateLimit: {
+          type: "object",
+          required: [
+            "name",
+            "consumer",
+            "window",
+            "limit"
+          ],
+          properties: {
+            name: {
+              type: "string",
+              description: "Name your rate limit"
+            },
+            consumer: {
+              description: "Consumer identifying key like user id, ip, ... ",
+              type: "string"
+            },
+            window: {
+              type: "number",
+              description: "Fixed time window length in seconds."
+            },
+            limit: {
+              type: "number",
+              description: "Maximum number of points which can be consumed over the given window"
+            },
+            consume: {
+              type: "number",
+              description: "Number of points consumed for 1 rateLimit call, an integer, defaults to 1. Set 0 to read the counter without consuming it, a negative value to give points back"
+            },
+            break: {
+              type: "boolean",
+              description: "Set to false in order to return reached limit error instead of breaking current automation"
+            },
+            output: {
+              type: "string",
+              description: "Will save the caught event inside this variable"
             }
           }
-        }
-      },
-      run: {
-        type: "object",
-        required: [
-          "run"
-        ],
-        maxProperties: 1,
-        properties: {
-          run: {
-            type: "object",
-            description: "Generic run instruction to execute various function modules",
-            required: [
-              "module",
-              "function"
-            ],
-            properties: {
-              module: {
+        },
+        run: {
+          type: "object",
+          description: "Generic run instruction to execute various function modules",
+          required: [
+            "module",
+            "function"
+          ],
+          properties: {
+            module: {
+              type: "string"
+            },
+            function: {
+              type: "string"
+            },
+            parameters: {},
+            output: {
+              type: "string",
+              description: "Name of the variable which will hold the function result"
+            },
+            assumeRole: {
+              type: "string",
+              description: "Run this call under one of the workspace's own roles, as declared in its security rules. Applies to this call only, and native roles cannot be assumed: declare a role stating what it opens. In an installed app, it is the role app:<source workspace id>:<this name> of the workspace running the app, whose workspace-scoped secrets are then stored under the prefix app:<source workspace id>:."
+            },
+            onError: {
+              type: "string",
+              default: "break",
+              enum: [
+                "break",
+                "emit",
+                "continue"
+              ]
+            }
+          }
+        },
+        try: {
+          type: "object",
+          required: [
+            "do"
+          ],
+          properties: {
+            do: {
+              type: "array",
+              "x-instructionList": true
+            },
+            catch: {
+              type: "array",
+              "x-instructionList": true
+            }
+          }
+        },
+        auth: {
+          type: "object",
+          properties: {
+            workspace: {
+              type: "boolean",
+              description: "Include current workspace identity in generated jwt"
+            }
+          }
+        },
+        createUserTopic: {
+          type: "object",
+          required: [
+            "topic"
+          ],
+          properties: {
+            topic: {
+              type: "string"
+            },
+            userIds: {
+              type: "array",
+              items: {
                 type: "string"
               },
-              function: {
+              description: "Subscribing user ids"
+            }
+          }
+        },
+        joinUserTopic: {
+          type: "object",
+          required: [
+            "topic"
+          ],
+          properties: {
+            topic: {
+              type: "string"
+            },
+            userIds: {
+              type: "array",
+              items: {
                 type: "string"
               },
-              parameters: {},
-              onError: {
-                type: "string",
-                default: "break",
-                enum: [
-                  "break",
-                  "emit",
-                  "continue"
-                ]
-              }
+              description: "Subscribing user ids. If undefined, defaults to current user"
+            },
+            create: {
+              type: "boolean",
+              description: "Automatically create userTopic if it does not exist. Defaults: true"
             }
           }
         }
@@ -44452,152 +44541,176 @@ var init_instructions = __esm({
 });
 
 // linter/dist/src/instructionSchemas.js
-var SUPPLEMENTARY_SCHEMAS, SUPPLEMENTARY_INSTRUCTION_TYPES;
+function properties(schema2) {
+  return schema2.properties ?? (schema2.properties = {});
+}
+function acceptOutput(schema2) {
+  var _a;
+  (_a = properties(schema2)).output ?? (_a.output = {
+    type: "string",
+    description: "Name of the variable which will hold the result"
+  });
+}
+function acceptInterpolation(schema2) {
+  if (schema2["x-instructionList"])
+    return schema2;
+  return { if: INTERPOLATED, else: acceptInterpolationInside(schema2) };
+}
+function acceptInterpolationInside(schema2) {
+  const result = { ...schema2 };
+  if (schema2.properties) {
+    result.properties = Object.fromEntries(Object.entries(schema2.properties).map(([key, value]) => [
+      key,
+      acceptInterpolation(value)
+    ]));
+  }
+  for (const key of ["items", "additionalProperties"]) {
+    const value = schema2[key];
+    if (value && typeof value === "object")
+      result[key] = acceptInterpolation(value);
+  }
+  for (const key of ["oneOf", "anyOf", "allOf"]) {
+    if (Array.isArray(schema2[key])) {
+      result[key] = schema2[key].map(acceptInterpolationInside);
+    }
+  }
+  return result;
+}
+function refuseUnknownArguments(schema2) {
+  if (schema2.properties && !("additionalProperties" in schema2)) {
+    schema2.additionalProperties = false;
+  }
+}
+function buildSchema(name, spec) {
+  const schema2 = clone(spec);
+  RUNTIME_EXTENSIONS[name]?.(schema2);
+  refuseUnknownArguments(schema2);
+  return NOT_INTERPOLATED.has(name) ? schema2 : acceptInterpolation(schema2);
+}
+var clone, RUNTIME_EXTENSIONS, INTERPOLATED, NOT_INTERPOLATED, INSTRUCTIONS_SOURCE, INSTRUCTION_SCHEMAS;
 var init_instructionSchemas = __esm({
   "linter/dist/src/instructionSchemas.js"() {
     "use strict";
-    SUPPLEMENTARY_SCHEMAS = {
-      try: {
-        type: "object",
-        required: ["try"],
-        maxProperties: 1,
-        properties: {
-          try: {
-            type: "object",
-            required: ["do"],
-            properties: {
-              do: {
-                type: "array",
-                description: "Instructions to attempt"
-              },
-              catch: {
-                type: "array",
-                description: "Instructions to run if an error occurs"
-              }
-            },
-            additionalProperties: false
-          }
-        }
+    init_instructions();
+    clone = (value) => JSON.parse(JSON.stringify(value));
+    RUNTIME_EXTENSIONS = {
+      // instructions/index.ts: these four return a result, like the ones the spec gives an output
+      emit: acceptOutput,
+      auth: acceptOutput,
+      createUserTopic: acceptOutput,
+      joinUserTopic: acceptOutput,
+      // instructions/wait.ts: `wait.oneOf || []`, a wait with only a timeout is a delay
+      wait: (schema2) => {
+        delete schema2.required;
       },
-      createUserTopic: {
-        type: "object",
-        required: ["createUserTopic"],
-        maxProperties: 1,
-        properties: {
-          createUserTopic: {
-            type: "object",
-            properties: {
-              topic: {
-                type: "string",
-                description: "Topic name"
-              },
-              userTopic: {
-                type: "string",
-                description: "Alternative: user topic name"
-              },
-              userIds: {
-                type: "array",
-                items: { type: "string" },
-                description: "List of user IDs to add to the topic"
-              }
-            },
-            additionalProperties: false
-          }
-        }
+      // instructions/conditions.ts: no branch runs when nothing matches and there is no default
+      conditions: (schema2) => {
+        delete schema2.required;
+        delete schema2.minProperties;
       },
-      joinUserTopic: {
-        type: "object",
-        required: ["joinUserTopic"],
-        maxProperties: 1,
-        properties: {
-          joinUserTopic: {
-            type: "object",
-            properties: {
-              topic: {
-                type: "string",
-                description: "Topic name"
-              },
-              userTopic: {
-                type: "string",
-                description: "Alternative: user topic name"
-              },
-              userIds: {
-                type: "array",
-                items: { type: "string" },
-                description: "List of user IDs to join the topic"
-              }
-            },
-            additionalProperties: false
-          }
-        }
+      // instructions/repeat.ts: `on` and `until` combine freely, and `on` is read after
+      // interpolation, as a list or an object
+      repeat: (schema2) => {
+        const variants = schema2.oneOf;
+        delete schema2.oneOf;
+        schema2.properties = Object.assign({}, ...variants.map((variant) => variant.properties));
+        properties(schema2).on = { type: ["string", "array", "object"] };
+        schema2.required = ["do"];
+        schema2.anyOf = [{ required: ["on"] }, { required: ["until"] }];
       },
-      auth: {
-        type: "object",
-        required: ["auth"],
-        maxProperties: 1,
-        properties: {
-          auth: {
-            type: "object",
-            properties: {
-              workspace: {
-                type: "boolean",
-                description: "Authenticate with workspace context"
-              },
-              service: {
-                type: "string",
-                description: "Service to authenticate with"
-              },
-              with: {
-                type: "object",
-                description: "Authentication parameters",
-                additionalProperties: true
-              },
-              output: {
-                type: "string",
-                description: "Variable name to store authentication result"
-              }
-            },
-            additionalProperties: false
-          }
-        }
+      // automations/index.ts: a comment is never read, whatever it holds
+      comment: (schema2) => {
+        delete schema2.type;
+      },
+      fetch: (schema2) => {
+        const { method, query, stream: stream4 } = properties(schema2);
+        delete method.enum;
+        method.pattern = "^[A-Za-z]+$";
+        method["x-expected"] = "an HTTP method name (get, post, put, patch, delete\u2026)";
+        query.additionalProperties = true;
+        delete stream4.required;
       }
     };
-    SUPPLEMENTARY_INSTRUCTION_TYPES = Object.keys(SUPPLEMENTARY_SCHEMAS);
+    INTERPOLATED = {
+      type: "string",
+      pattern: "\\{\\{[\\s\\S]*\\}\\}|\\{%[\\s\\S]*%\\}"
+    };
+    NOT_INTERPOLATED = /* @__PURE__ */ new Set(["conditions", "all", "comment"]);
+    INSTRUCTIONS_SOURCE = instructions_default.$source;
+    INSTRUCTION_SCHEMAS = Object.fromEntries(Object.entries(instructions_default.instructions).map(([name, spec]) => [
+      name,
+      buildSchema(name, spec)
+    ]));
   }
 });
 
 // linter/dist/src/strictMode.js
-function addAdditionalPropertiesFalse(schemaDef) {
-  if ("additionalProperties" in schemaDef)
-    return;
-  if (Array.isArray(schemaDef.oneOf)) {
-    for (const variant of schemaDef.oneOf) {
-      if (typeof variant === "object" && !("additionalProperties" in variant)) {
-        variant.additionalProperties = false;
-      }
-    }
-    return;
-  }
-  if (Array.isArray(schemaDef.anyOf)) {
-    for (const variant of schemaDef.anyOf) {
-      if (typeof variant === "object" && !("additionalProperties" in variant)) {
-        variant.additionalProperties = false;
-      }
-    }
-    return;
-  }
-  schemaDef.additionalProperties = false;
+function label(instruction, instancePath) {
+  return instancePath.split("/").slice(1).reduce((path, segment) => /^\d+$/.test(segment) ? `${path}[${segment}]` : `${path}.${segment}`, instruction);
 }
-function enhanceSchemaForStrictMode(instructionKey, schema2) {
-  const enhanced = JSON.parse(JSON.stringify(schema2));
-  const properties = enhanced.properties;
-  if (!properties)
-    return enhanced;
-  const instructionDef = properties[instructionKey];
-  if (!instructionDef || typeof instructionDef !== "object")
-    return enhanced;
-  addAdditionalPropertiesFalse(instructionDef);
-  return enhanced;
+function collapseVariants(errors) {
+  let result = errors;
+  for (const error of errors) {
+    if (error.keyword !== "oneOf" && error.keyword !== "anyOf")
+      continue;
+    const variants = error.schema ?? [];
+    const inside = result.filter((other) => isInside(other, error));
+    const deeper = inside.filter((other) => other.instancePath !== error.instancePath);
+    if (variants.every((variant) => Object.keys(variant).join() === "required")) {
+      const names = variants.flatMap((variant) => variant.required);
+      error.message = `needs at least one of: ${names.join(", ")}`;
+      result = result.filter((other) => !inside.includes(other));
+    } else if (deeper.length > 0) {
+      result = result.filter((other) => other !== error && (!inside.includes(other) || deeper.includes(other)));
+    } else {
+      const types2 = variants.map((variant) => variant.type).filter(Boolean);
+      if (types2.length === variants.length)
+        error.message = `must be ${types2.join(" or ")}`;
+      result = result.filter((other) => !inside.includes(other));
+    }
+  }
+  return result;
+}
+function describe(error, instruction) {
+  const where = `'${label(instruction, error.instancePath)}'`;
+  switch (error.keyword) {
+    case "additionalProperties": {
+      const known = Object.keys(error.parentSchema?.properties ?? {});
+      return `Unknown argument '${error.params.additionalProperty}' on ${where}. Known arguments: ${known.join(", ")}.`;
+    }
+    case "required":
+      return `Missing required argument '${error.params.missingProperty}' on ${where}.`;
+    case "enum":
+      return `${where} must be one of: ${error.params.allowedValues.join(", ")}.`;
+    case "pattern":
+      if (error.parentSchema?.["x-expected"]) {
+        return `${where} must be ${error.parentSchema["x-expected"]}.`;
+      }
+      break;
+    case "type":
+      return `${where} must be ${[error.params.type].flat().join(" or ")}.`;
+  }
+  return `${where} ${error.message}.`;
+}
+function toStrictErrors(errors, instruction, path) {
+  const relevant = collapseVariants(errors.filter((error) => error.keyword !== "if"));
+  const seen = /* @__PURE__ */ new Set();
+  const result = [];
+  for (const error of relevant) {
+    const strictError = {
+      keyword: error.keyword,
+      instancePath: `${path}/${instruction}${error.instancePath}`,
+      schemaPath: error.schemaPath,
+      params: error.params,
+      message: describe(error, instruction)
+    };
+    const key = `${strictError.instancePath} ${strictError.message}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(strictError);
+    }
+  }
+  return result;
 }
 function validateStrictMode(automation) {
   const errors = [];
@@ -44605,74 +44718,31 @@ function validateStrictMode(automation) {
     return errors;
   }
   traverseInstructions(automation, (instruction, path) => {
-    const keys = Object.keys(instruction);
-    const instructionType = keys.find((key) => KNOWN_INSTRUCTIONS.has(key));
+    const instructionType = Object.keys(instruction).find((key) => key in instructionValidators);
     if (!instructionType) {
       return;
     }
     const validator = instructionValidators[instructionType];
-    if (!validator) {
-      return;
-    }
-    const instructionObj = { [instructionType]: instruction[instructionType] };
-    const isValid2 = validator(instructionObj);
-    if (!isValid2 && validator.errors) {
-      for (const err of validator.errors) {
-        errors.push({
-          ...err,
-          // Prepend the traversal path to the instance path
-          instancePath: `${path}${err.instancePath}`
-        });
-      }
+    if (!validator(instruction[instructionType]) && validator.errors) {
+      errors.push(...toStrictErrors(validator.errors, instructionType, path));
     }
   });
   return errors;
 }
-var import_ajv3, Ajv3, ajv2, ALL_INSTRUCTION_SCHEMAS, instructionValidators, SCHEMA_TO_INSTRUCTION_KEY, KNOWN_INSTRUCTIONS;
+var import_ajv3, Ajv3, ajv2, instructionValidators, isInside;
 var init_strictMode = __esm({
   "linter/dist/src/strictMode.js"() {
     "use strict";
     import_ajv3 = __toESM(require_ajv2(), 1);
     init_instructionTraversal();
-    init_instructions();
     init_instructionSchemas();
     Ajv3 = import_ajv3.default.default || import_ajv3.default;
-    ajv2 = new Ajv3({ allErrors: true, strict: false });
-    ALL_INSTRUCTION_SCHEMAS = {
-      ...instructions_default,
-      ...SUPPLEMENTARY_SCHEMAS
-    };
+    ajv2 = new Ajv3({ allErrors: true, strict: false, verbose: true });
     instructionValidators = {};
-    SCHEMA_TO_INSTRUCTION_KEY = {
-      ratelimit: "rateLimit"
-    };
-    for (const [schemaKey, schema2] of Object.entries(ALL_INSTRUCTION_SCHEMAS)) {
-      if (schemaKey === "conditions")
-        continue;
-      const instructionKey = SCHEMA_TO_INSTRUCTION_KEY[schemaKey] || schemaKey;
-      try {
-        const enhancedSchema = enhanceSchemaForStrictMode(instructionKey, schema2);
-        instructionValidators[instructionKey] = ajv2.compile(enhancedSchema);
-      } catch (e) {
-        console.warn(`Failed to compile schema for instruction '${instructionKey}':`, e);
-      }
+    for (const [name, schema2] of Object.entries(INSTRUCTION_SCHEMAS)) {
+      instructionValidators[name] = ajv2.compile(schema2);
     }
-    if (instructions_default.conditions) {
-      try {
-        const conditionsSchema = instructions_default.conditions;
-        instructionValidators["conditions"] = ajv2.compile({
-          type: "object",
-          required: ["conditions"],
-          maxProperties: 1,
-          properties: {
-            conditions: conditionsSchema
-          }
-        });
-      } catch (e) {
-        console.warn("Failed to compile conditions schema:", e);
-      }
-    }
-    KNOWN_INSTRUCTIONS = new Set(Object.keys(instructionValidators));
+    isInside = (error, parent) => error.schemaPath.startsWith(`${parent.schemaPath}/`);
   }
 });
 
@@ -46111,10 +46181,27 @@ function checkRawVariables(exprContent, value, path, errors) {
     });
   }
 }
+function explainHyphenatedPath(exprContent) {
+  for (const [variable, content] of exprContent.matchAll(/\{\{([^{}]*)\}\}/g)) {
+    const dotPath = content.replace(/\[[^\[\]]*\]|"[^"]*"|'[^']*'/g, "");
+    const [root, ...segments] = dotPath.split(".");
+    const segment = segments.find((part) => part.includes("-"))?.trim();
+    const copy = "copy the value into a variable with set first";
+    if (segment) {
+      const bracketed = variable.replace(`.${segment}`, `["${segment}"]`);
+      return `'-' in the path segment '${segment}' of ${variable} cannot be read in {% %} or a condition. Use brackets (${bracketed}) or ${copy}`;
+    }
+    if (root.includes("-")) {
+      return `'-' in the variable name of ${variable} cannot be read in {% %} or a condition: ${copy}`;
+    }
+  }
+  return null;
+}
 function checkSyntax(exprContent, value, path, errors) {
   const syntaxError = parseDsulExpression(exprContent);
   if (syntaxError) {
-    errors.push(createError(path, "invalidSyntax", `Invalid expression syntax: ${syntaxError}`, value));
+    const reason = explainHyphenatedPath(exprContent) ?? syntaxError;
+    errors.push(createError(path, "invalidSyntax", `Invalid expression syntax: ${reason}`, value));
   }
   return !syntaxError;
 }
@@ -46636,6 +46723,21 @@ var init_dist = __esm({
 import { readFileSync as readFileSync5, writeFileSync, existsSync as existsSync3, mkdirSync, readdirSync, statSync } from "fs";
 import { fileURLToPath as fileURLToPath3 } from "url";
 import { basename, dirname as dirname3, join as join4, resolve as resolve2, extname } from "path";
+function explainEmptySearchResult(result, searchQuery, projected) {
+  const size = result?.size;
+  if (typeof size !== "number" || size <= 0 || !Array.isArray(result.documents) || result.documents.length > 0) {
+    return void 0;
+  }
+  const limit = typeof searchQuery.limit === "number" ? searchQuery.limit : 100;
+  if (limit === 0) {
+    return void 0;
+  }
+  const page = typeof searchQuery.page === "number" ? searchQuery.page : 0;
+  if (page > 0 && page * limit >= size) {
+    return `${size} events match but page ${page} is past the last one. "page" is 0-indexed: page ${page} with limit ${limit} starts at document ${page * limit + 1}. The last page is ${Math.ceil(size / limit) - 1}; omit "page" or use 0 for the first one.`;
+  }
+  return `${size} events match but the API returned none of them: it counts every matching event, then drops the ones this token cannot read. This is not an empty result. Likely cause: the token's user is not owner or editor of this workspace on this environment (a viewer only reads the events of its own user or session). Check the workspace id and the environment, or use a token that has access.` + (projected ? ` If the same query returns documents once the "source" parameter is removed, the projection hides a field the read check needs: add "source.userId" and "source.sessionId" to "source".` : "");
+}
 function formatLintErrors(result) {
   const lines = [];
   if (result.valid) {
@@ -46727,7 +46829,7 @@ function getWorkspaceIndexLabels(workspaceDir) {
     const labels = parsed && typeof parsed === "object" && "labels" in parsed ? parsed.labels : void 0;
     return {
       indexPath,
-      labels: Array.isArray(labels) ? labels.filter((label) => typeof label === "string") : []
+      labels: Array.isArray(labels) ? labels.filter((label2) => typeof label2 === "string") : []
     };
   } catch (error) {
     return {
@@ -46969,23 +47071,14 @@ ${formatLintErrors(lintResult)}`
       const { appSlug, environment } = args;
       const { apiUrl } = resolveWorkspaceAndEnvironment({ environment });
       const app = await apiClient.getApp(appSlug, apiUrl, environment);
-      const automations = {};
-      if (app.automations) {
-        for (const [slug, automation] of Object.entries(
-          app.automations
-        )) {
-          automations[slug] = {
-            description: automation.description,
-            arguments: automation.arguments
-          };
-        }
-      }
       const result = {
         slug: app.slug,
         name: app.name,
         description: app.description,
         configSchema: app.config?.schema || {},
-        automations
+        // A configuration page of the app's own, which may stand in for the schema
+        ...app.config?.block && { configBlock: app.config.block },
+        automations: "Not served by the app store. Install the app, then call get_app_instance on the instance: it lists the automations with their arguments."
       };
       return {
         content: [
@@ -47269,13 +47362,23 @@ ${formatLintErrors(lintResult)}`
         workspaceId,
         environment
       });
+      const projected = Array.isArray(searchQuery.source) && searchQuery.source.length > 0;
+      if (projected && !searchQuery.source.some(
+        (field) => ["*", "source", "source.*", "source.workspaceId"].includes(field)
+      )) {
+        searchQuery.source = [...searchQuery.source, "source.workspaceId"];
+      }
       const result = await apiClient.search(
         searchQuery,
         resolved.workspaceId,
         resolved.apiUrl,
         resolved.environment
       );
-      return truncateJsonOutput(result, "search_events");
+      const warning = explainEmptySearchResult(result, searchQuery, projected);
+      return truncateJsonOutput(
+        warning ? { ...result, warning } : result,
+        "search_events"
+      );
     }
     case "get_prisme_documentation": {
       try {
@@ -48100,12 +48203,31 @@ ${formatLintErrors(lintResult)}`
         workspaceId,
         environment
       });
-      const result = await apiClient.getAppInstance(
-        instanceSlug,
-        resolved.workspaceId,
-        resolved.apiUrl,
-        resolved.environment
-      );
+      const [instance, automations] = await Promise.all([
+        apiClient.getAppInstance(
+          instanceSlug,
+          resolved.workspaceId,
+          resolved.apiUrl,
+          resolved.environment
+        ),
+        // Extra detail: a failure here must not hide the instance itself
+        apiClient.getAppInstanceAutomations(
+          instanceSlug,
+          resolved.workspaceId,
+          resolved.apiUrl,
+          resolved.environment
+        ).catch(() => void 0)
+      ]);
+      const result = {
+        ...instance,
+        ...automations && {
+          // Called from an automation as the instruction `<instanceSlug>.<automation slug>`
+          automations: automations.map((automation) => ({
+            instruction: `${instanceSlug}.${automation.slug}`,
+            ...automation
+          }))
+        }
+      };
       return {
         content: [
           {
