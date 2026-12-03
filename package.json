@@ -8,7 +8,7 @@
     "preinstall": "npm ci --prefix linter",
     "build": "cd linter && npm run build && cd .. && tsc",
     "build:bundle": "cd linter && npm run build && cd .. && node scripts/bundle.mjs",
-    "test": "npm --prefix linter test",
+    "test": "npm --prefix linter test && tsx --test test/*.test.ts",
     "validate:skills": "node scripts/validate-skills.mjs",
     "validate:versions": "node scripts/validate-plugin-versions.mjs",
     "start": "node plugin/build/index.js",

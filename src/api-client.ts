@@ -1,6 +1,7 @@
 import axios, { AxiosInstance } from 'axios';
 import FormData from 'form-data';
 import { createExtraCaAgent } from './tls.js';
+import { encodePathSegment } from './path-encoding.js';
 
 export interface EnvironmentConfig {
     apiUrl: string;
@@ -576,7 +577,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/automations/${automationSlug}`
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
     }
@@ -585,7 +586,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/automations/${automationSlug}`,
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`,
             automation
         );
         return response.data;
@@ -595,7 +596,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-            `/workspaces/${wsId}/automations/${automationSlug}`
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
     }
@@ -614,7 +615,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.post(
-            `/workspaces/${wsId}/test/${automationSlug}`,
+            `/workspaces/${wsId}/test/${encodePathSegment(automationSlug)}`,
             { payload }
         );
         return response.data;
@@ -639,7 +640,7 @@ export class PrismeApiClient {
 
     async getApp(appSlug: string, apiUrl?: string, environment?: string): Promise<any> {
         const client = this.getClient(apiUrl, environment);
-        const appResponse = await client.get(`/apps/${appSlug}`);
+        const appResponse = await client.get(`/apps/${encodePathSegment(appSlug)}`);
         const app = appResponse.data;
 
         if (app.workspaceId) {
@@ -674,7 +675,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/apps/${instanceSlug}`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
     }
@@ -683,7 +684,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/apps/${instanceSlug}`,
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`,
             appInstance
         );
         return response.data;
@@ -693,7 +694,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-            `/workspaces/${wsId}/apps/${instanceSlug}`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
     }
@@ -702,7 +703,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/apps/${instanceSlug}/config`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`
         );
         return response.data;
     }
@@ -711,7 +712,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/apps/${instanceSlug}/config`,
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`,
             config
         );
         return response.data;

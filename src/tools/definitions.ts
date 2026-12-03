@@ -91,7 +91,8 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to retrieve",
+          description:
+            "The slug of the automation to retrieve. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         workspaceName: {
           type: "string",
@@ -125,7 +126,7 @@ export const tools: Tool[] = [
         automationSlug: {
           type: "string",
           description:
-            "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension.",
+            "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         path: {
           type: "string",
@@ -202,7 +203,8 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to delete",
+          description:
+            "The slug of the automation to delete. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         workspaceName: {
           type: "string",
@@ -821,7 +823,8 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to execute",
+          description:
+            "The slug of the automation to execute. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         payload: {
           type: "object",
