@@ -34,7 +34,7 @@ All tools are prefixed with `mcp__prisme-ai-builder__` when used in Claude.
 | Tool | Description |
 |------|-------------|
 | `list_apps` | Browse Prisme.ai app store |
-| `get_app` | Get app details and configuration schema |
+| `get_app` | Get app details and configuration schema (automations: see `get_app_instance`) |
 
 ## Documentation
 

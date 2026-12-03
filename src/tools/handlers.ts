@@ -539,26 +539,15 @@ export async function handleToolCall(
       };
       const { apiUrl } = resolveWorkspaceAndEnvironment({ environment });
       const app = await apiClient.getApp(appSlug, apiUrl, environment);
-      const automations: Record<
-        string,
-        { description?: string; arguments?: Record<string, any> }
-      > = {};
-      if (app.automations) {
-        for (const [slug, automation] of Object.entries(
-          app.automations as Record<string, any>
-        )) {
-          automations[slug] = {
-            description: automation.description,
-            arguments: automation.arguments,
-          };
-        }
-      }
       const result = {
         slug: app.slug,
         name: app.name,
         description: app.description,
         configSchema: app.config?.schema || {},
-        automations,
+        // A configuration page of the app's own, which may stand in for the schema
+        ...(app.config?.block && { configBlock: app.config.block }),
+        automations:
+          "Not served by the app store. Install the app, then call get_app_instance on the instance: it lists the automations with their arguments.",
       };
       return {
         content: [
@@ -2049,12 +2038,33 @@ export async function handleToolCall(
         workspaceName,
         environment,
       });
-      const result = await apiClient.getAppInstance(
-        instanceSlug,
-        resolved.workspaceId,
-        resolved.apiUrl,
-        resolved.environment
-      );
+      const [instance, automations] = await Promise.all([
+        apiClient.getAppInstance(
+          instanceSlug,
+          resolved.workspaceId,
+          resolved.apiUrl,
+          resolved.environment
+        ),
+        // Extra detail: a failure here must not hide the instance itself
+        apiClient
+          .getAppInstanceAutomations(
+            instanceSlug,
+            resolved.workspaceId,
+            resolved.apiUrl,
+            resolved.environment
+          )
+          .catch(() => undefined),
+      ]);
+      const result = {
+        ...instance,
+        ...(automations && {
+          // Called from an automation as the instruction `<instanceSlug>.<automation slug>`
+          automations: automations.map((automation: any) => ({
+            instruction: `${instanceSlug}.${automation.slug}`,
+            ...automation,
+          })),
+        }),
+      };
       return {
         content: [
           {

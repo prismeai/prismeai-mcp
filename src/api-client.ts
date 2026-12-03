@@ -725,17 +725,13 @@ export class PrismeApiClient {
         return response.data;
     }
 
+    // The app store entry only. The publisher's workspace is not read: most
+    // callers have no role in it (403). The automations an app provides are
+    // served with its installed instances, see getAppInstanceAutomations.
     async getApp(appSlug: string, apiUrl?: string, environment?: string): Promise<any> {
         const client = this.getClient(apiUrl, environment);
         const appResponse = await client.get(`/apps/${encodePathSegment(appSlug)}`);
-        const app = appResponse.data;
-
-        if (app.workspaceId) {
-            const workspaceResponse = await client.get(`/workspaces/${app.workspaceId}`);
-            app.automations = workspaceResponse.data.automations || {};
-        }
-
-        return app;
+        return appResponse.data;
     }
 
     // App Instance CRUD operations
@@ -756,6 +752,14 @@ export class PrismeApiClient {
             `/workspaces/${wsId}/apps`
         );
         return response.data;
+    }
+
+    // The public automations of an installed app, as the Builder reads them:
+    // the platform takes them from the published app version, so reading the
+    // installing workspace is enough. Undefined when the instance is not listed.
+    async getAppInstanceAutomations(instanceSlug: string, workspaceId?: string, apiUrl?: string, environment?: string): Promise<any[] | undefined> {
+        const instances = await this.listAppInstances(workspaceId, apiUrl, environment);
+        return instances.find((instance) => instance.slug === instanceSlug)?.automations;
     }
 
     async getAppInstance(instanceSlug: string, workspaceId?: string, apiUrl?: string, environment?: string): Promise<DetailedAppInstance> {

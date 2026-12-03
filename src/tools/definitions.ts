@@ -302,7 +302,7 @@ export const tools: Tool[] = [
   {
     name: "get_app",
     description:
-      "Get an app from the Prisme.ai app store with its configuration schema and automations. Use this to understand what config an app requires before installing it in the imports folder. The appSlug is case-sensitive.",
+      "Get an app from the Prisme.ai app store: its description and configuration schema. Use this to understand what config an app requires before installing it in the imports folder. It does not list the app's automations: once the app is installed, get_app_instance returns them with their arguments. The appSlug is case-sensitive.",
     inputSchema: {
       type: "object",
       properties: {
@@ -410,7 +410,7 @@ export const tools: Tool[] = [
   {
     name: "get_app_instance",
     description:
-      "Get details of an installed app instance by its slug",
+      "Get details of an installed app instance by its slug: its configuration (schema and value) and the automations the app provides, with their arguments and the instruction to call each one (`<instanceSlug>.<automation>`).",
     inputSchema: {
       type: "object",
       properties: {
