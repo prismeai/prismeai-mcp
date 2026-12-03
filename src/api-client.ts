@@ -228,6 +228,58 @@ export interface ListFilesParams {
     sort?: string;
 }
 
+// Columns of the platform `files` collection that GET /workspaces/{id}/files
+// accepts as an exact-match filter, each one as its own query-string parameter.
+const LIST_FILES_FILTER_FIELDS = [
+    "id",
+    "name",
+    "mimetype",
+    "size",
+    "path",
+    "public",
+    "shareToken",
+    "orgSlug",
+    "expiresAt",
+    "expiresAfter",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+];
+
+/**
+ * Check a list_files `query` object against what the Files list endpoint
+ * really supports: flat `field=value` parameters, exact match only. Throws
+ * with an actionable message instead of letting the API answer 400.
+ */
+export function validateListFilesQuery(
+    query: Record<string, any>
+): Record<string, string | number | boolean> {
+    const filters: Record<string, string | number | boolean> = {};
+    for (const [field, value] of Object.entries(query)) {
+        const isMetadataKey =
+            field.startsWith("metadata.") && field.length > "metadata.".length;
+        if (!LIST_FILES_FILTER_FIELDS.includes(field) && !isMetadataKey) {
+            throw new Error(
+                `list_files: cannot filter on '${field}'. Supported filter fields: ${LIST_FILES_FILTER_FIELDS.join(
+                    ", "
+                )}, and metadata.<key>.`
+            );
+        }
+        if (
+            typeof value !== "string" &&
+            typeof value !== "number" &&
+            typeof value !== "boolean"
+        ) {
+            throw new Error(
+                `list_files: filter '${field}' must be a string, number or boolean. The API only supports exact match: operators ($regex, $in, $gt, ...), arrays and nested objects are not supported (for nested metadata use a dotted key, e.g. 'metadata.type').`
+            );
+        }
+        filters[field] = value;
+    }
+    return filters;
+}
+
 /**
  * Derive the studio token-creation page for an environment:
  * <studio-origin>/settings/tokens. Falls back to deriving the studio origin
@@ -884,8 +936,10 @@ export class PrismeApiClient {
         if (params?.page !== undefined) queryParams.page = params.page;
         if (params?.limit !== undefined) queryParams.limit = params.limit;
         if (params?.sort) queryParams.sort = params.sort;
-        if (params?.query && Object.keys(params.query).length > 0) {
-            queryParams.query = JSON.stringify(params.query);
+        if (params?.query) {
+            // The API reads each filter as its own query-string parameter
+            // (`?name=invoice.pdf`); a `query=` parameter is taken for a column.
+            Object.assign(queryParams, validateListFilesQuery(params.query));
         }
         const response = await client.get(
             `/workspaces/${wsId}/files`,

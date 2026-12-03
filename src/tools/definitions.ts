@@ -1441,23 +1441,25 @@ Use this to cancel a report, edit its message, or change its type.`,
   {
     name: "list_files",
     description:
-      "List files in the Prisme.ai workspace. Supports pagination, sorting and Elasticsearch-style filtering via the `query` parameter.",
+      "List files in the Prisme.ai workspace. Supports pagination, sorting and exact-match filtering via the `query` parameter (e.g. find a file by name with `query: { name: 'invoice.pdf' }`).",
     inputSchema: {
       type: "object",
       properties: {
         page: {
           type: "number",
-          description: "Page number (1-based).",
+          minimum: 0,
+          description:
+            "Page number, starts at 0 (page 0 is the first page). Default: 0.",
         },
         limit: {
           type: "number",
-          description: "Page size.",
+          description: "Page size. Default: 20.",
         },
         query: {
           type: "object",
           additionalProperties: true,
           description:
-            "Optional filter object serialized as query string by the API (e.g. `{ name: 'invoice.pdf' }`).",
+            "Optional exact-match filters, one `field: value` pair per filter, combined with AND (e.g. `{ name: 'invoice.pdf' }`, `{ mimetype: 'application/pdf', 'metadata.type': 'source' }`). Supported fields: id, name, mimetype, size, path, public, shareToken, orgSlug, expiresAt, expiresAfter, createdAt, createdBy, updatedAt, updatedBy, and `metadata.<key>` (dotted key). Values must be a string, number or boolean. Not supported by the API: operators ($regex, $in, $gt, ...), partial or case-insensitive match, arrays, nested objects; to search by partial name, page through the list and filter the results yourself.",
         },
         sort: {
           type: "string",
