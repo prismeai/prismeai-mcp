@@ -894,6 +894,7 @@ export const tools: Tool[] = [
     ADDITIONAL INFO:
     - SearchError are probably caused by your own previous failed attempt to create filters. This is usually not the event the user ask for. Keep searching for the events before the SearchError ones.
     - Always use "source" to filter only the necessary fields. Only include the informations that are relevant to the user's request. Ignore durations, timestamps, IP adress if not asked for.
+    - "size" is the total number of matching events, not the number of documents returned. The API drops the documents the token cannot read without raising an error: when "size" is above 0 and "documents" is empty, the response carries a "warning" that names the cause. Do not conclude that nothing matched.
 
     Supports full Elasticsearch DSL query syntax including aggregations, sorting, and pagination.`,
     inputSchema: {
@@ -907,11 +908,12 @@ export const tools: Tool[] = [
         limit: {
           type: "number",
           description:
-            "Page size (number of documents to return, default varies by API)",
+            "Page size (number of documents to return, default 100). Use 0 to get only the count or the aggregations.",
         },
         page: {
           type: "number",
-          description: "Page number (1-indexed)",
+          description:
+            "Page number, 0-indexed: omit it or pass 0 for the first page. Page N starts at document N × limit, so page 1 skips the first `limit` documents.",
         },
         aggs: {
           type: "object",
@@ -927,7 +929,7 @@ export const tools: Tool[] = [
         source: {
           type: "array",
           description:
-            'Fields to include in the response. Omit to get all fields. Example: ["correlationId", "@timestamp", "type", "source.automationSlug", "payload"]',
+            'Fields to include in the response, as full dotted paths. Omit to get all fields. Example: ["@timestamp", "type", "source.correlationId", "source.automationSlug", "payload.message"]. "source.workspaceId" is always added: the API needs it to check read access on each document.',
           items: { type: "string" },
         },
         track_total_hits: {

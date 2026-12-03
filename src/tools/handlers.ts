@@ -18,6 +18,50 @@ import { lintAutomation, type AutomationLintResult } from "../../linter/dist/ind
 const PROTECTED_WORKSPACE_LABEL = "one-product";
 
 /**
+ * search_events: says why a search counts matching events but returns none.
+ * The API counts in Elasticsearch, then drops the documents the caller cannot
+ * read, without an error. Returns undefined when the result needs no warning.
+ */
+function explainEmptySearchResult(
+  result: any,
+  searchQuery: any,
+  projected: boolean
+): string | undefined {
+  const size = result?.size;
+  if (
+    typeof size !== "number" ||
+    size <= 0 ||
+    !Array.isArray(result.documents) ||
+    result.documents.length > 0
+  ) {
+    return undefined;
+  }
+  const limit = typeof searchQuery.limit === "number" ? searchQuery.limit : 100;
+  if (limit === 0) {
+    return undefined; // Count or aggregation only: no document was asked for
+  }
+  const page = typeof searchQuery.page === "number" ? searchQuery.page : 0;
+  if (page > 0 && page * limit >= size) {
+    return (
+      `${size} events match but page ${page} is past the last one. ` +
+      `"page" is 0-indexed: page ${page} with limit ${limit} starts at document ${page * limit + 1}. ` +
+      `The last page is ${Math.ceil(size / limit) - 1}; omit "page" or use 0 for the first one.`
+    );
+  }
+  return (
+    `${size} events match but the API returned none of them: it counts every matching event, ` +
+    `then drops the ones this token cannot read. This is not an empty result. ` +
+    `Likely cause: the token's user is not owner or editor of this workspace on this environment ` +
+    `(a viewer only reads the events of its own user or session). ` +
+    `Check the workspace id and the environment, or use a token that has access.` +
+    (projected
+      ? ` If the same query returns documents once the "source" parameter is removed, the projection hides ` +
+        `a field the read check needs: add "source.userId" and "source.sessionId" to "source".`
+      : "")
+  );
+}
+
+/**
  * Format linting errors for human-readable output
  */
 function formatLintErrors(result: AutomationLintResult): string {
@@ -900,13 +944,30 @@ export async function handleToolCall(
         workspaceName,
         environment,
       });
+      // The API checks read access on each returned document, after the
+      // projection. Its rules match on source.workspaceId: a projection that
+      // leaves it out makes every document unreadable.
+      const projected =
+        Array.isArray(searchQuery.source) && searchQuery.source.length > 0;
+      if (
+        projected &&
+        !searchQuery.source.some((field: string) =>
+          ["*", "source", "source.*", "source.workspaceId"].includes(field)
+        )
+      ) {
+        searchQuery.source = [...searchQuery.source, "source.workspaceId"];
+      }
       const result = await apiClient.search(
         searchQuery,
         resolved.workspaceId,
         resolved.apiUrl,
         resolved.environment
       );
-      return truncateJsonOutput(result, "search_events");
+      const warning = explainEmptySearchResult(result, searchQuery, projected);
+      return truncateJsonOutput(
+        warning ? { ...result, warning } : result,
+        "search_events"
+      );
     }
 
     case "get_prisme_documentation": {
