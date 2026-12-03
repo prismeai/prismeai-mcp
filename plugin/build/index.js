@@ -43866,9 +43866,6 @@ function traverseInstructions(automation, visitor) {
         if (Array.isArray(tryBlock.catch)) {
           visit(tryBlock.catch, `${path}.try.catch`);
         }
-        if (Array.isArray(tryBlock.finally)) {
-          visit(tryBlock.finally, `${path}.try.finally`);
-        }
       }
     });
   }
@@ -44567,10 +44564,6 @@ var init_instructionSchemas = __esm({
               catch: {
                 type: "array",
                 description: "Instructions to run if an error occurs"
-              },
-              finally: {
-                type: "array",
-                description: "Instructions to run regardless of success/failure"
               }
             },
             additionalProperties: false

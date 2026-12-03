@@ -40,7 +40,7 @@ export function traverseInstructions(
         visit(inst.all, `${path}.all`);
       }
 
-      // Handle try/catch/finally blocks
+      // Handle try/catch blocks
       if (inst.try && typeof inst.try === 'object') {
         const tryBlock = inst.try as Record<string, unknown>;
         if (Array.isArray(tryBlock.do)) {
@@ -48,9 +48,6 @@ export function traverseInstructions(
         }
         if (Array.isArray(tryBlock.catch)) {
           visit(tryBlock.catch, `${path}.try.catch`);
-        }
-        if (Array.isArray(tryBlock.finally)) {
-          visit(tryBlock.finally, `${path}.try.finally`);
         }
       }
     });

@@ -288,6 +288,16 @@ describe('expression validation', () => {
       expect(errors.map((e) => e.params?.expressionType)).toEqual(['unknownFunction']);
       expect(errors[0].instancePath).toBe('/do[0]/set/value[0]/comment');
     });
+
+    it('should still validate a comment under try.finally, interpolated with the try', () => {
+      const automation = {
+        name: 'test',
+        do: [{ try: { do: [], finally: [{ comment: '{{unclosed' }] } }],
+      };
+      const errors = validateExpressions(automation);
+      expect(errors.map((e) => e.params?.expressionType)).toEqual(['unclosedVariable']);
+      expect(errors[0].instancePath).toBe('/do[0]/try/finally[0]/comment');
+    });
   });
 
   describe('condition keys', () => {

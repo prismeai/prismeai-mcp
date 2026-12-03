@@ -25,10 +25,6 @@ export const SUPPLEMENTARY_SCHEMAS: Record<string, object> = {
             type: 'array',
             description: 'Instructions to run if an error occurs',
           },
-          finally: {
-            type: 'array',
-            description: 'Instructions to run regardless of success/failure',
-          },
         },
         additionalProperties: false,
       },

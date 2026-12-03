@@ -516,11 +516,23 @@ describe('lintAutomation', () => {
         const result = lintAutomation(
           {
             name: 'test',
-            do: [{ try: { do: [], catch: [], finally: [] } }],
+            do: [{ try: { do: [], catch: [] } }],
           },
           { strict: true }
         );
         expect(result.valid).toBe(true);
+      });
+
+      it('should report finally on try, which the runtime never runs', () => {
+        const result = lintAutomation(
+          {
+            name: 'test',
+            do: [{ try: { do: [], finally: [] } }],
+          },
+          { strict: true }
+        );
+        expect(result.valid).toBe(false);
+        expect(result.errors.some((e) => e.params?.additionalProperty === 'finally')).toBe(true);
       });
 
       it('should report error for try.do not being array', () => {
