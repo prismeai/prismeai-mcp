@@ -15,6 +15,7 @@
   },
   "scripts": {
     "build:grammar": "nearleyc src/grammar/dsul.ne -o src/grammar/dsul.cjs",
+    "build:instructions": "node scripts/buildInstructions.mjs",
     "build": "tsc && mkdir -p dist/src/grammar && cp src/grammar/dsul.cjs dist/src/grammar/",
     "test": "NODE_OPTIONS='--experimental-vm-modules' jest --config jest.config.cjs"
   },

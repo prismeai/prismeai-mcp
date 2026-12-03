@@ -1,146 +1,116 @@
 import AjvDefault from 'ajv';
 import type { ValidateFunction, ErrorObject } from 'ajv';
 import { traverseInstructions } from './instructionTraversal.js';
-import BUILTIN_INSTRUCTIONS from '../instructions.json' with { type: 'json' };
-import { SUPPLEMENTARY_SCHEMAS } from './instructionSchemas.js';
+import { INSTRUCTION_SCHEMAS } from './instructionSchemas.js';
+import type { JsonSchema } from './instructionSchemas.js';
 
 // Handle ESM/CJS interop - Ajv exports default as CommonJS
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const Ajv = (AjvDefault as any).default || AjvDefault;
-// Initialize Ajv with allErrors for comprehensive validation
+// `verbose` gives each error the schema it comes from, used to word the messages
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const ajv = new Ajv({ allErrors: true, strict: false }) as any;
+const ajv = new Ajv({ allErrors: true, strict: false, verbose: true }) as any;
 
 /**
- * Merge built-in instruction schemas with supplementary schemas.
- * Supplementary schemas take precedence if there's a conflict.
- */
-const ALL_INSTRUCTION_SCHEMAS: Record<string, object> = {
-  ...BUILTIN_INSTRUCTIONS,
-  ...SUPPLEMENTARY_SCHEMAS,
-};
-
-/**
- * Pre-compiled validators for each instruction type.
- * Validators are compiled once at module load time for performance.
+ * Validators of the arguments of each instruction, compiled once at module load.
  */
 const instructionValidators: Record<string, ValidateFunction> = {};
+for (const [name, schema] of Object.entries(INSTRUCTION_SCHEMAS)) {
+  instructionValidators[name] = ajv.compile(schema);
+}
+
+type VerboseError = ErrorObject & { schema?: unknown; parentSchema?: JsonSchema };
+
+const isInside = (error: ErrorObject, parent: ErrorObject) =>
+  error.schemaPath.startsWith(`${parent.schemaPath}/`);
+
+/** `/oneOf/0/event` under `wait` -> `wait.oneOf[0].event` */
+function label(instruction: string, instancePath: string): string {
+  return instancePath
+    .split('/')
+    .slice(1)
+    .reduce((path, segment) => (/^\d+$/.test(segment) ? `${path}[${segment}]` : `${path}.${segment}`), instruction);
+}
 
 /**
- * Map of schema keys to instruction keys.
- * Handles cases where the schema key differs from the instruction key.
- * e.g., 'ratelimit' schema validates 'rateLimit' instruction
+ * Reduce the errors of a `oneOf` / `anyOf` to the ones worth reading: Ajv reports one error
+ * per variant plus one for the keyword itself.
  */
-const SCHEMA_TO_INSTRUCTION_KEY: Record<string, string> = {
-  ratelimit: 'rateLimit',
-};
+function collapseVariants(errors: VerboseError[]): VerboseError[] {
+  let result = errors;
+  for (const error of errors) {
+    if (error.keyword !== 'oneOf' && error.keyword !== 'anyOf') continue;
+    const variants = (error.schema as JsonSchema[]) ?? [];
+    const inside = result.filter((other) => isInside(other, error));
+    const deeper = inside.filter((other) => other.instancePath !== error.instancePath);
 
-/**
- * Adds additionalProperties: false to an object schema definition.
- * Handles oneOf/anyOf by adding to each variant.
- */
-function addAdditionalPropertiesFalse(schemaDef: Record<string, unknown>): void {
-  // Skip if already has additionalProperties defined
-  if ('additionalProperties' in schemaDef) return;
-
-  // Handle oneOf - add additionalProperties: false to each variant
-  if (Array.isArray(schemaDef.oneOf)) {
-    for (const variant of schemaDef.oneOf as Record<string, unknown>[]) {
-      if (typeof variant === 'object' && !('additionalProperties' in variant)) {
-        variant.additionalProperties = false;
-      }
+    if (variants.every((variant) => Object.keys(variant).join() === 'required')) {
+      // "one of these arguments is needed"
+      const names = variants.flatMap((variant) => variant.required as string[]);
+      error.message = `needs at least one of: ${names.join(', ')}`;
+      result = result.filter((other) => !inside.includes(other));
+    } else if (deeper.length > 0) {
+      // One variant matched the shape and failed further down: that is the error to show
+      result = result.filter((other) => other !== error && (!inside.includes(other) || deeper.includes(other)));
+    } else {
+      const types = variants.map((variant) => variant.type).filter(Boolean);
+      if (types.length === variants.length) error.message = `must be ${types.join(' or ')}`;
+      result = result.filter((other) => !inside.includes(other));
     }
-    return;
   }
+  return result;
+}
 
-  // Handle anyOf - add additionalProperties: false to each variant
-  if (Array.isArray(schemaDef.anyOf)) {
-    for (const variant of schemaDef.anyOf as Record<string, unknown>[]) {
-      if (typeof variant === 'object' && !('additionalProperties' in variant)) {
-        variant.additionalProperties = false;
-      }
+/** A message that names the instruction and the argument, since callers often only show the message. */
+function describe(error: VerboseError, instruction: string): string {
+  const where = `'${label(instruction, error.instancePath)}'`;
+  switch (error.keyword) {
+    case 'additionalProperties': {
+      const known = Object.keys(error.parentSchema?.properties ?? {});
+      return `Unknown argument '${error.params.additionalProperty}' on ${where}. Known arguments: ${known.join(', ')}.`;
     }
-    return;
+    case 'required':
+      return `Missing required argument '${error.params.missingProperty}' on ${where}.`;
+    case 'enum':
+      return `${where} must be one of: ${error.params.allowedValues.join(', ')}.`;
+    case 'pattern':
+      if (error.parentSchema?.['x-expected']) {
+        return `${where} must be ${error.parentSchema['x-expected']}.`;
+      }
+      break;
+    case 'type':
+      return `${where} must be ${[error.params.type].flat().join(' or ')}.`;
   }
-
-  // Standard case - add directly to the schema definition
-  schemaDef.additionalProperties = false;
+  return `${where} ${error.message}.`;
 }
 
-/**
- * Enhances a schema by adding additionalProperties: false to the inner
- * instruction object to catch unknown properties in strict mode.
- * This compensates for schemas that don't have additionalProperties defined.
- */
-function enhanceSchemaForStrictMode(
-  instructionKey: string,
-  schema: Record<string, unknown>
-): Record<string, unknown> {
-  // Deep clone the schema to avoid mutating the original
-  const enhanced = JSON.parse(JSON.stringify(schema)) as Record<string, unknown>;
+function toStrictErrors(errors: VerboseError[], instruction: string, path: string): ErrorObject[] {
+  // `if` only reports that the value is not interpolated: the `else` errors say what is wrong
+  const relevant = collapseVariants(errors.filter((error) => error.keyword !== 'if'));
+  const seen = new Set<string>();
+  const result: ErrorObject[] = [];
 
-  // Find the instruction properties definition
-  const properties = enhanced.properties as Record<string, unknown> | undefined;
-  if (!properties) return enhanced;
-
-  const instructionDef = properties[instructionKey] as Record<string, unknown> | undefined;
-  if (!instructionDef || typeof instructionDef !== 'object') return enhanced;
-
-  // Add additionalProperties: false (handles oneOf/anyOf variants)
-  addAdditionalPropertiesFalse(instructionDef);
-
-  return enhanced;
-}
-
-// Compile validators for all instructions
-for (const [schemaKey, schema] of Object.entries(ALL_INSTRUCTION_SCHEMAS)) {
-  // Skip 'conditions' - it has a different structure and will be handled specially
-  if (schemaKey === 'conditions') continue;
-
-  // Get the instruction key that this schema validates
-  const instructionKey = SCHEMA_TO_INSTRUCTION_KEY[schemaKey] || schemaKey;
-
-  try {
-    // Enhance the schema to enforce strict property checking
-    const enhancedSchema = enhanceSchemaForStrictMode(
-      instructionKey,
-      schema as Record<string, unknown>
-    );
-    instructionValidators[instructionKey] = ajv.compile(enhancedSchema);
-  } catch (e) {
-    // Log but don't fail - instruction will be skipped in validation
-    console.warn(`Failed to compile schema for instruction '${instructionKey}':`, e);
+  for (const error of relevant) {
+    const strictError = {
+      keyword: error.keyword,
+      instancePath: `${path}/${instruction}${error.instancePath}`,
+      schemaPath: error.schemaPath,
+      params: error.params,
+      message: describe(error, instruction),
+    } as ErrorObject;
+    const key = `${strictError.instancePath} ${strictError.message}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      result.push(strictError);
+    }
   }
+  return result;
 }
-
-// Handle 'conditions' specially - its schema validates the conditions object directly
-// (not wrapped in { conditions: {...} })
-if (BUILTIN_INSTRUCTIONS.conditions) {
-  try {
-    const conditionsSchema = BUILTIN_INSTRUCTIONS.conditions;
-    instructionValidators['conditions'] = ajv.compile({
-      type: 'object',
-      required: ['conditions'],
-      maxProperties: 1,
-      properties: {
-        conditions: conditionsSchema,
-      },
-    });
-  } catch (e) {
-    console.warn('Failed to compile conditions schema:', e);
-  }
-}
-
-
-/**
- * Set of known instruction types for quick lookup
- */
-const KNOWN_INSTRUCTIONS = new Set(Object.keys(instructionValidators));
 
 /**
  * Validates instruction arguments in strict mode using JSON Schema validation.
  * Checks nested properties, types, required fields, and enum values.
- * Returns errors in AJV ErrorObject format for backward compatibility.
+ * Returns errors in AJV ErrorObject format, with messages naming the offending argument.
  */
 export function validateStrictMode(automation: unknown): ErrorObject[] {
   const errors: ErrorObject[] = [];
@@ -150,39 +120,16 @@ export function validateStrictMode(automation: unknown): ErrorObject[] {
   }
 
   traverseInstructions(automation as { do?: unknown[] }, (instruction, path) => {
-    const keys = Object.keys(instruction);
-
-    // Find the instruction type (first key that matches a known instruction)
-    const instructionType = keys.find(key => KNOWN_INSTRUCTIONS.has(key));
-
+    // Any other key calls an automation or an app instruction (e.g. "Collection.find"):
+    // their arguments are not validated by strict mode
+    const instructionType = Object.keys(instruction).find((key) => key in instructionValidators);
     if (!instructionType) {
-      // Unknown instruction type - could be an app instruction (e.g., "Collection.find")
-      // App instructions are not validated by strict mode
       return;
     }
 
-    // Get the validator for this instruction type
     const validator = instructionValidators[instructionType];
-    if (!validator) {
-      return;
-    }
-
-    // Build the instruction object to validate
-    // For most instructions: { instructionType: instructionValue }
-    const instructionObj = { [instructionType]: instruction[instructionType] };
-
-    // Run validation
-    const isValid = validator(instructionObj);
-
-    if (!isValid && validator.errors) {
-      // Transform Ajv errors to include the full traversal path
-      for (const err of validator.errors) {
-        errors.push({
-          ...err,
-          // Prepend the traversal path to the instance path
-          instancePath: `${path}${err.instancePath}`,
-        } as ErrorObject);
-      }
+    if (!validator(instruction[instructionType]) && validator.errors) {
+      errors.push(...toStrictErrors(validator.errors, instructionType, path));
     }
   });
 
