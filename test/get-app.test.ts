@@ -29,14 +29,14 @@ function fakeClient(routes: Record<string, any>) {
 
 test('getApp reads the app store entry only, not the publisher workspace', async () => {
     const { client, calls } = fakeClient({
-        'GET /apps/Custom Code': {
+        'GET /apps/Custom%20Code': {
             slug: 'Custom Code',
             workspaceId: 'publisher-wks',
             config: { block: 'https://cdn.example.test/setup.js' },
         },
     });
     const app = await client.getApp('Custom Code');
-    assert.deepEqual(calls, ['GET /apps/Custom Code']);
+    assert.deepEqual(calls, ['GET /apps/Custom%20Code']);
     assert.equal(app.slug, 'Custom Code');
 });
 
