@@ -86,7 +86,7 @@ describe('expression validation', () => {
   });
 
   describe('raw variable detection', () => {
-    it('should detect missing {{}} around variables in {% %}', () => {
+    it('should warn about missing {{}} around variables in {% %}', () => {
       const automation = {
         name: 'test',
         do: [{ set: { name: 'x', value: '{% {{a}} == myVar %}' } }],
@@ -94,6 +94,7 @@ describe('expression validation', () => {
       const errors = validateExpressions(automation);
       expect(errors.length).toBeGreaterThan(0);
       expect(errors[0].params?.expressionType).toBe('missingBrackets');
+      expect(errors[0].keyword).toBe('warning');
     });
 
     it('should not flag JS keywords as missing brackets', () => {

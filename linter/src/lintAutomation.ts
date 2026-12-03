@@ -145,7 +145,9 @@ export function lintAutomation(
 
     // Expression validation (default: enabled)
     if (options?.validateExpressions !== false) {
-      const expressionErrors = validateExpressions(automation);
+      const expressionIssues = validateExpressions(automation);
+      warnings.push(...expressionIssues.filter((issue) => issue.keyword === 'warning'));
+      const expressionErrors = expressionIssues.filter((issue) => issue.keyword !== 'warning');
       if (expressionErrors.length > 0) {
         return { valid: false, errors: [...errors, ...expressionErrors], warnings };
       }

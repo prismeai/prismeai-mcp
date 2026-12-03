@@ -100,7 +100,8 @@ function checkFunctionCalls(
 }
 
 /**
- * Detect raw variables missing {{}} in expression blocks.
+ * Warn about bare words: the runtime reads them as strings, so they run, but they often
+ * are a variable missing its {{}}.
  */
 function checkRawVariables(
   exprContent: string,
@@ -128,14 +129,15 @@ function checkRawVariables(
       continue;
     }
 
-    errors.push(
-      createError(
+    errors.push({
+      ...createError(
         path,
         'missingBrackets',
         `Bare word '${id.name}' is read as the string "${id.name}": wrap a variable in {{}}, quote a literal`,
         value
-      )
-    );
+      ),
+      keyword: 'warning',
+    });
   }
 }
 
@@ -262,11 +264,11 @@ function validateStringValue(
  * - Unclosed variable references {{
  * - Unclosed expression blocks {%
  * - Unknown function calls
- * - Raw variables missing {{}} in expression blocks
+ * - Bare words in expressions, returned with keyword `warning`
  * - Expression syntax, in {% %} blocks and `conditions` keys
  *
  * @param automation - The automation object to validate
- * @returns Array of errors found (empty if valid)
+ * @returns Errors found, and the bare-word warnings (empty if valid)
  */
 export function validateExpressions(automation: unknown): ErrorObject[] {
   const errors: ErrorObject[] = [];

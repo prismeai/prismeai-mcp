@@ -789,6 +789,29 @@ describe('lintAutomation', () => {
       expect(result.warnings).toHaveLength(1);
       expect(result.warnings[0].message).toContain("Slug 'get-data' should be camelCase");
     });
+
+    it.each([
+      ['an expression', { set: { name: 'x', value: '{% {{a}} == myVar %}' } }, 'myVar'],
+      ['a condition key', { conditions: { '{{method}} == GET': [], default: [] } }, 'GET'],
+    ])('should report a bare word in %s as a warning, the runtime reads it as a string', (_, instruction, word) => {
+      const result = lintAutomation({ name: 'test', description: 'Test', arguments: {}, do: [instruction] });
+      expect(result.valid).toBe(true);
+      expect(result.warnings).toHaveLength(1);
+      expect(result.warnings[0].keyword).toBe('warning');
+      expect(result.warnings[0].params?.expressionType).toBe('missingBrackets');
+      expect(result.warnings[0].message).toContain(`Bare word '${word}'`);
+    });
+
+    it('should keep a bare-word warning next to the expression errors', () => {
+      const result = lintAutomation({
+        name: 'test',
+        arguments: {},
+        do: [{ set: { name: 'x', value: '{% now({{a}}) == myVar %}' } }],
+      });
+      expect(result.valid).toBe(false);
+      expect(result.errors.map((e) => e.params?.expressionType)).toEqual(['unknownFunction']);
+      expect(result.warnings.map((w) => w.params?.expressionType)).toEqual(['missingBrackets']);
+    });
   });
 
   describe('expression validation option', () => {

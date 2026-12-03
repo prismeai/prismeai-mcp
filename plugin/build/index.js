@@ -31114,7 +31114,7 @@ SECTIONS:
       },
       {
         name: "validate_automation",
-        description: "Validate Prisme.ai automation(s). Checks schema compliance, expression syntax ({{variables}} and {% code %}), unknown functions, naming conventions, and optionally strict mode. Accepts a file path, folder path (validates all .yml/.yaml/.json files), or automation object. Returns warnings (e.g., missing arguments declaration or naming convention issues) alongside errors even when the automation is valid.",
+        description: "Validate Prisme.ai automation(s). Checks schema compliance, expression syntax ({{variables}} and {% code %}), unknown functions, naming conventions, and optionally strict mode. Accepts a file path, folder path (validates all .yml/.yaml/.json files), or automation object. Returns warnings (e.g., missing arguments declaration, naming convention issues, or bare words read as strings) alongside errors even when the automation is valid.",
         inputSchema: {
           type: "object",
           properties: {
@@ -46202,7 +46202,10 @@ function checkRawVariables(exprContent, value, path, errors) {
     if (/^\d+$/.test(id.name)) {
       continue;
     }
-    errors.push(createError(path, "missingBrackets", `Bare word '${id.name}' is read as the string "${id.name}": wrap a variable in {{}}, quote a literal`, value));
+    errors.push({
+      ...createError(path, "missingBrackets", `Bare word '${id.name}' is read as the string "${id.name}": wrap a variable in {{}}, quote a literal`, value),
+      keyword: "warning"
+    });
   }
 }
 function checkSyntax(exprContent, value, path, errors) {
@@ -46670,7 +46673,9 @@ function lintAutomation(automation, options) {
       }
     }
     if (options?.validateExpressions !== false) {
-      const expressionErrors = validateExpressions(automation);
+      const expressionIssues = validateExpressions(automation);
+      warnings.push(...expressionIssues.filter((issue) => issue.keyword === "warning"));
+      const expressionErrors = expressionIssues.filter((issue) => issue.keyword !== "warning");
       if (expressionErrors.length > 0) {
         return { valid: false, errors: [...errors, ...expressionErrors], warnings };
       }

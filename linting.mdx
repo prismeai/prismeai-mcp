@@ -564,6 +564,8 @@ Function names are case-sensitive; any other name fails at runtime with "Unknown
 
 Conditions and `{% %}` share one grammar. It has no ternary (`? :`), no array or object literals, and only one `.key` after a call (`date(x).iso`, not `split(x, ".")[0]`).
 
+A bare word is a string: `{{method}} == GET` compares with `"GET"`. The linter warns about it, since it is often a variable missing its `{{}}`.
+
 ---
 
 ## Linting Checklist
