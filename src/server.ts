@@ -94,7 +94,8 @@ export async function startServer(): Promise<void> {
 
       // Check for workspace/environment resolution errors
       if (
-        errorMessage.includes("Unknown workspace name") ||
+        errorMessage.startsWith("Workspace not found") ||
+        errorMessage.startsWith('Missing "workspace"') ||
         errorMessage.includes("Unknown environment")
       ) {
         return {

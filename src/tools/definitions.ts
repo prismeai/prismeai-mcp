@@ -63,23 +63,18 @@ export const tools: Tool[] = [
           },
           required: ["name", "do"],
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
   },
   {
@@ -91,25 +86,21 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to retrieve",
+          description:
+            "The slug of the automation to retrieve. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["automationSlug", "workspaceName"],
+      required: ["automationSlug", "workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -125,7 +116,7 @@ export const tools: Tool[] = [
         automationSlug: {
           type: "string",
           description:
-            "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension.",
+            "The slug of the automation to update. Required with 'automation'; with 'path' it defaults to the file's 'slug' field, then to the file name without extension. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         path: {
           type: "string",
@@ -172,23 +163,18 @@ export const tools: Tool[] = [
           },
           required: ["name", "do"],
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -202,25 +188,21 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to delete",
+          description:
+            "The slug of the automation to delete. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["automationSlug", "workspaceName"],
+      required: ["automationSlug", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -232,23 +214,18 @@ export const tools: Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -264,14 +241,10 @@ export const tools: Tool[] = [
           type: "string",
           description: "Search keywords",
         },
-        workspaceId: {
-          type: "string",
-          description: "Filter apps published from this workspace",
-        },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Optional workspace name that resolves to ID via PRISME_WORKSPACES mapping (for filtering apps)",
+            "Optional filter: only apps published from this workspace (its slug or its id)",
         },
         environment: {
           type: "string",
@@ -300,7 +273,7 @@ export const tools: Tool[] = [
   {
     name: "get_app",
     description:
-      "Get an app from the Prisme.ai app store with its configuration schema and automations. Use this to understand what config an app requires before installing it in the imports folder. The appSlug is case-sensitive.",
+      "Get an app from the Prisme.ai app store: its description and configuration schema. Use this to understand what config an app requires before installing it in the imports folder. It does not list the app's automations: once the app is installed, get_app_instance returns them with their arguments. The appSlug is case-sensitive.",
     inputSchema: {
       type: "object",
       properties: {
@@ -357,23 +330,18 @@ export const tools: Tool[] = [
           },
           required: ["appSlug"],
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["appInstance", "workspaceName"],
+      required: ["appInstance", "workspace"],
     },
   },
   {
@@ -383,23 +351,18 @@ export const tools: Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -408,7 +371,7 @@ export const tools: Tool[] = [
   {
     name: "get_app_instance",
     description:
-      "Get details of an installed app instance by its slug",
+      "Get details of an installed app instance by its slug: its configuration (schema and value) and the automations the app provides, with their arguments and the instruction to call each one (`<instanceSlug>.<automation>`).",
     inputSchema: {
       type: "object",
       properties: {
@@ -416,23 +379,18 @@ export const tools: Tool[] = [
           type: "string",
           description: "The slug of the installed app instance",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["instanceSlug", "workspaceName"],
+      required: ["instanceSlug", "workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -468,23 +426,18 @@ export const tools: Tool[] = [
             },
           },
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["instanceSlug", "appInstance", "workspaceName"],
+      required: ["instanceSlug", "appInstance", "workspace"],
     },
   },
   {
@@ -498,23 +451,18 @@ export const tools: Tool[] = [
           type: "string",
           description: "The slug of the installed app instance to uninstall",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["instanceSlug", "workspaceName"],
+      required: ["instanceSlug", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -531,23 +479,18 @@ export const tools: Tool[] = [
           type: "string",
           description: "The slug of the installed app instance",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["instanceSlug", "workspaceName"],
+      required: ["instanceSlug", "workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -568,23 +511,18 @@ export const tools: Tool[] = [
           type: "object",
           description: "Configuration object to update (merged with existing config)",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["instanceSlug", "config", "workspaceName"],
+      required: ["instanceSlug", "config", "workspace"],
     },
   },
   {
@@ -594,20 +532,15 @@ export const tools: Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
         slug: {
           type: "string",
@@ -632,7 +565,7 @@ export const tools: Tool[] = [
             "An optional workspace version to publish. If empty, publishes the latest workspace version",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
   },
   {
@@ -642,22 +575,18 @@ export const tools: Tool[] = [
     inputSchema: {
       type: "object",
       properties: {
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name (as configured in configured environment or workspace mappings)",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
             "Optional environment name (from configured environments) to use specific API URL and credentials",
         },
-        workspaceId: {
-          type: "string",
-          description:
-            "Optional workspace ID (overrides workspaceName resolution)",
-        },
       },
+      required: ["workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -713,7 +642,7 @@ export const tools: Tool[] = [
   {
     name: "search_workspaces",
     description:
-      "Search for workspaces by name, description, or slug. Returns workspace IDs and names. Use this to find a workspaceId from a text search.",
+      "Search for workspaces by name, description, or slug. Returns each workspace id, slug and name. Workspace-scoped tools take either the slug or the id as their 'workspace' argument.",
     inputSchema: {
       type: "object",
       properties: {
@@ -821,29 +750,25 @@ export const tools: Tool[] = [
       properties: {
         automationSlug: {
           type: "string",
-          description: "The slug of the automation to execute",
+          description:
+            "The slug of the automation to execute. Pass a slug containing '/' as-is (e.g. 'v1/agents/agent_id'), exactly as list_automations returns it: the tool URL-encodes it.",
         },
         payload: {
           type: "object",
           description: "Optional payload to pass to the automation",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["automationSlug", "workspaceName"],
+      required: ["automationSlug", "workspace"],
     },
     annotations: {
       openWorldHint: true,
@@ -891,6 +816,7 @@ export const tools: Tool[] = [
     ADDITIONAL INFO:
     - SearchError are probably caused by your own previous failed attempt to create filters. This is usually not the event the user ask for. Keep searching for the events before the SearchError ones.
     - Always use "source" to filter only the necessary fields. Only include the informations that are relevant to the user's request. Ignore durations, timestamps, IP adress if not asked for.
+    - "size" is the total number of matching events, not the number of documents returned. The API drops the documents the token cannot read without raising an error: when "size" is above 0 and "documents" is empty, the response carries a "warning" that names the cause. Do not conclude that nothing matched.
 
     Supports full Elasticsearch DSL query syntax including aggregations, sorting, and pagination.`,
     inputSchema: {
@@ -904,11 +830,12 @@ export const tools: Tool[] = [
         limit: {
           type: "number",
           description:
-            "Page size (number of documents to return, default varies by API)",
+            "Page size (number of documents to return, default 100). Use 0 to get only the count or the aggregations.",
         },
         page: {
           type: "number",
-          description: "Page number (1-indexed)",
+          description:
+            "Page number, 0-indexed: omit it or pass 0 for the first page. Page N starts at document N × limit, so page 1 skips the first `limit` documents.",
         },
         aggs: {
           type: "object",
@@ -924,7 +851,7 @@ export const tools: Tool[] = [
         source: {
           type: "array",
           description:
-            'Fields to include in the response. Omit to get all fields. Example: ["correlationId", "@timestamp", "type", "source.automationSlug", "payload"]',
+            'Fields to include in the response, as full dotted paths. Omit to get all fields. Example: ["@timestamp", "type", "source.correlationId", "source.automationSlug", "payload.message"]. "source.workspaceId" is always added: the API needs it to check read access on each document.',
           items: { type: "string" },
         },
         track_total_hits: {
@@ -932,23 +859,18 @@ export const tools: Tool[] = [
           description:
             "Get real total count instead of capped at 10000 (may impact performance)",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["query", "workspaceName"],
+      required: ["query", "workspace"],
     },
     annotations: {
       readOnlyHint: true,
@@ -1186,23 +1108,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           description:
             'Local directory path to extract workspace to (e.g., "." for current directory)',
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["path", "workspaceName"],
+      required: ["path", "workspace"],
     },
   },
   {
@@ -1229,23 +1146,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           description:
             "Delete remote files not present locally (default: true)",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["path", "message", "workspaceName"],
+      required: ["path", "message", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -1292,23 +1204,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           description:
             "Platform-wide git repository id (key under `platformRepositories` on the workspace). **Pass this whenever the user asks to push to git on Prisme.ai** — it is the primary selector for git pushes. If you don't know the exact id, pass your best guess; the tool validates it and returns the list of available platform repos so you can retry. Mutually exclusive with `repositoryId`.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["description", "workspaceName"],
+      required: ["description", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -1341,23 +1248,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           description:
             "Platform-wide git repository id (key under `platformRepositories` on the workspace). **Pass this whenever the user asks to pull from git on Prisme.ai** — it is the primary selector for git pulls. If you don't know the exact id, pass your best guess; the tool validates it and returns the list of available platform repos so you can retry. Mutually exclusive with `repositoryId`.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["versionId", "workspaceName"],
+      required: ["versionId", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -1416,67 +1318,59 @@ Use this to cancel a report, edit its message, or change its type.`,
           additionalProperties: true,
           description: "Arbitrary metadata to attach to the file.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
   },
   {
     name: "list_files",
     description:
-      "List files in the Prisme.ai workspace. Supports pagination, sorting and Elasticsearch-style filtering via the `query` parameter.",
+      "List files in the Prisme.ai workspace. Supports pagination, sorting and exact-match filtering via the `query` parameter (e.g. find a file by name with `query: { name: 'invoice.pdf' }`).",
     inputSchema: {
       type: "object",
       properties: {
         page: {
           type: "number",
-          description: "Page number (1-based).",
+          minimum: 0,
+          description:
+            "Page number, starts at 0 (page 0 is the first page). Default: 0.",
         },
         limit: {
           type: "number",
-          description: "Page size.",
+          description: "Page size. Default: 20.",
         },
         query: {
           type: "object",
           additionalProperties: true,
           description:
-            "Optional filter object serialized as query string by the API (e.g. `{ name: 'invoice.pdf' }`).",
+            "Optional exact-match filters, one `field: value` pair per filter, combined with AND (e.g. `{ name: 'invoice.pdf' }`, `{ mimetype: 'application/pdf', 'metadata.type': 'source' }`). Supported fields: id, name, mimetype, size, path, public, shareToken, orgSlug, expiresAt, expiresAfter, createdAt, createdBy, updatedAt, updatedBy, and `metadata.<key>` (dotted key). Values must be a string, number or boolean. Not supported by the API: operators ($regex, $in, $gt, ...), partial or case-insensitive match, arrays, nested objects; to search by partial name, page through the list and filter the results yourself.",
         },
         sort: {
           type: "string",
           description: "Sort field, prefix with `-` for descending (e.g. `-createdAt`).",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["workspaceName"],
+      required: ["workspace"],
     },
   },
   {
@@ -1490,23 +1384,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           type: "string",
           description: "File id (as returned by upload_file or list_files).",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["fileId", "workspaceName"],
+      required: ["fileId", "workspace"],
     },
   },
   {
@@ -1519,23 +1408,18 @@ Use this to cancel a report, edit its message, or change its type.`,
           type: "string",
           description: "File id to delete.",
         },
-        workspaceName: {
+        workspace: {
           type: "string",
           description:
-            "Workspace name that resolves to ID via configured environment or workspace mappings",
+            "The workspace to target: its slug (e.g. \"my-workspace\") or its id (e.g. \"aBc1dEf\"), resolved against the target environment. search_workspaces returns both.",
         },
         environment: {
           type: "string",
           description:
-            "Optional environment name (from configured environments) to use specific API URL and workspace",
-        },
-        workspaceId: {
-          type: "string",
-          description:
-            "Alternative: direct workspace ID (use workspaceName instead when possible)",
+            "Optional environment name (from configured environments). Defaults to the default environment.",
         },
       },
-      required: ["fileId", "workspaceName"],
+      required: ["fileId", "workspace"],
     },
     annotations: {
       destructiveHint: true,
@@ -1852,7 +1736,7 @@ Methods using user's Bearer token (no apiKey needed):
 - create: Create a new project (returns new project with apiKey)
 - categories: List project categories
 
-For methods using Bearer token, use workspaceName/environment to resolve credentials.`,
+For methods using Bearer token, pass environment to select the credentials.`,
     inputSchema: {
       type: "object",
       properties: {
@@ -1926,13 +1810,9 @@ For methods using Bearer token, use workspaceName/environment to resolve credent
           type: "boolean",
           description: "Return all categories",
         },
-        workspaceName: {
-          type: "string",
-          description: "Workspace name for Bearer token auth (required for: list, create, categories)",
-        },
         environment: {
           type: "string",
-          description: "Optional environment name (from configured environments) to use specific API URL",
+          description: "Environment name (from configured environments). Required for the Bearer token methods: list, create, categories",
         },
       },
       required: ["method"],

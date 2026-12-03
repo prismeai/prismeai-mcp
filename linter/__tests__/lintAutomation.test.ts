@@ -480,17 +480,18 @@ describe('lintAutomation', () => {
         )).toBe(true);
       });
 
-      it('should validate fetch.method enum values', () => {
+      it('should validate fetch.method values', () => {
         const result = lintAutomation(
           {
             name: 'test',
-            do: [{ fetch: { url: 'http://example.com', method: 'INVALID' } }],
+            do: [{ fetch: { url: 'http://example.com', method: 'not a method' } }],
           },
           { strict: true }
         );
         expect(result.valid).toBe(false);
+        // Any HTTP method name is accepted (the runtime passes it on): only its shape is checked
         expect(result.errors.some(e =>
-          e.keyword === 'enum' &&
+          e.keyword === 'pattern' &&
           e.instancePath?.includes('method')
         )).toBe(true);
       });
@@ -562,7 +563,7 @@ describe('lintAutomation', () => {
         const result = lintAutomation(
           {
             name: 'test',
-            do: [{ joinUserTopic: { userTopic: 'my-topic', userIds: ['user1'] } }],
+            do: [{ joinUserTopic: { topic: 'my-topic', userIds: ['user1'], create: false } }],
           },
           { strict: true }
         );
@@ -573,7 +574,7 @@ describe('lintAutomation', () => {
         const result = lintAutomation(
           {
             name: 'test',
-            do: [{ auth: { workspace: true, service: 'my-service', output: 'authResult' } }],
+            do: [{ auth: { workspace: true, output: 'authResult' } }],
           },
           { strict: true }
         );

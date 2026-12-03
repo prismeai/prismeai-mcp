@@ -18,7 +18,6 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 export const PRISME_FORCE_READONLY = process.env.PRISME_FORCE_READONLY === "true";
 // Disable feedback/reporting tools (these communicate with Prisme.ai servers)
 export const PRISME_DISABLE_FEEDBACK_TOOLS = process.env.PRISME_DISABLE_FEEDBACK_TOOLS === "true";
-const PRISME_WORKSPACES = process.env.PRISME_WORKSPACES;
 const PRISME_DEFAULT_ENVIRONMENT = process.env.PRISME_DEFAULT_ENVIRONMENT;
 
 // Static environment variables for direct, single-environment runs.
@@ -32,14 +31,9 @@ export let PRISME_WORKSPACE_ID: string | undefined;
 export let PRISME_API_BASE_URL: string = "https://api.staging.prisme.ai/v2";
 
 // Type definitions
-export interface WorkspaceMapping {
-  [name: string]: string;
-}
-
 export interface EnvironmentConfig {
   apiUrl: string;
   apiKey?: string;
-  workspaces?: WorkspaceMapping;
   default?: boolean;
   // Studio origin, used to derive the token-creation URL (<studio>/settings/tokens).
   studioUrl?: string;
@@ -52,8 +46,9 @@ export interface EnvironmentsConfig {
 }
 
 export interface WorkspaceResolutionParams {
+  // A workspace id. Slugs are resolved to an id beforehand, against the API
+  // (see tools/workspace-target.ts).
   workspaceId?: string;
-  workspaceName?: string;
   environment?: string;
 }
 
@@ -61,11 +56,9 @@ export interface WorkspaceResolutionResult {
   workspaceId: string;
   apiUrl: string;
   environment?: string;
-  source: "parameter" | "environment" | "named" | "default";
 }
 
-// Parse and validate workspace mappings and environments
-let workspaceMappings: WorkspaceMapping = {};
+// Parse and validate environments
 export let environmentsConfig: EnvironmentsConfig = {};
 
 // Track the resolved default environment name
@@ -104,21 +97,14 @@ function validateEnvironments(parsed: any): EnvironmentsConfig {
       );
     }
 
-    // workspaces is optional
+    // Workspace name mappings were removed: a workspace is targeted by its slug
+    // or its id. Drop a leftover mapping so it is not persisted again.
     if (config.workspaces !== undefined) {
-      if (
-        typeof config.workspaces !== "object" ||
-        config.workspaces === null ||
-        Array.isArray(config.workspaces)
-      ) {
-        throw new Error(`Environment "${envName}" workspaces must be an object if provided`);
-      }
-
-      for (const [wsName, wsId] of Object.entries(config.workspaces)) {
-        if (typeof wsId !== "string") {
-          throw new Error(`Workspace ID for "${envName}.${wsName}" must be a string`);
-        }
-      }
+      console.error(
+        `Warning: environment "${envName}" has a "workspaces" mapping, which is no longer supported and is ignored. ` +
+          `Target a workspace by its slug or its id.`
+      );
+      delete config.workspaces;
     }
   }
 
@@ -217,14 +203,6 @@ if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]) {
   const defaultEnv = environmentsConfig[defaultEnvironmentName];
   PRISME_API_KEY = defaultEnv.apiKey;
   PRISME_API_BASE_URL = defaultEnv.apiUrl;
-  if (defaultEnv.workspaces) {
-    workspaceMappings = defaultEnv.workspaces;
-    // Use first workspace as default if available
-    const firstWorkspace = Object.values(defaultEnv.workspaces)[0];
-    if (firstWorkspace) {
-      PRISME_WORKSPACE_ID = firstWorkspace;
-    }
-  }
 }
 
 if (Object.keys(environmentsConfig).length > 0) {
@@ -234,37 +212,11 @@ if (Object.keys(environmentsConfig).length > 0) {
   );
 }
 
-// Parse PRISME_WORKSPACES flat workspace-name mappings.
-if (Object.keys(environmentsConfig).length === 0 && PRISME_WORKSPACES) {
-  try {
-    const parsed = JSON.parse(PRISME_WORKSPACES);
-
-    // Validate format: object with string keys and values
-    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
-      throw new Error("Must be a JSON object");
-    }
-
-    for (const [name, id] of Object.entries(parsed)) {
-      if (typeof name !== "string" || typeof id !== "string") {
-        throw new Error("Keys and values must be strings");
-      }
-    }
-
-    workspaceMappings = parsed;
-    console.error(
-      `Loaded ${
-        Object.keys(workspaceMappings).length
-      } workspace mappings: ${Object.keys(workspaceMappings).join(", ")}`
-    );
-  } catch (error) {
-    console.error(
-      "Error: PRISME_WORKSPACES must be valid JSON object mapping names to IDs"
-    );
-    console.error('Example: {"prod":"wks_123","staging":"wks_456"}');
-    console.error(
-      `Details: ${error instanceof Error ? error.message : "Unknown error"}`
-    );
-  }
+if (process.env.PRISME_WORKSPACES) {
+  console.error(
+    "Warning: PRISME_WORKSPACES is no longer supported and is ignored. " +
+      "Target a workspace by its slug or its id."
+  );
 }
 
 // Fallback to static environment variables if not set from environments config.
@@ -290,15 +242,15 @@ if (Object.keys(environmentsConfig).length === 0 && !PRISME_API_KEY) {
 // Export the resolved default environment name
 export { defaultEnvironmentName };
 
-// Workspace and environment resolution helper
+// Environment resolution helper. `workspaceId` is passed through: it must
+// already be an id (tools/workspace-target.ts turns a slug into an id).
 export function resolveWorkspaceAndEnvironment(
   params: WorkspaceResolutionParams
 ): WorkspaceResolutionResult {
-  // Priority: workspaceId parameter > environment+workspaceName > workspaceName > default
-  const explicitEnvConfig = params.environment
+  const envConfig = params.environment
     ? environmentsConfig[params.environment]
     : undefined;
-  if (params.environment && !explicitEnvConfig) {
+  if (params.environment && !envConfig) {
     const availableEnvs = Object.keys(environmentsConfig);
     throw new Error(
       `Unknown environment: "${params.environment}". ` +
@@ -311,107 +263,11 @@ export function resolveWorkspaceAndEnvironment(
     );
   }
 
-  // 1. Direct workspaceId parameter (use environment's API URL if available, else default)
-  if (params.workspaceId) {
-    return {
-      workspaceId: params.workspaceId,
-      apiUrl: explicitEnvConfig?.apiUrl ?? PRISME_API_BASE_URL,
-      environment: params.environment,
-      source: "parameter",
-    };
-  }
-
-  // 2. Environment + workspaceName (from environments config)
-  if (params.environment && params.workspaceName) {
-    const envConfig = explicitEnvConfig!;
-
-    if (!envConfig.workspaces) {
-      throw new Error(
-        `Environment "${params.environment}" has no workspace mappings configured. ` +
-          `Provide workspaceId directly instead of workspaceName.`
-      );
-    }
-
-    const workspaceId = envConfig.workspaces[params.workspaceName];
-    if (!workspaceId) {
-      throw new Error(
-        `Unknown workspace name: "${params.workspaceName}" in environment "${params.environment}". ` +
-          `Provide a valid workspaceName or use workspaceId directly.`
-      );
-    }
-
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment",
-    };
-  }
-
-  // 3. Just workspaceName (use default environment or flat workspace mappings)
-  if (params.workspaceName) {
-    // Try default environment first if it exists and has workspaces
-    if (defaultEnvironmentName && environmentsConfig[defaultEnvironmentName]?.workspaces) {
-      const envConfig = environmentsConfig[defaultEnvironmentName];
-      const workspaceId = envConfig.workspaces![params.workspaceName];
-      if (workspaceId) {
-        return {
-          workspaceId,
-          apiUrl: envConfig.apiUrl,
-          environment: defaultEnvironmentName,
-          source: "environment",
-        };
-      }
-    }
-
-    // Fall back to flat workspace mappings.
-    const resolvedId = workspaceMappings[params.workspaceName];
-    if (!resolvedId) {
-      throw new Error(
-        `Unknown workspace name: "${params.workspaceName}". ` +
-          `Provide a valid workspaceName or use workspaceId directly.`
-      );
-    }
-    return {
-      workspaceId: resolvedId,
-      apiUrl: PRISME_API_BASE_URL,
-      environment: undefined,
-      source: "named",
-    };
-  }
-
-  // 4. Just environment (use environment's API URL, but workspaceId must be provided or available)
-  if (params.environment) {
-    const envConfig = explicitEnvConfig!;
-
-    // Try to get a default workspace from this environment.
-    // It's OK if none is configured — some tools (get_app, searchWorkspaces,
-    // createWorkspace, list_apps without workspaceName) only need the apiUrl.
-    const envWorkspaceId = envConfig.workspaces
-      ? Object.values(envConfig.workspaces)[0]
-      : undefined;
-    const workspaceId = envWorkspaceId || PRISME_WORKSPACE_ID || "";
-
-    return {
-      workspaceId,
-      apiUrl: envConfig.apiUrl,
-      environment: params.environment,
-      source: "environment",
-    };
-  }
-
-  // 5. Default: use configured defaults from default environment
-  if (!PRISME_WORKSPACE_ID) {
-    throw new Error(
-      `No default workspace configured. ` +
-        `Please provide workspaceId, workspaceName, or environment parameter.`
-    );
-  }
-
   return {
-    workspaceId: PRISME_WORKSPACE_ID,
-    apiUrl: PRISME_API_BASE_URL,
-    environment: defaultEnvironmentName,
-    source: "default",
+    workspaceId: params.workspaceId || PRISME_WORKSPACE_ID || "",
+    apiUrl: envConfig?.apiUrl ?? PRISME_API_BASE_URL,
+    environment:
+      params.environment ??
+      (params.workspaceId ? undefined : defaultEnvironmentName),
   };
 }
