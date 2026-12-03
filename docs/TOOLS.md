@@ -60,13 +60,14 @@ All tools are prefixed with `mcp__prisme-ai-builder__` when used in Claude.
 
 ## Tool Parameters
 
-All tools accept these optional parameters:
+Workspace-scoped tools take these parameters:
 
 | Parameter | Description |
 |-----------|-------------|
-| `environment` | Environment name (`sandbox`, `staging`, `prod`) |
-| `workspaceName` | Workspace name from environment config |
-| `workspaceId` | Direct workspace ID (overrides name resolution) |
+| `workspace` | The workspace slug or its id (required). `search_workspaces` returns both. |
+| `environment` | Environment name (`sandbox`, `staging`, `prod`). Optional: defaults to the default environment. |
+
+See [Workspace Resolution](./ENVIRONMENTS.md#workspace-resolution) for how a slug or an id is resolved, and for the migration from `workspaceName` / `workspaceId`.
 
 ## Examples
 
@@ -75,7 +76,7 @@ All tools accept these optional parameters:
 ```typescript
 {
   "environment": "sandbox",
-  "workspaceName": "ai-knowledge"
+  "workspace": "my-workspace"
 }
 ```
 
@@ -92,7 +93,7 @@ All tools accept these optional parameters:
       "endpoint": true
     }
   },
-  "workspaceName": "ai-knowledge"
+  "workspace": "my-workspace"
 }
 ```
 
@@ -110,7 +111,7 @@ All tools accept these optional parameters:
   },
   "limit": 10,
   "sort": [{ "@timestamp": { "order": "desc" } }],
-  "workspaceName": "ai-knowledge"
+  "workspace": "my-workspace"
 }
 ```
 
@@ -121,7 +122,7 @@ All tools accept these optional parameters:
   "automationSlug": "my-automation",
   "payload": { "key": "value" },
   "environment": "sandbox",
-  "workspaceName": "ai-knowledge"
+  "workspace": "my-workspace"
 }
 ```
 

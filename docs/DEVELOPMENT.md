@@ -95,10 +95,9 @@ mcp-prisme.ai/
 |----------|----------|-------------|
 | `PRISME_CONFIG_DIR` | No | Directory for `config.json` and `credentials.json`; recommended for local MCP testing |
 | `PRISME_API_KEY` | No | Static bearer token for single-environment debugging |
-| `PRISME_WORKSPACE_ID` | No | Default workspace ID |
+| `PRISME_WORKSPACE_ID` | No | Workspace ID used when a client omits `workspace` |
 | `PRISME_API_BASE_URL` | No | API base URL |
 | `PRISME_DEFAULT_ENVIRONMENT` | No | Default environment name |
-| `PRISME_WORKSPACES` | No | Legacy workspace mappings |
 | `PRISME_FORCE_READONLY` | No | Block write operations |
 | `PRISME_DISABLE_FEEDBACK_TOOLS` | No | Disable feedback reporting tools |
 

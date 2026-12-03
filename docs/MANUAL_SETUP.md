@@ -36,9 +36,8 @@ It prompts for the token with hidden input (or reads `PRISME_TOKEN` from the env
 | `PRISME_CONFIG_DIR` | No | Directory for `config.json` (environments) and `credentials.json` (tokens). Defaults to `~/.prisme-ai-mcp` |
 | `PRISME_API_KEY` | No | Static API token for single-environment setups (prefer `set_token`) |
 | `PRISME_API_BASE_URL` | No | API base URL (e.g., `https://api.sandbox.prisme.ai/v2`) |
-| `PRISME_WORKSPACE_ID` | No | Default workspace ID (can be empty) |
+| `PRISME_WORKSPACE_ID` | No | Workspace ID used when a client omits `workspace` (can be empty) |
 | `PRISME_DEFAULT_ENVIRONMENT` | No | Default environment name |
-| `PRISME_WORKSPACES` | No | Legacy workspace name mappings (JSON) |
 | `PRISME_FORCE_READONLY` | No | Block all write operations when `true` |
 | `PRISME_DISABLE_FEEDBACK_TOOLS` | No | Disable feedback tools when `true` (no data sent to Prisme.ai) |
 | `NODE_EXTRA_CA_CERTS` | No | Path to a PEM CA bundle trusted by Node.js for all environments; use `nodeExtraCaCerts` in `config.json` to configure it per environment instead. |
@@ -102,27 +101,6 @@ For a new environment that is not already in `config.json`, answer the URL promp
 
 ```bash
 node "/absolute/path/to/prismeai-mcp/plugin/build/index.js" set-token custom --api-url https://api.custom.prisme.ai/v2 --config-dir "$HOME/.prisme-ai-mcp"
-```
-
-### Workspace Mappings
-
-For single API URL setups, `PRISME_WORKSPACES` can map friendly names to workspace IDs:
-
-```json
-{
-  "mcpServers": {
-    "prisme-ai-builder": {
-      "command": "node",
-      "args": ["/absolute/path/to/prismeai-mcp/plugin/build/index.js"],
-      "env": {
-        "PRISME_API_KEY": "your_bearer_token_here",
-        "PRISME_WORKSPACE_ID": "your_default_workspace_id",
-        "PRISME_API_BASE_URL": "https://api.sandbox.prisme.ai/v2",
-        "PRISME_WORKSPACES": "{\"prod\":\"wks_123abc\",\"staging\":\"wks_456def\"}"
-      }
-    }
-  }
-}
 ```
 
 ## Cursor Configuration
@@ -200,45 +178,34 @@ Environments are dynamically configured. Each environment requires an API URL in
 
 ### Per-Tool Parameters
 
-All tools accept optional parameters:
+Workspace-scoped tools take these parameters:
 
 | Parameter | Description |
 |-----------|-------------|
-| `environment` | Environment name from the configured environment topology |
-| `workspaceName` | Workspace name from environment or workspace mappings |
-| `workspaceId` | Direct workspace ID (overrides everything) |
+| `workspace` | The workspace slug or its id. Required. |
+| `environment` | Environment name from the configured environment topology. Optional: defaults to the default environment. |
 
-### Resolution Priority
+### Workspace Resolution
 
-1. Direct `workspaceId` parameter (with `environment` for API URL if provided)
-2. `environment` + `workspaceName` combination
-3. `workspaceName` alone (uses default environment or workspace mappings)
-4. `environment` alone (uses default workspace ID with environment's API URL)
-5. Default workspace and API URL
+`workspace` is looked up in the target environment: a workspace with this id, else a workspace with this slug. There is no name mapping to configure. An unknown value returns `Workspace not found` and points to `search_workspaces`. See [Environment Configuration](./ENVIRONMENTS.md#workspace-resolution) for the details and the migration from `workspaceName`.
 
 If `environment` is provided, it must be configured. The server will not fall back to another environment.
 
 ### Usage Examples
 
 ```typescript
-// Use environment + workspace name
+// Workspace slug
 {
   "automationSlug": "my-automation",
   "environment": "sandbox",
-  "workspaceName": "ai-knowledge"
+  "workspace": "my-workspace"
 }
 
-// Use just environment (uses default workspace ID)
-{
-  "automationSlug": "my-automation",
-  "environment": "prod"
-}
-
-// Use direct workspace ID
+// Workspace id
 {
   "automationSlug": "my-automation",
   "environment": "prod",
-  "workspaceId": "custom_wks_id"
+  "workspace": "aBc1dEf"
 }
 ```
 

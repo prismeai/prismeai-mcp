@@ -35,7 +35,6 @@ function plainText(value?: string): string | undefined {
 export interface EnvironmentConfig {
     apiUrl: string;
     apiKey?: string;
-    workspaces?: Record<string, string>;
     default?: boolean;
     studioUrl?: string;
     nodeExtraCaCerts?: string;
@@ -1163,7 +1162,7 @@ export class PrismeApiClient {
         let client: AxiosInstance;
         if (usesBearerToken) {
             if (auth.type !== 'bearer') {
-                throw new Error(`Method "${method}" requires Bearer token auth (use workspaceName), not apiKey`);
+                throw new Error(`Method "${method}" requires Bearer token auth (use environment), not apiKey`);
             }
             // Use the regular client with Bearer token for these endpoints
             client = this.getClient(apiUrl, environment);

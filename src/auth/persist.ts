@@ -10,7 +10,6 @@ export interface StoredEnvironment {
   studioUrl?: string;
   /** Absolute path to a PEM CA bundle, with NODE_EXTRA_CA_CERTS semantics. */
   nodeExtraCaCerts?: string;
-  workspaces?: Record<string, string>;
   default?: boolean;
 }
 

@@ -39,25 +39,24 @@ Bu default, search on ai-knowledge workspace in sandbox environment.
 
 ## CRITICAL: Workspace and Environment Parameters
 
-When calling MCP tools, use the correct parameter based on what the user provides:
+When calling MCP tools, target the workspace with these two parameters:
 
-- **workspaceId**: Use this for RAW workspace IDs like "e-gnZhk", "wW3UZla", "gQxyd2S". Pass the ID directly.
-- **workspaceName**: Use this ONLY for named aliases like "ai-knowledge", "ai-store" that are configured in environments.
+- **workspace**: The workspace slug (like "ai-knowledge") or its id (like "aBc1dEf"). Both are accepted and resolved in the target environment.
 - **environment**: Use "sandbox" or "prod" to specify which Prisme.ai environment to use.
 
-Example - if user says "workspace e-gnZhk in prod":
+Example - if user says "workspace aBc1dEf in prod":
 ```
-workspaceId: "e-gnZhk"
+workspace: "aBc1dEf"
 environment: "prod"
 ```
 
 Example - if user says "ai-knowledge workspace in sandbox":
 ```
-workspaceName: "ai-knowledge"
+workspace: "ai-knowledge"
 environment: "sandbox"
 ```
 
-**NEVER pass a raw ID (like "e-gnZhk") as workspaceName - it will fail!**
+If a tool answers "Workspace not found", call `search_workspaces` to get the workspace slug and id. Do not use the deprecated `workspaceName` / `workspaceId` parameters.
 
 ## General Guidelines
 
