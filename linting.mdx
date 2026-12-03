@@ -141,7 +141,7 @@ Expression blocks `{% %}` support a specific set of utility functions. Using any
 | `truncate(str, length)` | Truncate to specific length | `{% truncate({{str}}, 42) %}` |
 | `truncate(str, length, ellipsis)` | Truncate with custom ellipsis | `{% truncate({{str}}, 42, ' etc') %}` |
 | `split(str, delimiter)` | Split string into array | `{% split('one,two,three', ',') %}` → `["one", "two", "three"]` |
-| `join(array, delimiter)` | Join array into string | `{% join(['one', 'two', 'three'], ',') %}` → `"one,two,three"` |
+| `join(array, delimiter)` | Join array into string | `{% join({{arr}}, ',') %}` → `"one,two,three"` for `["one", "two", "three"]` |
 | `replace(str, search, replacement)` | Replace substring | `{% replace('hello world', 'world', 'there') %}` → `"hello there"` |
 | `sanitize(str)` | Sanitize HTML entities | `{% sanitize('<b>Hello</b>') %}` |
 | `trim(str)` | Remove leading and trailing whitespace | `{% trim({{str}}) %}` |
