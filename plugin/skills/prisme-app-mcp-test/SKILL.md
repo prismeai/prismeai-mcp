@@ -76,7 +76,7 @@ Create or reuse one dedicated Agent Factory agent named `{Connector} Consumer`. 
 
 For a new agent, use the model catalog entry whose display name is **Claude Sonnet 4.6**. Resolve the current model identifier from Agent Factory instead of guessing or hard-coding a provider ID, then store the resolved identifier in `config.agent.model`. When an existing Consumer agent uses another model, report the drift and update it to Claude Sonnet 4.6 unless the user explicitly asks to preserve the existing model.
 
-Create or update the agent through the `agent-builder` skill's user-context `deploy` (run from the workspace playground, Operation 6b/7) in the target organization. The setup must be idempotent:
+Create or update the agent with the consumer's `createOrUpdateTestAgent` automation, run as the user in the target organization. The setup must be idempotent:
 
 1. Reuse `config.agent.id` when it resolves to the expected agent.
 2. Otherwise search by the exact `{Connector} Consumer` name in the target organization.
