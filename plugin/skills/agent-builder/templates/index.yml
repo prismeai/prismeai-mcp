@@ -1,8 +1,6 @@
 name: <Agent display name>
 slug: <agent-slug>
 description: Agent workspace managed by the agent-builder skill.
-labels:
-  - agent-builder
 registerWorkspace: false
 config:
   value: {}

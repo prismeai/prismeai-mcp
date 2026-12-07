@@ -106,7 +106,7 @@ Treat each bullet as a checklist item when bootstrapping a new app.
    selector** in `globals.css` (`.dark { --background: …; }`). **Do NOT** gate it on
    `@media (prefers-color-scheme: dark)` — that follows the **OS**, not the studio, so a
    user with a dark OS gets a dark app inside a light studio (the classic "forgot the
-   light theme" bug — hit on AgentBuilderSync 2026-06-26). `darkMode: 'class'` in
+   light theme" bug). `darkMode: 'class'` in
    `tailwind.config.js` is the matching setting if you use `dark:` utilities (raw `.dark
    { --vars }` works regardless). **Put the `.dark { --vars }` block OUTSIDE `@layer base`**
    (plain CSS) — inside `@layer base` Tailwind PURGES it (the `.dark` class is never
@@ -253,7 +253,7 @@ workspace : `<appDir>` = `pages/<workspace>/`.
        on `<html>` per its theme (app-mcp Gotcha 10), so the starter-spa's `.dark { … }`
        block is exactly right: the app follows the STUDIO theme. An `@media
        (prefers-color-scheme: dark)` override follows the **OS** instead → dark app inside a
-       light studio (the "forgot the light theme" bug, hit on AgentBuilderSync 2026-06-26).
+       light studio (the "forgot the light theme" bug).
        Set `darkMode: 'class'` in `tailwind.config.js` if you use `dark:` utilities (raw
        `.dark { --vars }` works regardless). Also drop the full-bleed `body { @apply
        bg-background … }` (keep only `text-foreground`) so the app doesn't paint a frame in

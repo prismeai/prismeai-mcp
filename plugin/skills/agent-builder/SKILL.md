@@ -70,16 +70,13 @@ Scaffold templates for every file live in `templates/` next to this SKILL.md.
 
 ## Non-negotiables
 
-- **Deployment goes through the AgentBuilderSync app** — a single central dashboard
-  (one per environment), NOT a per-agent SPA or playground run. The agent workspace only
-  needs its definition in `config.value.agent` (compiled from `AGENT.md` + `agent.yml` at
-  push time) **plus the label `agent-builder`** to be discoverable. The app lists the
-  labeled workspaces, reads each definition, lets the user pick a model from the active
-  org's allowed models, and deploys the selected agent **as the user** (so it lands in the
-  **active session org**, **human as owner**). The skill does NOT create agents via
-  `call_api`, does NOT pick an org, and does NOT ship a deploy SPA per agent. Give the
-  user the app URL for the env (see "AgentBuilderSync app" below). (Test sending still
-  uses the `Agents` app inside `runTests`; never `fetch` Agent Factory directly.)
+- **Deployment = the agent workspace's own `deploy` automation, run by the user from the
+  workspace playground** (Operation 6b / 7). It calls agent-factory **as the user**, so
+  the agent lands in the **active session org** with the **human as owner**. The skill
+  builds the full `deploy` payload from `AGENT.md` + `agent.yml`; it does NOT create
+  agents via `call_api`, does NOT pick an org, and does NOT ship a deploy SPA per agent.
+  (Test sending still uses the `Agents` app inside `runTests`; never `fetch` Agent
+  Factory directly.)
 - `AGENT.md` and `agent.yml` are the source of truth. Never mutate the remote agent
   in a way that drifts from them — always update the files, then `deploy`.
 - Deploy needs **no Governance org key** — it runs as the user. The
@@ -88,12 +85,12 @@ Scaffold templates for every file live in `templates/` next to this SKILL.md.
   user installs use their own credentials (`x-prismeai-api-key`), unrelated to this.
 - Connectors are **sandbox-first**. Default every push / deploy / id to `sandbox`
   unless the user explicitly asks for `prod`.
-- The deployment **organization = the org active in the studio when the user deploys
-  via the app** (`session.org.slug`), and the **user becomes the owner**
+- The deployment **organization = the org active in the studio when the user runs
+  `deploy` from the playground** (`session.org.slug`), and the **user becomes the owner**
   (`owner_id = user.id`). To deploy elsewhere, the user switches org in the studio and
-  re-deploys — the skill never lists or selects orgs. The user must be a **member of the
-  target org** with rights to manage agents (else the deploy 403/401s). See Operation 7
-  (and Operation 6b for the underlying mechanism).
+  re-runs `deploy` — the skill never lists or selects orgs. The user must be a **member of
+  the target org** with rights to manage agents (else the deploy 403/401s). See
+  Operation 6b (mechanism) and Operation 7 (procedure).
 - Confirm the spec with the user before creating files (scaffold) or before the first
   remote `deploy`. Subsequent edits + redeploys need no re-confirmation unless the
   user is changing environment.
@@ -105,52 +102,28 @@ Scaffold templates for every file live in `templates/` next to this SKILL.md.
   `push_workspace` targets the agent's DSUL folder (`agents/<slug>/`) only and never
   touches `pages/<slug>/` — see the project-wide rule.
 
-## AgentBuilderSync app (how agents are deployed)
+## MCP tools from the capabilities catalog — NEVER hardcode URLs
 
-Deployment is centralized in **one app per environment** — the `agent-builder-sync`
-workspace + its SPA. It discovers every workspace labeled **`agent-builder`**, reads each
-one's `config.value.agent`, and deploys the chosen agent **as the user** into the active
-org. So an agent workspace is just a **definition holder**: `config.value.agent` (compiled
-from `AGENT.md` + `agent.yml`) + the `agent-builder` label. No per-agent deploy SPA.
-
-**App coordinates (recall and hand the URL to the user when deploying):**
-
-| Env | Workspace id | App URL |
-|-----|-------------|---------|
-| sandbox | `65xmBBG` | `https://sandbox.prisme.ai/apps/agent-builder-sync` |
-| prod | `JDNlu-Q` | `https://prisme.ai/apps/agent-builder-sync` |
-
-The app's own DSUL/SPA lives at `agents/agent-builder-sync/` + `pages/agent-builder-sync/`
-in the prismeai-workspaces repo (built/deployed via `/workspace-page-implement`). Its
-`deploy` webhook refetches the target workspace's `config.value.agent`, calls agent-factory
-as the user (`_afCall asUser: true`), and persists per-(workspace, org) state in
-`global.deploys`. The agent's **org = the user's active studio org**, **owner = the user**.
-
-### MCP tools = capability references (env/org-agnostic) — NEVER hardcode URLs
-
-In `config.value.agent.tools`, store an App+MCP tool as a **capability reference**:
-`{ type: mcp, capability: <catalog name> }` — NOT a full `{ server, auth, … }` with URLs.
-At deploy, the `deploy` webhook looks `capability` up in the **ACTIVE org's capabilities
-catalog** (`/workspaces/slug:capabilities/webhooks/v1/servers?type=mcp&search=<name>`, exact
-name match) and builds the real tool: `server` (= the entry's `config_schema.properties.
-server.default`) + the OAuth **`auth` block** (`{type: oauth, connect_url, status_url,
-disconnect_url, scopes}` from the entry's `auth`). Why this matters:
-- **Env-agnostic**: the catalog is per-env, so the same definition resolves to sandbox URLs
-  on sandbox and prod URLs on prod — no host swap when pushing a definition across envs.
-- **Per-org**: the catalog is per-org, so cd76 can register its own connector under the
-  **same capability name** (`sharepoint_next`) pointing at `slug:sharepoint-cd76`, and the
-  deploy picks it up automatically for that org.
-- **OAuth always wired**: the `auth` block comes from the catalog → the OAuth "Connect"
-  popup always appears (agent-factory `_route-tool` gates it on the tool's `auth` block; a
-  tool without `auth` silently runs unauthenticated and never shows a Connect button).
-- If the capability isn't in the target org's catalog, `deploy` returns `CapabilityNotFound`
-  with the list of available capabilities. **Pre-req**: the connector must be **registered in
-  each target env/org's capabilities catalog** (`POST …/v1/servers`, or the connector SPA's
-  CatalogPublish) — deploying the connector workspace alone does NOT add it to the catalog.
-
-> Migration note: `data-analyst-cd76` still carries a legacy per-agent deploy SPA +
-> automations (the POC). New agents should NOT get one — they only need
-> `config.value.agent` + the label. Slimming the POC is a separate cleanup step.
+In `agent.yml`, reference a catalog MCP tool by its **catalog name**, not by a hardcoded
+`server` URL. When building the `deploy` payload (Operation 7), resolve it against the
+**target env's capabilities catalog**, queried while the **target org** is active
+(`/workspaces/slug:capabilities/webhooks/v1/servers?type=mcp&search=<name>`, exact name
+match), and send the full tool: `server` (= the entry's `config_schema.properties.server.
+default`) + the OAuth **`auth` block** (`{type: oauth, connect_url, status_url,
+disconnect_url, scopes}` from the entry's `auth`) + **`catalog_id`** (the entry's `id`) +
+**`icon_url`**. Why this matters:
+- **Env-agnostic**: the catalog is per-env, so the same manifest resolves to sandbox URLs
+  on sandbox and prod URLs on prod — no host swap across envs.
+- **Per-org**: the catalog is per-org, so an org can register its own connector under the
+  **same capability name** pointing at its own connector workspace.
+- **OAuth always wired**: agent-factory `_route-tool` gates the "Connect" popup on the
+  tool's `auth` block (a tool without `auth` silently runs unauthenticated), and
+  `catalog_id` + `icon_url` are what let a not-yet-connected user get the Connect button
+  instead of a prose answer.
+- If the capability isn't in the target org's catalog, stop and report it. **Pre-req**: the
+  connector must be **registered in each target env/org's capabilities catalog**
+  (`POST …/v1/servers`, or the connector SPA's CatalogPublish) — deploying the connector
+  workspace alone does NOT add it to the catalog.
 
 ## The manifest in detail (`agent.yml`)
 
@@ -436,43 +409,34 @@ bearer carrying the session, and the agent lands wherever the studio is pointed.
 For **how to actually run the deploy** (where the user clicks, what payload to paste),
 see Operation 7.
 
-## 7. Deploy the agent (via the AgentBuilderSync app)
+## 7. Deploy the agent (`deploy` from the playground, as the user)
 
-The skill's job is to make the agent **discoverable and current**; the actual deploy is a
-click in the **AgentBuilderSync app** (the user picks the agent + model and deploys, as
-themselves, into their active org). The skill no longer runs `deploy` itself.
+The skill prepares everything; the user runs the workspace's own `deploy` automation from
+the **playground**, so the agent is created as them in their active org (Operation 6b).
 
 1. Confirm the **environment** (`sandbox` default; `prod` only on explicit request).
-2. **Compile the definition into `config.value.agent`** in the workspace's `index.yml`,
-   from `AGENT.md` (→ `instructions`) + `agent.yml`:
-   `{ name, model (default), temperature, profile, visibility, tools, instructions }`,
-   where `tools` = `capabilities[]` + one resolved `mcp` tool per `appMcp[]` entry
-   (resolve each `mcp` `server` via `get_app_instance_config` on the target env). This is
-   what the app reads — re-compile it on every prompt/model/capability change.
-3. Ensure the workspace carries the **label `agent-builder`** (so the app lists it) and
-   exists remotely:
+2. Ensure the workspace exists remotely and is current:
    - First time: `create_workspace` → capture id into `deployedIds.<env>.workspaceId`.
-   - `push_workspace` (`agents/<slug>/`) to upload `index.yml` (with the fresh
-     `config.value.agent`) + DSUL. `push_workspace` DOES update `config.value`, so the
-     app sees the new definition immediately. No `agentFactoryApiKey` secret needed.
-4. **Hand the user the app URL** for the env (see "AgentBuilderSync app" — e.g. sandbox
-   `https://sandbox.prisme.ai/apps/agent-builder-sync`). Tell them: *open it, switch the
-   studio to the target org if needed, pick `<agent name>` in the left list, choose the
-   model, and click Déployer.* The app deploys as them (active org, human owner), shows a
-   success popup with a link to the agent, and a "Voir l'agent" link if already deployed.
-5. The app tracks the deployed agent id per (workspace, org) in its own `global.deploys`
-   — you don't need to write `deployedIds` for the app to work. (You MAY still record the
-   resulting agent id in `agent.yml` `deployedIds.<env>` for git history if the user wants.)
-6. **Budget overrides** (`token_budget`/`tool_call_budget`/`max_turns`) are still NOT
-   carried by the app's deploy — if `agent.yml` sets them, PATCH them onto the agent after
-   it's deployed, in the same org/user context (see "Per-agent budget"):
+   - `push_workspace` (`agents/<slug>/`) so `deploy`, `_afCall` and `runTests` are up to
+     date. No `agentFactoryApiKey` secret needed.
+3. **Build the `deploy` payload** from `AGENT.md` (→ `instructions`) + `agent.yml`:
+   `{ name, instructions, model, temperature, profile, visibility, tools, agentId }`, where
+   `tools` = `capabilities[]` + one resolved `mcp` tool per `appMcp[]` entry (resolve each
+   `server` via `get_app_instance_config` on the target env, or from the capabilities
+   catalog — see "MCP tools from the capabilities catalog") and `agentId` =
+   `deployedIds.<env>.agentId` (empty → create, set → update). `tools` is always sent, so
+   the deploy is declarative.
+4. **Hand the payload to the user** as a ready-to-paste JSON block. Tell them: *open the
+   workspace in the studio, switch to the target org if needed, open the `deploy`
+   automation's playground, paste the payload and run it.* `deploy` creates or updates the
+   agent, publishes it with `visibility`, and reads it back.
+5. Ask the user for `deploy`'s output (`id`, `org`, `owner`, `status`, `error`) and record
+   `deployedIds.<env>.agentId` and `deployedIds.<env>.org = { slug }` in `agent.yml`. On
+   `error`, surface `errorMessage` (401/403 = not a member / no rights in the active org).
+6. **Budget overrides** (`token_budget`/`tool_call_budget`/`max_turns`) are NOT carried
+   by `deploy` — if `agent.yml` sets them, PATCH them onto the agent after it's deployed,
+   in the same org/user context (see "Per-agent budget"):
    `PATCH .../v1/agents/<agentId> { token_budget, tool_call_budget, max_turns }`.
-
-> The underlying mechanism (deploy webhook → agent-factory as the user → org from
-> `session.org.slug`, owner from `user.id`) is unchanged from Operation 6b; the app just
-> wraps it with a dashboard. If AgentBuilderSync isn't deployed on the target env yet,
-> deploy it first (`agents/agent-builder-sync/` + `pages/agent-builder-sync/` via
-> `/workspace-page-implement`) and record its id + URL in the table above.
 
 ---
 
