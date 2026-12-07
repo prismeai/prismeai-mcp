@@ -10,7 +10,7 @@ You are wiring **A2UI** into a Prisme.ai workspace. A2UI lets an LLM agent displ
 
 **Reference implementation**: workspace `rTFdCox` (slug `perfect-wolverine-5`, name `a2ui-test-mcp`) in sandbox. Pull it locally if you need to inspect:
 ```
-mcp__prisme-ai-builder__pull_workspace(workspaceId: "rTFdCox", environment: "sandbox", path: "./rTFdCox-workspace")
+mcp__prisme-ai-builder__pull_workspace(workspace: "rTFdCox", environment: "sandbox", path: "./rTFdCox-workspace")
 ```
 
 ---
@@ -387,7 +387,7 @@ Trust this over example patterns — see project CLAUDE.md.
 
 Then push:
 ```
-mcp__prisme-ai-builder__push_workspace(path: "<workspace>", workspaceId: "<id>", environment: "sandbox")
+mcp__prisme-ai-builder__push_workspace(path: "<workspace>", workspace: "<id>", environment: "sandbox")
 ```
 
 After push, give the user:

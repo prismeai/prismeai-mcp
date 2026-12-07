@@ -31,8 +31,8 @@ Demander/identifier au moins un point d'ancrage :
 | Un message d'erreur | Filtrer `type: error` + plein-texte sur le message (§2.3) |
 | Un symptôme seul ("ça boucle") | Filtrer par workspace + fenêtre temporelle, repérer l'anomalie (§2.4) |
 
-**Workspace** : récupérer l'`id` depuis l'`index.yml` local du workspace (cf. CLAUDE.md),
-le passer en `workspaceId`. Par défaut : `ai-knowledge` en `sandbox`.
+**Workspace** : récupérer l'`id` ou le `slug` depuis l'`index.yml` local du workspace (cf. CLAUDE.md),
+le passer en `workspace`. Par défaut : `ai-knowledge` en `sandbox`.
 
 ---
 

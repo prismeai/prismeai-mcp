@@ -178,8 +178,8 @@ the `set_token` fallback after being warned.
 1. Pick the environment:
    - Default `sandbox` unless the user's request contains `prod` / `production`.
    - When ambiguous, ask before continuing.
-2. Use MCP tools with the selected `environment` and either `workspaceName` or
-   `workspaceId`. If setup is missing, follow `/prisme-ai:prisme-mcp-setup`.
+2. Use MCP tools with the selected `environment` and `workspace` (the workspace
+   slug or its id). If setup is missing, follow `/prisme-ai:prisme-mcp-setup`.
 3. For local frontend `.env` files, never extract or print the MCP token. Tell the
    user to create a token at `<studio-url>/settings/tokens` and fill the local
    `.env` value in their own terminal/editor.
@@ -334,7 +334,7 @@ workspace : `<appDir>` = `pages/<workspace>/`.
    from the MCP env (same logic as bootstrap step 4, only `.env`).
 2. Read `<appDir>/.prismeai/last-pull.json` if present.
 3. If missing or older than 24h, do a defensive sync before editing :
-   - **DSUL (automations + imports + index.yml)** : `mcp__prisme-ai-builder__pull_workspace(workspaceId, path: workspaces/<workspace>)` (pulls into the **DSUL workspace folder**, never into `<appDir>`).
+   - **DSUL (automations + imports + index.yml)** : `mcp__prisme-ai-builder__pull_workspace(workspace, path: workspaces/<workspace>)` (pulls into the **DSUL workspace folder**, never into `<appDir>`).
    - **Source files + bundle config** : direct API (the MCP doesn't cover these) :
      ```bash
      curl -fsS -H "Authorization: Bearer $TOKEN" \
@@ -490,12 +490,12 @@ deploy (workspace DSUL + page bundle + config) goes through MCP tools**. This is
 validated `google-workspaces` recipe (2026-06-25). Same order-of-operations as below ;
 each curl step maps to an MCP tool :
 
-1. **DSUL** → `mcp__prisme-ai-builder__push_workspace(workspaceId, path: "<repo>/workspaces/<workspace>", prune: false)`.
+1. **DSUL** → `mcp__prisme-ai-builder__push_workspace(workspace, path: "<repo>/workspaces/<workspace>", prune: false)`.
    Targets the DSUL-pure workspace folder. `prune:false` so it can't delete remote files
    it doesn't know about (the page bundle, source files). **NEVER** pass the app dir
    `pages/<workspace>` — push only ever sees `workspaces/<workspace>`.
 2. **Build** → `cd <repo>/pages/<workspace> && npm run build` → `dist/bundle.js`.
-3. **Upload bundle** (public, no metadata) → `mcp__prisme-ai-builder__upload_file(workspaceId, path: "<repo>/pages/<workspace>/dist/bundle.js", public: true)` → grab the new URL.
+3. **Upload bundle** (public, no metadata) → `mcp__prisme-ai-builder__upload_file(workspace, path: "<repo>/pages/<workspace>/dist/bundle.js", public: true)` → grab the new URL.
    (MCP `upload_file` drops `metadata`, so it's fine for the bundle but NOT for SOURCE
    files that need `metadata.path` — those still go via curl, see Action matrix.)
 4. **PATCH config** → `mcp__prisme-ai-builder__call_api(method: PATCH, path: "/workspaces/<id>", body: {config:{block, schema, value}})`.
@@ -504,7 +504,7 @@ each curl step maps to an MCP tool :
    (`mcpTools`, `appSecret`, auth). NEVER send a partial `value` — `config.value` is
    replace-in-whole. For an app+mcp connector with an inline config UI, point BOTH
    `block` and `bundles[<slug>]` at the same new bundle.
-5. **publish_app** (app+mcp connectors only) → `mcp__prisme-ai-builder__publish_app(workspaceId)`.
+5. **publish_app** (app+mcp connectors only) → `mcp__prisme-ai-builder__publish_app(workspace)`.
    Snapshots `config.block` into the **published App** so tenant instances pick up the
    new bundle — WITHOUT it, instances keep the old block (the config UI looks stale).
    Publish **before** deleting the old bundle file.
@@ -565,10 +565,10 @@ before step 4 so you can roll back on smoke-test failure.
 
 | Diff | Method | Action |
 |---|---|---|
-| Automation added (`automations/foo.yml` new) | **MCP** | `validate_automation` then `create_automation(workspaceId, slug, ...)` |
-| Automation modified | **MCP** | `validate_automation` then `update_automation(workspaceId, slug, ...)` |
-| Automation deleted | **MCP** | `delete_automation(workspaceId, slug)` |
-| > 5 automations touched, OR imports/pages/security changed | **MCP** | `push_workspace(workspaceId, path: workspaces/<workspace>, message)` for the whole DSUL bulk — `path` is always the DSUL folder, never `pages/<workspace>` |
+| Automation added (`automations/foo.yml` new) | **MCP** | `validate_automation` then `create_automation(workspace, slug, ...)` |
+| Automation modified | **MCP** | `validate_automation` then `update_automation(workspace, slug, ...)` |
+| Automation deleted | **MCP** | `delete_automation(workspace, slug)` |
+| > 5 automations touched, OR imports/pages/security changed | **MCP** | `push_workspace(workspace, path: workspaces/<workspace>, message)` for the whole DSUL bulk — `path` is always the DSUL folder, never `pages/<workspace>` |
 | File under `src/**` changed | **curl** | Mirror `scripts/deploy.mjs > collectSourceFiles`: 6 root-of-`<appDir>` files (`package.json`, `tsconfig.json`, `vite.config.ts`, `tailwind.config.js`, `postcss.config.js`, `index.html`) + everything under `<appDir>/src/**` (except `.yml`/`.yaml` and files matching `* copy*`). For each: SHA-256, GET `/workspaces/:id/files?metadata.path=<path>&metadata.type=source` to find existing, DELETE old if hash differs, then POST multipart with `metadata.path=<canonicalPath>` (e.g. `src/App.tsx`, **never** prefixed with the app-dir path like `pages/<workspace>/src/App.tsx`) + `metadata.type=source` + `metadata.hash` + `public=false`. **This is NOT optional** — without it, the Studio source-view stays empty. **Do NOT use `mcp__prisme-ai-builder__upload_file`**: it drops the `metadata` parameter silently — [[feedback_mcp_upload_file_metadata_dropped]]. |
 | `dist/bundle.js` rebuilt | **curl** | POST multipart `/workspaces/:id/files` (`public=true`), grab the URL returned. |
 | Bundles PATCH (step 4) | **curl** | PATCH `/workspaces/:id` with `{ config: { value: <FULL value incl. bundles> } }`. Recompute the full `config.value` from the local `index.yml` + add the new `bundles[<slug>]` entry. |
@@ -581,7 +581,7 @@ before step 4 so you can roll back on smoke-test failure.
 
 ```bash
 # 1. push_workspace (via MCP — not curl)
-#    mcp__prisme-ai-builder__push_workspace(workspaceId, path, message)
+#    mcp__prisme-ai-builder__push_workspace(workspace, path, message)
 
 # 2. Upload the bundle (public)
 curl -fsS -X POST "$API_URL/workspaces/$WORKSPACE_ID/files" \

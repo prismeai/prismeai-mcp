@@ -73,7 +73,7 @@ The ${context} response is too large to display (${fullOutput.length.toLocaleStr
 
 To retrieve all results, please use pagination:
 - Reduce the 'limit' parameter to fetch fewer documents per request
-- Use 'page' parameter to retrieve results in chunks (e.g., page: 1, 2, 3...)
+- Use 'page' parameter to retrieve results in chunks (search_events pages start at 0: page 0, 1, 2...)
 - Use 'source' parameter to include only necessary fields
 - Consider adding aggregations ('aggs') instead of retrieving all documents
 

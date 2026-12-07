@@ -1,11 +1,40 @@
 import axios, { AxiosInstance } from 'axios';
 import FormData from 'form-data';
 import { createExtraCaAgent } from './tls.js';
+import { encodePathSegment } from './path-encoding.js';
+
+/**
+ * Percent-encode every query key and value down to RFC 3986 unreserved
+ * characters. axios' default serializer writes a space as "+" and leaves
+ * ":" "," "$" raw, and encodeURIComponent leaves "!'()*" raw: the API
+ * gateway's request validator answers 400 "must be url encoded" on all of
+ * them. Set on the axios defaults so every client and request below uses it.
+ */
+export function encodeQueryComponent(value: string): string {
+    return encodeURIComponent(value).replace(
+        /[!'()*]/g,
+        (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`
+    );
+}
+axios.defaults.paramsSerializer = { encode: encodeQueryComponent };
+
+/**
+ * Search filters are plain text. A caller that percent-encoded one itself
+ * ("My%20Workspace") would otherwise search for the literal escape and match
+ * nothing, so a value holding valid escapes is decoded once.
+ */
+function plainText(value?: string): string | undefined {
+    if (!value || !/%[0-9a-f]{2}/i.test(value)) return value;
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
+}
 
 export interface EnvironmentConfig {
     apiUrl: string;
     apiKey?: string;
-    workspaces?: Record<string, string>;
     default?: boolean;
     studioUrl?: string;
     nodeExtraCaCerts?: string;
@@ -225,6 +254,58 @@ export interface ListFilesParams {
     limit?: number;
     query?: Record<string, any>;
     sort?: string;
+}
+
+// Columns of the platform `files` collection that GET /workspaces/{id}/files
+// accepts as an exact-match filter, each one as its own query-string parameter.
+const LIST_FILES_FILTER_FIELDS = [
+    "id",
+    "name",
+    "mimetype",
+    "size",
+    "path",
+    "public",
+    "shareToken",
+    "orgSlug",
+    "expiresAt",
+    "expiresAfter",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "updatedBy",
+];
+
+/**
+ * Check a list_files `query` object against what the Files list endpoint
+ * really supports: flat `field=value` parameters, exact match only. Throws
+ * with an actionable message instead of letting the API answer 400.
+ */
+export function validateListFilesQuery(
+    query: Record<string, any>
+): Record<string, string | number | boolean> {
+    const filters: Record<string, string | number | boolean> = {};
+    for (const [field, value] of Object.entries(query)) {
+        const isMetadataKey =
+            field.startsWith("metadata.") && field.length > "metadata.".length;
+        if (!LIST_FILES_FILTER_FIELDS.includes(field) && !isMetadataKey) {
+            throw new Error(
+                `list_files: cannot filter on '${field}'. Supported filter fields: ${LIST_FILES_FILTER_FIELDS.join(
+                    ", "
+                )}, and metadata.<key>.`
+            );
+        }
+        if (
+            typeof value !== "string" &&
+            typeof value !== "number" &&
+            typeof value !== "boolean"
+        ) {
+            throw new Error(
+                `list_files: filter '${field}' must be a string, number or boolean. The API only supports exact match: operators ($regex, $in, $gt, ...), arrays and nested objects are not supported (for nested metadata use a dotted key, e.g. 'metadata.type').`
+            );
+        }
+        filters[field] = value;
+    }
+    return filters;
 }
 
 /**
@@ -576,7 +657,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/automations/${automationSlug}`
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
     }
@@ -585,7 +666,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/automations/${automationSlug}`,
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`,
             automation
         );
         return response.data;
@@ -595,7 +676,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-            `/workspaces/${wsId}/automations/${automationSlug}`
+            `/workspaces/${wsId}/automations/${encodePathSegment(automationSlug)}`
         );
         return response.data;
     }
@@ -614,7 +695,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.post(
-            `/workspaces/${wsId}/test/${automationSlug}`,
+            `/workspaces/${wsId}/test/${encodePathSegment(automationSlug)}`,
             { payload }
         );
         return response.data;
@@ -633,21 +714,23 @@ export class PrismeApiClient {
 
     async listApps(params?: ListAppsParams, apiUrl?: string, environment?: string): Promise<App[]> {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get('/apps', { params });
+        const response = await client.get('/apps', {
+            params: params && {
+                ...params,
+                text: plainText(params.text),
+                labels: plainText(params.labels),
+            },
+        });
         return response.data;
     }
 
+    // The app store entry only. The publisher's workspace is not read: most
+    // callers have no role in it (403). The automations an app provides are
+    // served with its installed instances, see getAppInstanceAutomations.
     async getApp(appSlug: string, apiUrl?: string, environment?: string): Promise<any> {
         const client = this.getClient(apiUrl, environment);
-        const appResponse = await client.get(`/apps/${appSlug}`);
-        const app = appResponse.data;
-
-        if (app.workspaceId) {
-            const workspaceResponse = await client.get(`/workspaces/${app.workspaceId}`);
-            app.automations = workspaceResponse.data.automations || {};
-        }
-
-        return app;
+        const appResponse = await client.get(`/apps/${encodePathSegment(appSlug)}`);
+        return appResponse.data;
     }
 
     // App Instance CRUD operations
@@ -670,11 +753,19 @@ export class PrismeApiClient {
         return response.data;
     }
 
+    // The public automations of an installed app, as the Builder reads them:
+    // the platform takes them from the published app version, so reading the
+    // installing workspace is enough. Undefined when the instance is not listed.
+    async getAppInstanceAutomations(instanceSlug: string, workspaceId?: string, apiUrl?: string, environment?: string): Promise<any[] | undefined> {
+        const instances = await this.listAppInstances(workspaceId, apiUrl, environment);
+        return instances.find((instance) => instance.slug === instanceSlug)?.automations;
+    }
+
     async getAppInstance(instanceSlug: string, workspaceId?: string, apiUrl?: string, environment?: string): Promise<DetailedAppInstance> {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/apps/${instanceSlug}`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
     }
@@ -683,7 +774,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/apps/${instanceSlug}`,
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`,
             appInstance
         );
         return response.data;
@@ -693,7 +784,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.delete(
-            `/workspaces/${wsId}/apps/${instanceSlug}`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}`
         );
         return response.data;
     }
@@ -702,7 +793,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.get(
-            `/workspaces/${wsId}/apps/${instanceSlug}/config`
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`
         );
         return response.data;
     }
@@ -711,7 +802,7 @@ export class PrismeApiClient {
         const wsId = workspaceId || this.workspaceId;
         const client = this.getClient(apiUrl, environment);
         const response = await client.patch(
-            `/workspaces/${wsId}/apps/${instanceSlug}/config`,
+            `/workspaces/${wsId}/apps/${encodePathSegment(instanceSlug)}/config`,
             config
         );
         return response.data;
@@ -738,7 +829,14 @@ export class PrismeApiClient {
 
     async searchWorkspaces(params?: SearchWorkspacesParams, apiUrl?: string, environment?: string): Promise<WorkspaceSearchResult[]> {
         const client = this.getClient(apiUrl, environment);
-        const response = await client.get('/workspaces', { params });
+        const response = await client.get('/workspaces', {
+            params: params && {
+                ...params,
+                search: plainText(params.search),
+                name: plainText(params.name),
+                labels: plainText(params.labels),
+            },
+        });
         return response.data;
     }
 
@@ -883,8 +981,10 @@ export class PrismeApiClient {
         if (params?.page !== undefined) queryParams.page = params.page;
         if (params?.limit !== undefined) queryParams.limit = params.limit;
         if (params?.sort) queryParams.sort = params.sort;
-        if (params?.query && Object.keys(params.query).length > 0) {
-            queryParams.query = JSON.stringify(params.query);
+        if (params?.query) {
+            // The API reads each filter as its own query-string parameter
+            // (`?name=invoice.pdf`); a `query=` parameter is taken for a column.
+            Object.assign(queryParams, validateListFilesQuery(params.query));
         }
         const response = await client.get(
             `/workspaces/${wsId}/files`,
@@ -1062,7 +1162,7 @@ export class PrismeApiClient {
         let client: AxiosInstance;
         if (usesBearerToken) {
             if (auth.type !== 'bearer') {
-                throw new Error(`Method "${method}" requires Bearer token auth (use workspaceName), not apiKey`);
+                throw new Error(`Method "${method}" requires Bearer token auth (use environment), not apiKey`);
             }
             // Use the regular client with Bearer token for these endpoints
             client = this.getClient(apiUrl, environment);

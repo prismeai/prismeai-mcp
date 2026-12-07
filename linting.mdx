@@ -571,6 +571,16 @@ A bare word is a string: `{{method}} == GET` compares with `"GET"`. The linter w
 
 ---
 
+## Strict Mode (`validate_automation` with `strict: true`)
+
+Strict mode checks the arguments of the native instructions (`set`, `fetch`, `run`, `wait`, `repeat`…) against the platform spec, extended with what the runtime accepts beyond it:
+
+- An unknown argument is an error that names it and lists the known ones: `Unknown argument 'outptu' on 'run'. Known arguments: module, function, parameters, output, assumeRole, onError.`
+- Any argument may be given by interpolation, whatever its type: `method: '{{method}}'`, `headers: '{{headers}}'`, `timeout: '{{delay}}'`. Only nested instruction lists (`do`, `catch`, `all`, condition branches) must be literal.
+- Calls to automations and app instructions (`Collection.find`, `myAutomation`…) are not checked.
+
+The schemas are generated from the platform `specifications/swagger.yml` (`npm run build:instructions` in `linter/`); the revision is recorded in `linter/instructions.json`.
+
 ## Linting Checklist
 
 When reviewing automation YAML, check for:
@@ -600,4 +610,5 @@ When reviewing automation YAML, check for:
    - [ ] Dynamic property access uses nested interpolation: `{{obj[{{key}}]}}`
    - [ ] Array access uses index: `{{items[0]}}`
    - [ ] Object iteration uses `{{item.key}}` and `{{item.value}}`
+   - [ ] Inside `{% %}` and conditions, a key with a hyphen uses brackets: `{{res.headers["x-api-key"]}}`, not `{{res.headers.x-api-key}}` (a syntax error at runtime). Plain `{{res.headers.x-api-key}}` outside `{% %}` is fine.
 

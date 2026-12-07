@@ -13,9 +13,54 @@ import {
   type StoredTopology,
 } from "../auth/persist.js";
 import { enforceReadonlyMode, truncateJsonOutput } from "../utils.js";
+import { resolveWorkspaceTarget } from "./workspace-target.js";
 import { lintAutomation, type AutomationLintResult } from "../../linter/dist/index.js";
 
 const PROTECTED_WORKSPACE_LABEL = "one-product";
+
+/**
+ * search_events: says why a search counts matching events but returns none.
+ * The API counts in Elasticsearch, then drops the documents the caller cannot
+ * read, without an error. Returns undefined when the result needs no warning.
+ */
+function explainEmptySearchResult(
+  result: any,
+  searchQuery: any,
+  projected: boolean
+): string | undefined {
+  const size = result?.size;
+  if (
+    typeof size !== "number" ||
+    size <= 0 ||
+    !Array.isArray(result.documents) ||
+    result.documents.length > 0
+  ) {
+    return undefined;
+  }
+  const limit = typeof searchQuery.limit === "number" ? searchQuery.limit : 100;
+  if (limit === 0) {
+    return undefined; // Count or aggregation only: no document was asked for
+  }
+  const page = typeof searchQuery.page === "number" ? searchQuery.page : 0;
+  if (page > 0 && page * limit >= size) {
+    return (
+      `${size} events match but page ${page} is past the last one. ` +
+      `"page" is 0-indexed: page ${page} with limit ${limit} starts at document ${page * limit + 1}. ` +
+      `The last page is ${Math.ceil(size / limit) - 1}; omit "page" or use 0 for the first one.`
+    );
+  }
+  return (
+    `${size} events match but the API returned none of them: it counts every matching event, ` +
+    `then drops the ones this token cannot read. This is not an empty result. ` +
+    `Likely cause: the token's user is not owner or editor of this workspace on this environment ` +
+    `(a viewer only reads the events of its own user or session). ` +
+    `Check the workspace id and the environment, or use a token that has access.` +
+    (projected
+      ? ` If the same query returns documents once the "source" parameter is removed, the projection hides ` +
+        `a field the read check needs: add "source.userId" and "source.sessionId" to "source".`
+      : "")
+  );
+}
 
 /**
  * Format linting errors for human-readable output
@@ -197,6 +242,28 @@ export async function handleToolCall(
   content: Array<{ type: "text"; text: string }>;
   isError?: boolean;
 }> {
+  // Workspace-scoped tools take `workspace` (slug or id): resolve it to an id
+  // once, so every handler below works on `workspaceId`.
+  const target = await resolveWorkspaceTarget(name, args, apiClient);
+  try {
+    const result = await dispatchToolCall(name, target.args, apiClient);
+    if (target.notice) {
+      result.content.push({ type: "text", text: target.notice });
+    }
+    return result;
+  } catch (error) {
+    throw target.explainFailure(error);
+  }
+}
+
+async function dispatchToolCall(
+  name: string,
+  args: any,
+  apiClient: PrismeApiClient
+): Promise<{
+  content: Array<{ type: "text"; text: string }>;
+  isError?: boolean;
+}> {
   switch (name) {
     case "call_api": {
       const { path, method, query, body, environment, pick, asSession, apiKey, withUserBearer } = args as {
@@ -235,11 +302,10 @@ export async function handleToolCall(
 
     case "create_automation": {
       enforceReadonlyMode("create_automation");
-      const { automation: inlineAutomation, path: inputPath, workspaceId, workspaceName, environment } = args as {
+      const { automation: inlineAutomation, path: inputPath, workspaceId, environment } = args as {
         automation?: any;
         path?: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
 
@@ -268,7 +334,6 @@ export async function handleToolCall(
 
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.createAutomation(
@@ -288,16 +353,14 @@ export async function handleToolCall(
     }
 
     case "get_automation": {
-      const { automationSlug, workspaceId, workspaceName, environment } =
+      const { automationSlug, workspaceId, environment } =
         args as {
           automationSlug: string;
           workspaceId?: string;
-          workspaceName?: string;
           environment?: string;
         };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.getAutomation(
@@ -323,14 +386,12 @@ export async function handleToolCall(
         automation: inlineAutomation,
         path: inputPath,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         automationSlug?: string;
         automation?: any;
         path?: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
 
@@ -373,7 +434,6 @@ export async function handleToolCall(
 
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.updateAutomation(
@@ -395,16 +455,14 @@ export async function handleToolCall(
 
     case "delete_automation": {
       enforceReadonlyMode("delete_automation");
-      const { automationSlug, workspaceId, workspaceName, environment } =
+      const { automationSlug, workspaceId, environment } =
         args as {
           automationSlug: string;
           workspaceId?: string;
-          workspaceName?: string;
           environment?: string;
         };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.deleteAutomation(
@@ -424,14 +482,12 @@ export async function handleToolCall(
     }
 
     case "list_automations": {
-      const { workspaceId, workspaceName, environment } = args as {
+      const { workspaceId, environment } = args as {
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.listAutomations(
@@ -453,7 +509,6 @@ export async function handleToolCall(
       const {
         text,
         workspaceId,
-        workspaceName,
         environment,
         page,
         limit,
@@ -461,20 +516,16 @@ export async function handleToolCall(
       } = args as {
         text?: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
         page?: number;
         limit?: number;
         labels?: string;
       };
       // Resolve environment to get the correct API URL
-      const { workspaceId: resolvedWorkspaceId, apiUrl } =
-        resolveWorkspaceAndEnvironment({ workspaceName, environment });
-      // For list_apps, workspaceId is used for filtering
-      const filterWorkspaceId =
-        workspaceId || (workspaceName ? resolvedWorkspaceId : undefined);
+      const { apiUrl } = resolveWorkspaceAndEnvironment({ environment });
+      // For list_apps, the workspace is an optional filter
       const result = await apiClient.listApps(
-        { text, workspaceId: filterWorkspaceId, page, limit, labels },
+        { text, workspaceId, page, limit, labels },
         apiUrl,
         environment
       );
@@ -495,26 +546,15 @@ export async function handleToolCall(
       };
       const { apiUrl } = resolveWorkspaceAndEnvironment({ environment });
       const app = await apiClient.getApp(appSlug, apiUrl, environment);
-      const automations: Record<
-        string,
-        { description?: string; arguments?: Record<string, any> }
-      > = {};
-      if (app.automations) {
-        for (const [slug, automation] of Object.entries(
-          app.automations as Record<string, any>
-        )) {
-          automations[slug] = {
-            description: automation.description,
-            arguments: automation.arguments,
-          };
-        }
-      }
       const result = {
         slug: app.slug,
         name: app.name,
         description: app.description,
         configSchema: app.config?.schema || {},
-        automations,
+        // A configuration page of the app's own, which may stand in for the schema
+        ...(app.config?.block && { configBlock: app.config.block }),
+        automations:
+          "Not served by the app store. Install the app, then call get_app_instance on the instance: it lists the automations with their arguments.",
       };
       return {
         content: [
@@ -528,9 +568,8 @@ export async function handleToolCall(
 
     case "publish_app": {
       enforceReadonlyMode("publish_app");
-      const { workspaceId, workspaceName, environment, slug, name, description, workspaceVersion } = args as {
+      const { workspaceId, environment, slug, name, description, workspaceVersion } = args as {
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
         slug?: string;
         name?: string;
@@ -539,7 +578,6 @@ export async function handleToolCall(
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.publishApp(
@@ -570,7 +608,6 @@ export async function handleToolCall(
         name,
         repositoryId,
         gitPlatform,
-        workspaceName,
         environment,
         workspaceId,
       } = args as {
@@ -578,7 +615,6 @@ export async function handleToolCall(
         name?: string;
         repositoryId?: string;
         gitPlatform?: string;
-        workspaceName?: string;
         environment?: string;
         workspaceId?: string;
       };
@@ -597,7 +633,6 @@ export async function handleToolCall(
 
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
 
@@ -678,14 +713,12 @@ export async function handleToolCall(
         versionId,
         repositoryId,
         gitPlatform,
-        workspaceName,
         environment,
         workspaceId,
       } = args as {
         versionId: string;
         repositoryId?: string;
         gitPlatform?: string;
-        workspaceName?: string;
         environment?: string;
         workspaceId?: string;
       };
@@ -704,7 +737,6 @@ export async function handleToolCall(
 
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
 
@@ -775,14 +807,12 @@ export async function handleToolCall(
 
     case "unlock_workspace": {
       enforceReadonlyMode("unlock_workspace");
-      const { workspaceName, environment, workspaceId } = args as {
-        workspaceName?: string;
+      const { environment, workspaceId } = args as {
         environment?: string;
         workspaceId?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.unlockWorkspace(
@@ -861,18 +891,15 @@ export async function handleToolCall(
         automationSlug,
         payload,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         automationSlug: string;
         payload?: any;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.testAutomation(
@@ -893,20 +920,36 @@ export async function handleToolCall(
     }
 
     case "search_events": {
-      const { workspaceId, workspaceName, environment, ...searchQuery } =
+      const { workspaceId, environment, ...searchQuery } =
         args as any;
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
+      // The API checks read access on each returned document, after the
+      // projection. Its rules match on source.workspaceId: a projection that
+      // leaves it out makes every document unreadable.
+      const projected =
+        Array.isArray(searchQuery.source) && searchQuery.source.length > 0;
+      if (
+        projected &&
+        !searchQuery.source.some((field: string) =>
+          ["*", "source", "source.*", "source.workspaceId"].includes(field)
+        )
+      ) {
+        searchQuery.source = [...searchQuery.source, "source.workspaceId"];
+      }
       const result = await apiClient.search(
         searchQuery,
         resolved.workspaceId,
         resolved.apiUrl,
         resolved.environment
       );
-      return truncateJsonOutput(result, "search_events");
+      const warning = explainEmptySearchResult(result, searchQuery, projected);
+      return truncateJsonOutput(
+        warning ? { ...result, warning } : result,
+        "search_events"
+      );
     }
 
     case "get_prisme_documentation": {
@@ -1309,18 +1352,15 @@ export async function handleToolCall(
       const {
         path: targetPath,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         path: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolvedPath = resolve(targetPath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
 
@@ -1391,20 +1431,17 @@ export async function handleToolCall(
         message,
         prune = true,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         path: string;
         message: string;
         prune?: boolean;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolvedPath = resolve(sourcePath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
 
@@ -1555,7 +1592,6 @@ export async function handleToolCall(
         shareToken,
         metadata,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         path?: string;
@@ -1568,7 +1604,6 @@ export async function handleToolCall(
         shareToken?: boolean;
         metadata?: Record<string, any>;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
 
@@ -1589,7 +1624,6 @@ export async function handleToolCall(
 
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
 
@@ -1683,7 +1717,6 @@ export async function handleToolCall(
         query,
         sort,
         workspaceId,
-        workspaceName,
         environment,
       } = args as {
         page?: number;
@@ -1691,12 +1724,10 @@ export async function handleToolCall(
         query?: Record<string, any>;
         sort?: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.listFiles(
@@ -1713,15 +1744,13 @@ export async function handleToolCall(
     }
 
     case "get_file": {
-      const { fileId, workspaceId, workspaceName, environment } = args as {
+      const { fileId, workspaceId, environment } = args as {
         fileId: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.getFile(
@@ -1739,15 +1768,13 @@ export async function handleToolCall(
 
     case "delete_file": {
       enforceReadonlyMode("delete_file");
-      const { fileId, workspaceId, workspaceName, environment } = args as {
+      const { fileId, workspaceId, environment } = args as {
         fileId: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.deleteFile(
@@ -1916,15 +1943,13 @@ export async function handleToolCall(
     // App Instance handlers
     case "install_app_instance": {
       enforceReadonlyMode("install_app_instance");
-      const { appInstance, workspaceId, workspaceName, environment } = args as {
+      const { appInstance, workspaceId, environment } = args as {
         appInstance: AppInstance;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.installAppInstance(
@@ -1944,14 +1969,12 @@ export async function handleToolCall(
     }
 
     case "list_app_instances": {
-      const { workspaceId, workspaceName, environment } = args as {
+      const { workspaceId, environment } = args as {
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.listAppInstances(
@@ -1977,23 +2000,42 @@ export async function handleToolCall(
     }
 
     case "get_app_instance": {
-      const { instanceSlug, workspaceId, workspaceName, environment } = args as {
+      const { instanceSlug, workspaceId, environment } = args as {
         instanceSlug: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
-      const result = await apiClient.getAppInstance(
-        instanceSlug,
-        resolved.workspaceId,
-        resolved.apiUrl,
-        resolved.environment
-      );
+      const [instance, automations] = await Promise.all([
+        apiClient.getAppInstance(
+          instanceSlug,
+          resolved.workspaceId,
+          resolved.apiUrl,
+          resolved.environment
+        ),
+        // Extra detail: a failure here must not hide the instance itself
+        apiClient
+          .getAppInstanceAutomations(
+            instanceSlug,
+            resolved.workspaceId,
+            resolved.apiUrl,
+            resolved.environment
+          )
+          .catch(() => undefined),
+      ]);
+      const result = {
+        ...instance,
+        ...(automations && {
+          // Called from an automation as the instruction `<instanceSlug>.<automation slug>`
+          automations: automations.map((automation: any) => ({
+            instruction: `${instanceSlug}.${automation.slug}`,
+            ...automation,
+          })),
+        }),
+      };
       return {
         content: [
           {
@@ -2006,16 +2048,14 @@ export async function handleToolCall(
 
     case "update_app_instance": {
       enforceReadonlyMode("update_app_instance");
-      const { instanceSlug, appInstance, workspaceId, workspaceName, environment } = args as {
+      const { instanceSlug, appInstance, workspaceId, environment } = args as {
         instanceSlug: string;
         appInstance: Partial<AppInstance>;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.updateAppInstance(
@@ -2037,15 +2077,13 @@ export async function handleToolCall(
 
     case "uninstall_app_instance": {
       enforceReadonlyMode("uninstall_app_instance");
-      const { instanceSlug, workspaceId, workspaceName, environment } = args as {
+      const { instanceSlug, workspaceId, environment } = args as {
         instanceSlug: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.uninstallAppInstance(
@@ -2065,15 +2103,13 @@ export async function handleToolCall(
     }
 
     case "get_app_instance_config": {
-      const { instanceSlug, workspaceId, workspaceName, environment } = args as {
+      const { instanceSlug, workspaceId, environment } = args as {
         instanceSlug: string;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.getAppInstanceConfig(
@@ -2094,16 +2130,14 @@ export async function handleToolCall(
 
     case "update_app_instance_config": {
       enforceReadonlyMode("update_app_instance_config");
-      const { instanceSlug, config, workspaceId, workspaceName, environment } = args as {
+      const { instanceSlug, config, workspaceId, environment } = args as {
         instanceSlug: string;
         config: Record<string, any>;
         workspaceId?: string;
-        workspaceName?: string;
         environment?: string;
       };
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
-        workspaceName,
         environment,
       });
       const result = await apiClient.updateAppInstanceConfig(
@@ -2124,10 +2158,9 @@ export async function handleToolCall(
     }
 
     case "ai_knowledge_project": {
-      const { apiKey, environment, workspaceName, method, id, page, perPage, search, category, owned, public: isPublic, withTools, withDatasources, name, description, ai, all } = args as {
+      const { apiKey, environment, method, id, page, perPage, search, category, owned, public: isPublic, withTools, withDatasources, name, description, ai, all } = args as {
         apiKey?: string;
         environment?: string;
-        workspaceName?: string;
         method: 'get' | 'list' | 'create' | 'update' | 'delete' | 'tools' | 'datasources' | 'categories';
         id?: string;
         page?: number;
@@ -2157,19 +2190,19 @@ export async function handleToolCall(
       let resolvedEnvironment: string | undefined = environment;
 
       if (usesBearerToken) {
-        // These methods need Bearer token auth via workspaceName/environment
-        if (!workspaceName && !environment) {
+        // These methods need Bearer token auth via the environment
+        if (!environment) {
           return {
             content: [
               {
                 type: "text",
-                text: `Error: Method "${method}" requires workspaceName or environment for Bearer token auth`,
+                text: `Error: Method "${method}" requires environment for Bearer token auth`,
               },
             ],
             isError: true,
           };
         }
-        const resolved = resolveWorkspaceAndEnvironment({ workspaceName, environment });
+        const resolved = resolveWorkspaceAndEnvironment({ environment });
         apiUrl = resolved.apiUrl;
         resolvedEnvironment = resolved.environment;
         auth = { type: 'bearer' };

@@ -97,14 +97,14 @@ Only if the user explicitly insists on pasting the token in the conversation sho
 
 ### Workspace parameter rules
 
-Use the correct parameter based on user input:
+Every workspace-scoped tool takes one `workspace` parameter. It accepts the workspace **slug** or its **id**:
 
-| User provides | Use parameter | Example |
-|---------------|---------------|---------|
-| Raw ID (e.g., `e-sdfwe`) | `workspaceId` | `workspaceId: "e-sdfwe"` |
-| Named alias (e.g., `ai-knowledge`) | `workspaceName` | `workspaceName: "ai-knowledge"` |
+| User provides | Pass | Example |
+|---------------|------|---------|
+| A slug (e.g., `ai-knowledge`) | `workspace` | `workspace: "ai-knowledge"` |
+| An id (e.g., `aBc1dEf`) | `workspace` | `workspace: "aBc1dEf"` |
 
-Known workspace aliases: `ai-knowledge` (AIK), `ai-store` (AIS). Any other workspace has no `workspaceName` to provide to tools. **Never pass a raw ID as `workspaceName` — it will fail.**
+The value is resolved in the target `environment` on each call; there is no alias to configure. If the tool answers `Workspace not found`, call `search_workspaces` (it returns each workspace `id` and `slug`). `workspaceName` and `workspaceId` are deprecated: do not use them.
 
 ### Local workspace priority
 
@@ -112,7 +112,7 @@ Known workspace aliases: `ai-knowledge` (AIK), `ai-store` (AIS). Any other works
 
 1. Each workspace folder contains automations, pages, and config as YAML
 2. Read local YAML files directly — they represent the current working state
-3. Check local folders before `search_workspaces` — if the workspace exists locally, its `index.yml` contains the `id` field with the workspace ID; use it with the `workspaceId` parameter
+3. Check local folders before `search_workspaces` — if the workspace exists locally, its `index.yml` contains the `id` field with the workspace ID; pass it (or the `slug` field) as the `workspace` parameter
 4. Only call remote APIs for remote-only data (events, execution) or when the workspace is not found locally
 
 ## Tool usage guide
