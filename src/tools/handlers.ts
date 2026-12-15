@@ -14,6 +14,7 @@ import {
 } from "../auth/persist.js";
 import { enforceReadonlyMode, truncateJsonOutput } from "../utils.js";
 import { resolveWorkspaceTarget } from "./workspace-target.js";
+import { extractWorkspaceArchive } from "../workspace-archive.js";
 import { lintAutomation, type AutomationLintResult } from "../../linter/dist/index.js";
 
 const PROTECTED_WORKSPACE_LABEL = "one-product";
@@ -1369,35 +1370,7 @@ async function dispatchToolCall(
         resolved.apiUrl,
         resolved.environment
       );
-      const zip = new AdmZip(zipBuffer);
-
-      if (!existsSync(resolvedPath)) {
-        mkdirSync(resolvedPath, { recursive: true });
-      }
-
-      const extractedFiles: string[] = [];
-      const currentPrefix = "current/";
-
-      zip.getEntries().forEach((entry) => {
-        if (entry.entryName.startsWith(currentPrefix)) {
-          const relativePath = entry.entryName.slice(currentPrefix.length);
-          if (relativePath) {
-            const targetFilePath = join(resolvedPath, relativePath);
-            if (entry.isDirectory) {
-              if (!existsSync(targetFilePath)) {
-                mkdirSync(targetFilePath, { recursive: true });
-              }
-            } else {
-              const fileDir = dirname(targetFilePath);
-              if (!existsSync(fileDir)) {
-                mkdirSync(fileDir, { recursive: true });
-              }
-              writeFileSync(targetFilePath, entry.getData());
-              extractedFiles.push(relativePath);
-            }
-          }
-        }
-      });
+      const extractedFiles = extractWorkspaceArchive(zipBuffer, resolvedPath);
 
       // Limit file list to avoid token limits on large workspaces
       const maxFilesToShow = 20;
