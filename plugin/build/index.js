@@ -12391,10 +12391,10 @@ var init_CanceledError = __esm({
 });
 
 // node_modules/axios/lib/core/settle.js
-function settle(resolve4, reject, response) {
+function settle(resolve3, reject, response) {
   const validateStatus2 = response.config.validateStatus;
   if (!response.status || !validateStatus2 || validateStatus2(response.status)) {
-    resolve4(response);
+    resolve3(response);
   } else {
     reject(new AxiosError_default(
       "Request failed with status code " + response.status,
@@ -13255,12 +13255,12 @@ var require_promisify = __commonJS({
     Object.defineProperty(exports, "__esModule", { value: true });
     function promisify(fn) {
       return function(req, opts) {
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve3, reject) => {
           fn.call(this, req, opts, (err, rtn) => {
             if (err) {
               reject(err);
             } else {
-              resolve4(rtn);
+              resolve3(rtn);
             }
           });
         });
@@ -13464,7 +13464,7 @@ var require_parse_proxy_response = __commonJS({
     var debug_1 = __importDefault(require_src());
     var debug = debug_1.default("https-proxy-agent:parse-proxy-response");
     function parseProxyResponse(socket) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve3, reject) => {
         let buffersLength = 0;
         const buffers = [];
         function read() {
@@ -13504,7 +13504,7 @@ var require_parse_proxy_response = __commonJS({
           const firstLine = buffered.toString("ascii", 0, buffered.indexOf("\r\n"));
           const statusCode = +firstLine.split(" ")[1];
           debug("got proxy server response: %o", firstLine);
-          resolve4({
+          resolve3({
             statusCode,
             buffered
           });
@@ -13525,11 +13525,11 @@ var require_agent = __commonJS({
     "use strict";
     var __awaiter = exports && exports.__awaiter || function(thisArg, _arguments, P, generator) {
       function adopt(value) {
-        return value instanceof P ? value : new P(function(resolve4) {
-          resolve4(value);
+        return value instanceof P ? value : new P(function(resolve3) {
+          resolve3(value);
         });
       }
-      return new (P || (P = Promise))(function(resolve4, reject) {
+      return new (P || (P = Promise))(function(resolve3, reject) {
         function fulfilled(value) {
           try {
             step(generator.next(value));
@@ -13545,7 +13545,7 @@ var require_agent = __commonJS({
           }
         }
         function step(result) {
-          result.done ? resolve4(result.value) : adopt(result.value).then(fulfilled, rejected);
+          result.done ? resolve3(result.value) : adopt(result.value).then(fulfilled, rejected);
         }
         step((generator = generator.apply(thisArg, _arguments || [])).next());
       });
@@ -14142,8 +14142,8 @@ var require_follow_redirects = __commonJS({
       }
       return parsed;
     }
-    function resolveUrl(relative2, base) {
-      return useNativeURL ? new URL2(relative2, base) : parseUrl2(url2.resolve(base, relative2));
+    function resolveUrl(relative, base) {
+      return useNativeURL ? new URL2(relative, base) : parseUrl2(url2.resolve(base, relative));
     }
     function validateUrl(input) {
       if (/^\[/.test(input.hostname) && !/^\[[:0-9a-f]+\]$/i.test(input.hostname)) {
@@ -15407,8 +15407,8 @@ function getConnectSocketPath(socketPath) {
   if (isAbsolutePath(socketPath) || Buffer.byteLength(resolved) <= MAX_SOCKET_PATH_BYTES) {
     return resolved;
   }
-  const relative2 = relativePath(process.cwd(), resolved) || ".";
-  return Buffer.byteLength(relative2) < Buffer.byteLength(resolved) ? relative2 : resolved;
+  const relative = relativePath(process.cwd(), resolved) || ".";
+  return Buffer.byteLength(relative) < Buffer.byteLength(resolved) ? relative : resolved;
 }
 function setDirectAgent(options, configHttpAgent, configHttpsAgent) {
   const secure = isHttps.test(options.protocol);
@@ -15707,7 +15707,7 @@ var init_http = __esm({
     RESPONSE_OPTION_KEYS = /* @__PURE__ */ new Set(["followRedirects", "trackRedirects"]);
     isHttpAdapterSupported = typeof process !== "undefined" && utils_default.kindOf(process) === "process";
     wrapAsync = (asyncExecutor) => {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve3, reject) => {
         let onDone;
         let isDone;
         const done = (value, isRejected) => {
@@ -15717,7 +15717,7 @@ var init_http = __esm({
         };
         const _resolve = (value) => {
           done(value);
-          resolve4(value);
+          resolve3(value);
         };
         const _reject = (reason) => {
           done(reason, true);
@@ -15788,7 +15788,7 @@ var init_http = __esm({
       }
     };
     http_default = isHttpAdapterSupported && function httpAdapter(config2) {
-      return wrapAsync(async function dispatchHttpRequest(resolve4, reject, onDone) {
+      return wrapAsync(async function dispatchHttpRequest(resolve3, reject, onDone) {
         const own3 = (key) => utils_default.getSafeProp(config2, key);
         const transitional2 = own3("transitional") || transitional_default;
         let data = own3("data");
@@ -15924,7 +15924,7 @@ var init_http = __esm({
           }
           let convertedData;
           if (method !== "GET") {
-            return settle(resolve4, reject, {
+            return settle(resolve3, reject, {
               status: 405,
               statusText: "method not allowed",
               headers: {},
@@ -15955,7 +15955,7 @@ var init_http = __esm({
           } else if (responseType === "stream") {
             convertedData = stream3.Readable.from(convertedData);
           }
-          return settle(resolve4, reject, {
+          return settle(resolve3, reject, {
             data: convertedData,
             status: 200,
             statusText: "OK",
@@ -16347,7 +16347,7 @@ var init_http = __esm({
               });
             }
             response.data = responseStream;
-            settle(resolve4, reject, response);
+            settle(resolve3, reject, response);
           } else {
             const responseBuffer = [];
             let totalResponseBytes = 0;
@@ -16398,7 +16398,7 @@ var init_http = __esm({
               } catch (err) {
                 return reject(AxiosError_default.from(err, null, config2, response.request, response));
               }
-              settle(resolve4, reject, response);
+              settle(resolve3, reject, response);
             });
           }
           abortEmitter.once("abort", (err) => {
@@ -16941,7 +16941,7 @@ var init_xhr = __esm({
     init_sanitizeHeaderValue();
     isXHRAdapterSupported = typeof XMLHttpRequest !== "undefined";
     xhr_default = isXHRAdapterSupported && function(config2) {
-      return new Promise(function dispatchXhrRequest(resolve4, reject) {
+      return new Promise(function dispatchXhrRequest(resolve3, reject) {
         let useAsyncXsrf;
         try {
           const store = platform_default.hasStandardBrowserEnv && typeof window !== "undefined" && window.cookieStore;
@@ -17030,7 +17030,7 @@ var init_xhr = __esm({
           };
           settle(
             function _resolve(value) {
-              resolve4(value);
+              resolve3(value);
               done();
             },
             function _reject(err) {
@@ -17908,8 +17908,8 @@ var init_fetch = __esm({
             }
           }
           !isStreamResponse && unsubscribe && unsubscribe();
-          return await new Promise((resolve4, reject) => {
-            settle(resolve4, reject, {
+          return await new Promise((resolve3, reject) => {
+            settle(resolve3, reject, {
               data: responseData,
               headers: AxiosHeaders_default.from(response.headers),
               status: response.status,
@@ -18551,8 +18551,8 @@ var init_CancelToken = __esm({
           throw new TypeError("executor must be a function.");
         }
         let resolvePromise;
-        this.promise = new Promise(function promiseExecutor(resolve4) {
-          resolvePromise = resolve4;
+        this.promise = new Promise(function promiseExecutor(resolve3) {
+          resolvePromise = resolve3;
         });
         const token = this;
         this.promise.then((cancel) => {
@@ -18565,9 +18565,9 @@ var init_CancelToken = __esm({
         });
         this.promise.then = (onfulfilled) => {
           let _resolve;
-          const promise = new Promise((resolve4) => {
-            token.subscribe(resolve4);
-            _resolve = resolve4;
+          const promise = new Promise((resolve3) => {
+            token.subscribe(resolve3);
+            _resolve = resolve3;
           }).then(onfulfilled);
           promise.cancel = function reject() {
             token.unsubscribe(_resolve);
@@ -19059,14 +19059,14 @@ function loadShippedDefaults() {
   return void 0;
 }
 function promptHidden(question) {
-  return new Promise((resolve4) => {
+  return new Promise((resolve3) => {
     const input = process.stdin;
     const output = process.stderr;
     if (!input.isTTY) {
       let data = "";
       input.setEncoding("utf8");
       input.on("data", (chunk) => data += chunk);
-      input.on("end", () => resolve4(data.split(/\r?\n/)[0]?.trim() ?? ""));
+      input.on("end", () => resolve3(data.split(/\r?\n/)[0]?.trim() ?? ""));
       return;
     }
     const rl = createInterface({ input, output });
@@ -19081,22 +19081,22 @@ function promptHidden(question) {
     rl.question("", (answer) => {
       rl.close();
       output.write("\n");
-      resolve4(answer.trim());
+      resolve3(answer.trim());
     });
   });
 }
 function promptLine(question) {
-  return new Promise((resolve4) => {
+  return new Promise((resolve3) => {
     const input = process.stdin;
     const output = process.stdout;
     if (!input.isTTY) {
-      resolve4("");
+      resolve3("");
       return;
     }
     const rl = createInterface({ input, output });
     rl.question(question, (answer) => {
       rl.close();
-      resolve4(answer.trim());
+      resolve3(answer.trim());
     });
   });
 }
@@ -22709,7 +22709,7 @@ function isRef(value) {
 function cloneIssues(issues) {
   return issues.map((iss) => iss.path ? { ...iss, path: iss.path.slice() } : { ...iss });
 }
-function isRecursive(inst, stack, resolve4) {
+function isRecursive(inst, stack, resolve3) {
   const cached2 = recursive.get(inst);
   if (cached2 !== void 0)
     return cached2 ? PROVEN : NONE;
@@ -22719,7 +22719,7 @@ function isRecursive(inst, stack, resolve4) {
   let result = NONE;
   const check = (child) => {
     if (result !== PROVEN && child?._zod) {
-      const answer = isRecursive(child, stack, resolve4);
+      const answer = isRecursive(child, stack, resolve3);
       if (answer > result)
         result = answer;
     }
@@ -22730,7 +22730,7 @@ function isRecursive(inst, stack, resolve4) {
       const desc = Object.getOwnPropertyDescriptor(sh, key);
       if (spread3 && !desc.enumerable)
         continue;
-      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve4) : NONE;
+      const child = desc.get ? ASSUMED : desc.value?._zod ? isRecursive(desc.value, stack, resolve3) : NONE;
       if (child > answer)
         answer = child;
     }
@@ -22794,7 +22794,7 @@ function isRecursive(inst, stack, resolve4) {
       break;
     // `$ZodLazy` caches its inner on the def, so a resolved edge is followed exactly
     case "lazy": {
-      const inner = def._cachedInner ?? (resolve4 ? inst._zod.innerType : void 0);
+      const inner = def._cachedInner ?? (resolve3 ? inst._zod.innerType : void 0);
       merge4(inner ? isRecursive(inner, stack, false) : ASSUMED);
       break;
     }
@@ -28515,7 +28515,7 @@ var init_protocol = __esm({
               return;
             }
             const pollInterval = task2.pollInterval ?? this._options?.defaultTaskPollInterval ?? 1e3;
-            await new Promise((resolve4) => setTimeout(resolve4, pollInterval));
+            await new Promise((resolve3) => setTimeout(resolve3, pollInterval));
             options?.signal?.throwIfAborted();
           }
         } catch (error2) {
@@ -28532,7 +28532,7 @@ var init_protocol = __esm({
        */
       request(request, resultSchema, options) {
         const { relatedRequestId, resumptionToken, onresumptiontoken, task, relatedTask } = options ?? {};
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve3, reject) => {
           const earlyReject = (error2) => {
             reject(error2);
           };
@@ -28610,7 +28610,7 @@ var init_protocol = __esm({
               if (!parseResult.success) {
                 reject(parseResult.error);
               } else {
-                resolve4(parseResult.data);
+                resolve3(parseResult.data);
               }
             } catch (error2) {
               reject(error2);
@@ -28872,12 +28872,12 @@ var init_protocol = __esm({
           }
         } catch {
         }
-        return new Promise((resolve4, reject) => {
+        return new Promise((resolve3, reject) => {
           if (signal.aborted) {
             reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
             return;
           }
-          const timeoutId = setTimeout(resolve4, interval);
+          const timeoutId = setTimeout(resolve3, interval);
           signal.addEventListener("abort", () => {
             clearTimeout(timeoutId);
             reject(new McpError(ErrorCode.InvalidRequest, "Request cancelled"));
@@ -31904,7 +31904,7 @@ var require_compile = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root, ref);
+      let _sch = resolve3.call(this, root, ref);
       if (_sch === void 0) {
         const schema2 = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -31931,7 +31931,7 @@ var require_compile = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root, ref) {
+    function resolve3(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -32795,7 +32795,7 @@ var require_fast_uri = __commonJS({
       }
       return uri;
     }
-    function resolve4(baseURI, relativeURI, options) {
+    function resolve3(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -32831,50 +32831,50 @@ var require_fast_uri = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative2, options, skipNormalization) {
+    function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse3(serialize(base, options), options);
-        relative2 = parse3(serialize(relative2, options), options);
+        relative = parse3(serialize(relative, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative2.scheme) {
-        target.scheme = relative2.scheme;
-        target.userinfo = relative2.userinfo;
-        target.host = relative2.host;
-        target.port = relative2.port;
-        target.path = removeDotSegments(relative2.path || "");
-        target.query = relative2.query;
+      if (!options.tolerant && relative.scheme) {
+        target.scheme = relative.scheme;
+        target.userinfo = relative.userinfo;
+        target.host = relative.host;
+        target.port = relative.port;
+        target.path = removeDotSegments(relative.path || "");
+        target.query = relative.query;
       } else {
-        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
-          target.userinfo = relative2.userinfo;
-          target.host = relative2.host;
-          target.port = relative2.port;
-          target.path = removeDotSegments(relative2.path || "");
-          target.query = relative2.query;
+        if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
+          target.userinfo = relative.userinfo;
+          target.host = relative.host;
+          target.port = relative.port;
+          target.path = removeDotSegments(relative.path || "");
+          target.query = relative.query;
         } else {
-          if (!relative2.path) {
+          if (!relative.path) {
             target.path = base.path;
-            if (relative2.query !== void 0) {
-              target.query = relative2.query;
+            if (relative.query !== void 0) {
+              target.query = relative.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative2.path[0] === "/") {
-              target.path = removeDotSegments(relative2.path);
+            if (relative.path[0] === "/") {
+              target.path = removeDotSegments(relative.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative2.path;
+                target.path = "/" + relative.path;
               } else if (!base.path) {
-                target.path = relative2.path;
+                target.path = relative.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative2.query;
+            target.query = relative.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -32882,7 +32882,7 @@ var require_fast_uri = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative2.fragment;
+      target.fragment = relative.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -33186,7 +33186,7 @@ var require_fast_uri = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve4,
+      resolve: resolve3,
       resolveComponent,
       equal,
       serialize,
@@ -36992,12 +36992,12 @@ var init_stdio2 = __esm({
         this.onclose?.();
       }
       send(message) {
-        return new Promise((resolve4) => {
+        return new Promise((resolve3) => {
           const json2 = serializeMessage(message);
           if (this._stdout.write(json2)) {
-            resolve4();
+            resolve3();
           } else {
-            this._stdout.once("drain", resolve4);
+            this._stdout.once("drain", resolve3);
           }
         });
       }
@@ -38146,8 +38146,8 @@ var require_main = __commonJS({
         const shortPaths = [];
         for (const filePath of optionPaths) {
           try {
-            const relative2 = path.relative(process.cwd(), filePath);
-            shortPaths.push(relative2);
+            const relative = path.relative(process.cwd(), filePath);
+            shortPaths.push(relative);
           } catch (e) {
             if (debug) {
               _debug(`Failed to load ${filePath} ${e.message}`);
@@ -38992,7 +38992,7 @@ var init_definitions = __esm({
       },
       {
         name: "search_workspaces",
-        description: "Search for workspaces by name, description, or slug. Returns each workspace id, slug and name. Workspace-scoped tools take either the slug or the id as their 'workspace' argument.",
+        description: "Search for workspaces by name, description, or slug. Returns each workspace id, slug and name. Workspace-scoped tools take either the slug or the id as their 'workspace' argument. Note: system workspaces (e.g. 'storage', 'agent-factory') may not appear in the results even though the token can act on them through their webhooks; target those by their id, which workspace-scoped tools pass through as-is.",
         inputSchema: {
           type: "object",
           properties: {
@@ -40430,7 +40430,7 @@ var require_utils2 = __commonJS({
     module.exports = Utils;
     Utils.prototype.makeDir = function(folder) {
       const self2 = this;
-      function mkdirSync3(fpath) {
+      function mkdirSync2(fpath) {
         let resolvedPath = fpath.split(self2.sep)[0];
         fpath.split(self2.sep).forEach(function(name) {
           if (!name || name.substr(-1, 1) === ":") return;
@@ -40448,7 +40448,7 @@ var require_utils2 = __commonJS({
           if (stat && stat.isFile()) throw Errors.FILE_IN_THE_WAY(`"${resolvedPath}"`);
         });
       }
-      mkdirSync3(folder);
+      mkdirSync2(folder);
     };
     Utils.prototype.writeFileTo = function(path, content, overwrite, attr) {
       const self2 = this;
@@ -42196,8 +42196,8 @@ var require_adm_zip = __commonJS({
         return null;
       }
       function fixPath(zipPath) {
-        const { join: join5, normalize, sep: sep2 } = pth.posix;
-        return join5(pth.isAbsolute(zipPath) ? "/" : ".", normalize(sep2 + zipPath.split("\\").join(sep2) + sep2));
+        const { join: join5, normalize, sep } = pth.posix;
+        return join5(pth.isAbsolute(zipPath) ? "/" : ".", normalize(sep + zipPath.split("\\").join(sep) + sep));
       }
       function filenameFilter(filterfn) {
         if (filterfn instanceof RegExp) {
@@ -42593,10 +42593,10 @@ var require_adm_zip = __commonJS({
          * @param {function|string} [props.namefix] - optional function to help fix filename
          */
         addLocalFolderPromise: function(localPath, props) {
-          return new Promise((resolve4, reject) => {
+          return new Promise((resolve3, reject) => {
             this.addLocalFolderAsync2(Object.assign({ localPath }, props), (err, done) => {
               if (err) return reject(err);
-              if (done) resolve4(this);
+              if (done) resolve3(this);
             });
           });
         },
@@ -42788,12 +42788,12 @@ var require_adm_zip = __commonJS({
           keepOriginalPermission = get_Bool(false, keepOriginalPermission);
           overwrite = get_Bool(false, overwrite);
           if (!callback) {
-            return new Promise((resolve4, reject) => {
+            return new Promise((resolve3, reject) => {
               this.extractAllToAsync(targetPath, overwrite, keepOriginalPermission, function(err) {
                 if (err) {
                   reject(err);
                 } else {
-                  resolve4(this);
+                  resolve3(this);
                 }
               });
             });
@@ -42908,11 +42908,11 @@ var require_adm_zip = __commonJS({
                  */
         writeZipPromise: function(targetFileName, props) {
           const { overwrite, perm } = Object.assign({ overwrite: true }, props);
-          return new Promise((resolve4, reject) => {
+          return new Promise((resolve3, reject) => {
             if (!targetFileName && opts.filename) targetFileName = opts.filename;
             if (!targetFileName) reject("ADM-ZIP: ZIP File Name Missing");
             this.toBufferPromise().then((zipData) => {
-              const ret = (done) => done ? resolve4(done) : reject("ADM-ZIP: Wasn't able to write zip file");
+              const ret = (done) => done ? resolve3(done) : reject("ADM-ZIP: Wasn't able to write zip file");
               filetools.writeFileToAsync(targetFileName, zipData, overwrite, perm, ret);
             }, reject);
           });
@@ -42921,8 +42921,8 @@ var require_adm_zip = __commonJS({
          * @returns {Promise<Buffer>} A promise to the Buffer.
          */
         toBufferPromise: function() {
-          return new Promise((resolve4, reject) => {
-            _zip.toAsyncBuffer(resolve4, reject);
+          return new Promise((resolve3, reject) => {
+            _zip.toAsyncBuffer(resolve3, reject);
           });
         },
         /**
@@ -46013,11 +46013,10 @@ function truncateJsonOutput(data, context) {
 
 The ${context} response is too large to display (${fullOutput.length.toLocaleString()} characters, limit: ${MAX_CHARS.toLocaleString()}).
 
-To retrieve all results, please use pagination:
+To retrieve all results, please use pagination where the endpoint supports it:
 - Reduce the 'limit' parameter to fetch fewer documents per request
-- Use 'page' parameter to retrieve results in chunks (search_events pages start at 0: page 0, 1, 2...)
-- Use 'source' parameter to include only necessary fields
-- Consider adding aggregations ('aggs') instead of retrieving all documents
+- Use the endpoint's 'page' parameter to retrieve results in chunks (pages usually start at 0)
+- Ask for fewer fields per document when the endpoint allows field selection
 
 TRUNCATED OUTPUT (First ${MAX_CHARS.toLocaleString()} characters):
 ${"-".repeat(70)}
@@ -46178,49 +46177,6 @@ var init_workspace_target = __esm({
       }
     }
     cache = /* @__PURE__ */ new Map();
-  }
-});
-
-// src/workspace-archive.ts
-import { existsSync as existsSync3, mkdirSync, writeFileSync } from "fs";
-import { dirname as dirname3, isAbsolute as isAbsolute2, relative, resolve as resolve2, sep } from "path";
-function isInside(root, target) {
-  const rel = relative(root, target);
-  return rel !== "" && rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute2(rel);
-}
-function extractWorkspaceArchive(zipBuffer, targetDir) {
-  const root = resolve2(targetDir);
-  const entries = new import_adm_zip.default(zipBuffer).getEntries().filter((entry) => entry.entryName.startsWith(CURRENT_PREFIX)).map((entry) => ({ entry, relativePath: entry.entryName.slice(CURRENT_PREFIX.length) })).filter(({ relativePath: relativePath2 }) => relativePath2 !== "");
-  const planned = entries.map(({ entry, relativePath: relativePath2 }) => {
-    const target = resolve2(root, relativePath2);
-    if (!isInside(root, target)) {
-      throw new Error(
-        `Refused workspace export: entry "${entry.entryName}" would be written outside ${root}`
-      );
-    }
-    return { entry, relativePath: relativePath2, target };
-  });
-  if (!existsSync3(root)) {
-    mkdirSync(root, { recursive: true });
-  }
-  const written = [];
-  for (const { entry, relativePath: relativePath2, target } of planned) {
-    if (entry.isDirectory) {
-      mkdirSync(target, { recursive: true });
-      continue;
-    }
-    mkdirSync(dirname3(target), { recursive: true });
-    writeFileSync(target, entry.getData());
-    written.push(relativePath2);
-  }
-  return written;
-}
-var import_adm_zip, CURRENT_PREFIX;
-var init_workspace_archive = __esm({
-  "src/workspace-archive.ts"() {
-    "use strict";
-    import_adm_zip = __toESM(require_adm_zip(), 1);
-    CURRENT_PREFIX = "current/";
   }
 });
 
@@ -49175,7 +49131,7 @@ var require_compile2 = __commonJS({
       const schOrFunc = root.refs[ref];
       if (schOrFunc)
         return schOrFunc;
-      let _sch = resolve4.call(this, root, ref);
+      let _sch = resolve3.call(this, root, ref);
       if (_sch === void 0) {
         const schema2 = (_a3 = root.localRefs) === null || _a3 === void 0 ? void 0 : _a3[ref];
         const { schemaId } = this.opts;
@@ -49202,7 +49158,7 @@ var require_compile2 = __commonJS({
     function sameSchemaEnv(s1, s2) {
       return s1.schema === s2.schema && s1.root === s2.root && s1.baseId === s2.baseId;
     }
-    function resolve4(root, ref) {
+    function resolve3(root, ref) {
       let sch;
       while (typeof (sch = this.refs[ref]) == "string")
         ref = sch;
@@ -50066,7 +50022,7 @@ var require_fast_uri2 = __commonJS({
       }
       return uri;
     }
-    function resolve4(baseURI, relativeURI, options) {
+    function resolve3(baseURI, relativeURI, options) {
       const schemelessOptions = options ? Object.assign({ scheme: "null" }, options) : { scheme: "null" };
       const {
         parsed: baseParsed,
@@ -50102,50 +50058,50 @@ var require_fast_uri2 = __commonJS({
       schemelessOptions.skipEscape = true;
       return serialize(resolved, schemelessOptions);
     }
-    function resolveComponent(base, relative2, options, skipNormalization) {
+    function resolveComponent(base, relative, options, skipNormalization) {
       const target = {};
       if (!skipNormalization) {
         base = parse3(serialize(base, options), options);
-        relative2 = parse3(serialize(relative2, options), options);
+        relative = parse3(serialize(relative, options), options);
       }
       options = options || {};
-      if (!options.tolerant && relative2.scheme) {
-        target.scheme = relative2.scheme;
-        target.userinfo = relative2.userinfo;
-        target.host = relative2.host;
-        target.port = relative2.port;
-        target.path = removeDotSegments(relative2.path || "");
-        target.query = relative2.query;
+      if (!options.tolerant && relative.scheme) {
+        target.scheme = relative.scheme;
+        target.userinfo = relative.userinfo;
+        target.host = relative.host;
+        target.port = relative.port;
+        target.path = removeDotSegments(relative.path || "");
+        target.query = relative.query;
       } else {
-        if (relative2.userinfo !== void 0 || relative2.host !== void 0 || relative2.port !== void 0) {
-          target.userinfo = relative2.userinfo;
-          target.host = relative2.host;
-          target.port = relative2.port;
-          target.path = removeDotSegments(relative2.path || "");
-          target.query = relative2.query;
+        if (relative.userinfo !== void 0 || relative.host !== void 0 || relative.port !== void 0) {
+          target.userinfo = relative.userinfo;
+          target.host = relative.host;
+          target.port = relative.port;
+          target.path = removeDotSegments(relative.path || "");
+          target.query = relative.query;
         } else {
-          if (!relative2.path) {
+          if (!relative.path) {
             target.path = base.path;
-            if (relative2.query !== void 0) {
-              target.query = relative2.query;
+            if (relative.query !== void 0) {
+              target.query = relative.query;
             } else {
               target.query = base.query;
             }
           } else {
-            if (relative2.path[0] === "/") {
-              target.path = removeDotSegments(relative2.path);
+            if (relative.path[0] === "/") {
+              target.path = removeDotSegments(relative.path);
             } else {
               const baseHasAuthority = base.userinfo !== void 0 || base.host !== void 0 || base.port !== void 0;
               if (baseHasAuthority && !base.path) {
-                target.path = "/" + relative2.path;
+                target.path = "/" + relative.path;
               } else if (!base.path) {
-                target.path = relative2.path;
+                target.path = relative.path;
               } else {
-                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative2.path;
+                target.path = base.path.slice(0, base.path.lastIndexOf("/") + 1) + relative.path;
               }
               target.path = base.scheme === void 0 && !baseHasAuthority && target.path[0] !== "/" ? removeDotSegmentsRelative(target.path) : removeDotSegments(target.path);
             }
-            target.query = relative2.query;
+            target.query = relative.query;
           }
           target.userinfo = base.userinfo;
           target.host = base.host;
@@ -50153,7 +50109,7 @@ var require_fast_uri2 = __commonJS({
         }
         target.scheme = base.scheme;
       }
-      target.fragment = relative2.fragment;
+      target.fragment = relative.fragment;
       return target;
     }
     function equal(uriA, uriB, options) {
@@ -50457,7 +50413,7 @@ var require_fast_uri2 = __commonJS({
     var fastUri = {
       SCHEMES,
       normalize,
-      resolve: resolve4,
+      resolve: resolve3,
       resolveComponent,
       equal,
       serialize,
@@ -53999,7 +53955,7 @@ function collapseVariants(errors) {
     if (error2.keyword !== "oneOf" && error2.keyword !== "anyOf")
       continue;
     const variants = error2.schema ?? [];
-    const inside = result.filter((other) => isInside2(other, error2));
+    const inside = result.filter((other) => isInside(other, error2));
     const deeper = inside.filter((other) => other.instancePath !== error2.instancePath);
     if (variants.every((variant) => Object.keys(variant).join() === "required")) {
       const names = variants.flatMap((variant) => variant.required);
@@ -54074,7 +54030,7 @@ function validateStrictMode(automation) {
   });
   return errors;
 }
-var import_ajv3, Ajv3, ajv2, instructionValidators, isInside2;
+var import_ajv3, Ajv3, ajv2, instructionValidators, isInside;
 var init_strictMode = __esm({
   "linter/dist/src/strictMode.js"() {
     "use strict";
@@ -54087,7 +54043,7 @@ var init_strictMode = __esm({
     for (const [name, schema2] of Object.entries(INSTRUCTION_SCHEMAS)) {
       instructionValidators[name] = ajv2.compile(schema2);
     }
-    isInside2 = (error2, parent) => error2.schemaPath.startsWith(`${parent.schemaPath}/`);
+    isInside = (error2, parent) => error2.schemaPath.startsWith(`${parent.schemaPath}/`);
   }
 });
 
@@ -56065,9 +56021,9 @@ var init_dist = __esm({
 });
 
 // src/tools/handlers.ts
-import { readFileSync as readFileSync5, existsSync as existsSync4, readdirSync, statSync } from "fs";
+import { readFileSync as readFileSync5, writeFileSync, existsSync as existsSync3, mkdirSync, readdirSync, statSync } from "fs";
 import { fileURLToPath as fileURLToPath3 } from "url";
-import { basename, dirname as dirname4, join as join4, resolve as resolve3, extname } from "path";
+import { basename, dirname as dirname3, join as join4, resolve as resolve2, extname } from "path";
 function explainEmptySearchResult(result, searchQuery, projected) {
   const size = result?.size;
   if (typeof size !== "number" || size <= 0 || !Array.isArray(result.documents) || result.documents.length > 0) {
@@ -56118,8 +56074,8 @@ function resolveAutomationInput(automation, inputPath) {
     return { error: "exactly one of `automation` or `path` must be provided." };
   }
   if (!inputPath) return { automation };
-  const absPath = resolve3(inputPath);
-  if (!existsSync4(absPath) || !statSync(absPath).isFile()) {
+  const absPath = resolve2(inputPath);
+  if (!existsSync3(absPath) || !statSync(absPath).isFile()) {
     return { error: `File not found: ${absPath}` };
   }
   try {
@@ -56151,9 +56107,9 @@ function formatAutomationWriteResult(result, lintResult, action) {
 }
 function resolveLocalWorkspaceDirectory(resolvedPath) {
   const currentDir = join4(resolvedPath, "current");
-  if (basename(resolvedPath) !== "current" && existsSync4(currentDir) && statSync(currentDir).isDirectory()) {
+  if (basename(resolvedPath) !== "current" && existsSync3(currentDir) && statSync(currentDir).isDirectory()) {
     const looksLikeWorkspaceRoot = ["automations", "pages", "imports", "ux", "collections"].some(
-      (name) => existsSync4(join4(resolvedPath, name))
+      (name) => existsSync3(join4(resolvedPath, name))
     );
     if (!looksLikeWorkspaceRoot) {
       return currentDir;
@@ -56163,7 +56119,7 @@ function resolveLocalWorkspaceDirectory(resolvedPath) {
 }
 function getWorkspaceIndexLabels(workspaceDir) {
   const indexPath = join4(workspaceDir, "index.yml");
-  if (!existsSync4(indexPath)) {
+  if (!existsSync3(indexPath)) {
     return {
       labels: [],
       error: `Workspace index.yml not found at ${indexPath}; cannot verify protected workspace labels.`
@@ -56772,7 +56728,7 @@ ${formatLintErrors(lintResult)}`
           join4(__dirname3, "..", "llmDoc", fileName),
           join4(__dirname3, "..", "..", "plugin", "llmDoc", fileName)
         ];
-        const docPath = docCandidates.find((p) => existsSync4(p)) ?? docCandidates[0];
+        const docPath = docCandidates.find((p) => existsSync3(p)) ?? docCandidates[0];
         const documentation = readFileSync5(docPath, "utf-8");
         return {
           content: [
@@ -56824,8 +56780,8 @@ ${formatLintErrors(lintResult)}`
         }
       };
       if (inputPath) {
-        const resolvedPath = resolve3(inputPath);
-        if (!existsSync4(resolvedPath)) {
+        const resolvedPath = resolve2(inputPath);
+        if (!existsSync3(resolvedPath)) {
           return {
             content: [{ type: "text", text: `Error: Path not found: ${resolvedPath}` }],
             isError: true
@@ -57043,7 +56999,7 @@ ${formatLintErrors(lintResult)}`
         workspaceId,
         environment
       } = args;
-      const resolvedPath = resolve3(targetPath);
+      const resolvedPath = resolve2(targetPath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
         environment
@@ -57053,7 +57009,32 @@ ${formatLintErrors(lintResult)}`
         resolved.apiUrl,
         resolved.environment
       );
-      const extractedFiles = extractWorkspaceArchive(zipBuffer, resolvedPath);
+      const zip = new import_adm_zip.default(zipBuffer);
+      if (!existsSync3(resolvedPath)) {
+        mkdirSync(resolvedPath, { recursive: true });
+      }
+      const extractedFiles = [];
+      const currentPrefix = "current/";
+      zip.getEntries().forEach((entry) => {
+        if (entry.entryName.startsWith(currentPrefix)) {
+          const relativePath2 = entry.entryName.slice(currentPrefix.length);
+          if (relativePath2) {
+            const targetFilePath = join4(resolvedPath, relativePath2);
+            if (entry.isDirectory) {
+              if (!existsSync3(targetFilePath)) {
+                mkdirSync(targetFilePath, { recursive: true });
+              }
+            } else {
+              const fileDir = dirname3(targetFilePath);
+              if (!existsSync3(fileDir)) {
+                mkdirSync(fileDir, { recursive: true });
+              }
+              writeFileSync(targetFilePath, entry.getData());
+              extractedFiles.push(relativePath2);
+            }
+          }
+        }
+      });
       const maxFilesToShow = 20;
       const truncatedFiles = extractedFiles.slice(0, maxFilesToShow);
       const hasMore = extractedFiles.length > maxFilesToShow;
@@ -57085,12 +57066,12 @@ ${formatLintErrors(lintResult)}`
         workspaceId,
         environment
       } = args;
-      const resolvedPath = resolve3(sourcePath);
+      const resolvedPath = resolve2(sourcePath);
       const resolved = resolveWorkspaceAndEnvironment({
         workspaceId,
         environment
       });
-      if (!existsSync4(resolvedPath)) {
+      if (!existsSync3(resolvedPath)) {
         return {
           content: [
             {
@@ -57154,7 +57135,7 @@ ${formatLintErrors(lintResult)}`
         resolved.apiUrl,
         resolved.environment
       );
-      const zip = new import_adm_zip2.default();
+      const zip = new import_adm_zip.default();
       const addDirectoryToZip = (dirPath, zipPath = "") => {
         const entries = readdirSync(dirPath);
         for (const entry of entries) {
@@ -57241,11 +57222,14 @@ ${formatLintErrors(lintResult)}`
       let resolvedFileName = fileName;
       let resolvedContentType = contentType;
       if (filePath) {
-        const absPath = resolve3(filePath);
-        if (!existsSync4(absPath)) {
+        const absPath = resolve2(filePath);
+        if (!existsSync3(absPath)) {
           return {
             content: [
-              { type: "text", text: `Error: File not found: ${absPath}` }
+              {
+                type: "text",
+                text: `Error: File not found: ${absPath}. Note: a relative path resolves against the MCP server's working directory (${process.cwd()}), not the caller's; pass an absolute path to be safe.`
+              }
             ],
             isError: true
           };
@@ -57779,22 +57763,21 @@ ${formatLintErrors(lintResult)}`
       throw new Error(`Unknown tool: ${name}`);
   }
 }
-var import_adm_zip2, PROTECTED_WORKSPACE_LABEL, __filename, __dirname3, EXTENSION_MIME_MAP;
+var import_adm_zip, PROTECTED_WORKSPACE_LABEL, __filename, __dirname3, EXTENSION_MIME_MAP;
 var init_handlers = __esm({
   "src/tools/handlers.ts"() {
     "use strict";
-    import_adm_zip2 = __toESM(require_adm_zip(), 1);
+    import_adm_zip = __toESM(require_adm_zip(), 1);
     init_axios2();
     init_js_yaml();
     init_config();
     init_persist();
     init_utils3();
     init_workspace_target();
-    init_workspace_archive();
     init_dist();
     PROTECTED_WORKSPACE_LABEL = "one-product";
     __filename = fileURLToPath3(import.meta.url);
-    __dirname3 = dirname4(__filename);
+    __dirname3 = dirname3(__filename);
     EXTENSION_MIME_MAP = {
       ".pdf": "application/pdf",
       ".png": "image/png",

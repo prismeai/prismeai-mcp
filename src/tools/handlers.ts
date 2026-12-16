@@ -14,7 +14,6 @@ import {
 } from "../auth/persist.js";
 import { enforceReadonlyMode, truncateJsonOutput } from "../utils.js";
 import { resolveWorkspaceTarget } from "./workspace-target.js";
-import { extractWorkspaceArchive } from "../workspace-archive.js";
 import { lintAutomation, type AutomationLintResult } from "../../linter/dist/index.js";
 
 const PROTECTED_WORKSPACE_LABEL = "one-product";
@@ -1370,7 +1369,35 @@ async function dispatchToolCall(
         resolved.apiUrl,
         resolved.environment
       );
-      const extractedFiles = extractWorkspaceArchive(zipBuffer, resolvedPath);
+      const zip = new AdmZip(zipBuffer);
+
+      if (!existsSync(resolvedPath)) {
+        mkdirSync(resolvedPath, { recursive: true });
+      }
+
+      const extractedFiles: string[] = [];
+      const currentPrefix = "current/";
+
+      zip.getEntries().forEach((entry) => {
+        if (entry.entryName.startsWith(currentPrefix)) {
+          const relativePath = entry.entryName.slice(currentPrefix.length);
+          if (relativePath) {
+            const targetFilePath = join(resolvedPath, relativePath);
+            if (entry.isDirectory) {
+              if (!existsSync(targetFilePath)) {
+                mkdirSync(targetFilePath, { recursive: true });
+              }
+            } else {
+              const fileDir = dirname(targetFilePath);
+              if (!existsSync(fileDir)) {
+                mkdirSync(fileDir, { recursive: true });
+              }
+              writeFileSync(targetFilePath, entry.getData());
+              extractedFiles.push(relativePath);
+            }
+          }
+        }
+      });
 
       // Limit file list to avoid token limits on large workspaces
       const maxFilesToShow = 20;
@@ -1609,7 +1636,10 @@ async function dispatchToolCall(
         if (!existsSync(absPath)) {
           return {
             content: [
-              { type: "text", text: `Error: File not found: ${absPath}` },
+              {
+                type: "text",
+                text: `Error: File not found: ${absPath}. Note: a relative path resolves against the MCP server's working directory (${process.cwd()}), not the caller's; pass an absolute path to be safe.`,
+              },
             ],
             isError: true,
           };

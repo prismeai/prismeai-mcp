@@ -4,6 +4,8 @@ Storage is the RAG infrastructure workspace for files, vector stores, document i
 
 **Workspace:** `storage` (`hl2Xm8u`)
 
+> **Deployment note:** on some deployments (e.g. self-hosted instances), the RAG API is exposed as `v1/knowledge_bases` — objects `knowledge_base` and `knowledge_base.document` — instead of `v1/vector_stores`, files are listed under `v1/knowledge_bases/:id/documents` (not `v1/files`), and a document is attached with `native_file_id` after an `upload_file` into the workspace. Probe both surfaces; the concepts and flows below are identical.
+
 ## Core Concepts
 
 - **Files:** uploaded or URL-backed file records. Use `v1/files` to list/upload files and `v1/files/:file_id/content` to retrieve content.
