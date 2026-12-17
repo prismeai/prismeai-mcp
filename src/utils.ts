@@ -71,11 +71,10 @@ export function truncateJsonOutput(
 
 The ${context} response is too large to display (${fullOutput.length.toLocaleString()} characters, limit: ${MAX_CHARS.toLocaleString()}).
 
-To retrieve all results, please use pagination:
+To retrieve all results, please use pagination where the endpoint supports it:
 - Reduce the 'limit' parameter to fetch fewer documents per request
-- Use 'page' parameter to retrieve results in chunks (search_events pages start at 0: page 0, 1, 2...)
-- Use 'source' parameter to include only necessary fields
-- Consider adding aggregations ('aggs') instead of retrieving all documents
+- Use the endpoint's 'page' parameter to retrieve results in chunks (pages usually start at 0)
+- Ask for fewer fields per document when the endpoint allows field selection
 
 TRUNCATED OUTPUT (First ${MAX_CHARS.toLocaleString()} characters):
 ${"-".repeat(70)}

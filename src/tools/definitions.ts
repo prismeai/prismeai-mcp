@@ -642,7 +642,7 @@ export const tools: Tool[] = [
   {
     name: "search_workspaces",
     description:
-      "Search for workspaces by name, description, or slug. Returns each workspace id, slug and name. Workspace-scoped tools take either the slug or the id as their 'workspace' argument.",
+      "Search for workspaces by name, description, or slug. Returns each workspace id, slug and name. Workspace-scoped tools take either the slug or the id as their 'workspace' argument. Note: system workspaces (e.g. 'storage', 'agent-factory') may not appear in the results even though the token can act on them through their webhooks; target those by their id, which workspace-scoped tools pass through as-is.",
     inputSchema: {
       type: "object",
       properties: {

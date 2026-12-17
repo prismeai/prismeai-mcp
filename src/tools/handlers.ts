@@ -1636,7 +1636,10 @@ async function dispatchToolCall(
         if (!existsSync(absPath)) {
           return {
             content: [
-              { type: "text", text: `Error: File not found: ${absPath}` },
+              {
+                type: "text",
+                text: `Error: File not found: ${absPath}. Note: a relative path resolves against the MCP server's working directory (${process.cwd()}), not the caller's; pass an absolute path to be safe.`,
+              },
             ],
             isError: true,
           };
